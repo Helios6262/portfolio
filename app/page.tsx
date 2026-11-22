@@ -1,0 +1,182 @@
+import Link from "next/link";
+import { site } from "@/content/site";
+import { collections } from "@/content/projects";
+import { Photo } from "@/components/Photo";
+import { Rich } from "@/components/Rich";
+import { ContactForm } from "@/components/ContactForm";
+
+export default function Home() {
+  const { hero, about, experience, education, results, outside, contact } = site;
+  return (
+    <main>
+      <section className="row hero">
+        <div className="wrap">
+          <div className="hero-grid">
+            <div className="hero-photo">
+              <Photo src={hero.image} hint={hero.imageHint} alt={site.name} />
+            </div>
+            <div className="hero-text">
+              <h1>Hi, I'm {site.shortName}</h1>
+              <p>
+                <Rich text={hero.intro} />
+              </p>
+              <div className="actions">
+                <Link className="btn" href="/#projects">View projects</Link>
+                <Link className="btn" href="/#contact">Get in touch</Link>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section className="row">
+        <div className="wrap">
+          <div className="about-card">
+            <div className="about-text">
+              <h2>About me</h2>
+              <p className="sub">{about.subtitle}</p>
+              {about.paragraphs.map((t, i) => (
+                <p key={i}>
+                  <Rich text={t} />
+                </p>
+              ))}
+              <p className="label">{about.languages}</p>
+            </div>
+            <div className="about-photo">
+              <Photo src={about.image} hint={about.imageHint} alt="" />
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section className="row" id="projects">
+        <div className="wrap">
+          <h2 className="center mid">My projects</h2>
+          <div className="tiles">
+            {collections.map((c) => (
+              <Link className="tile" key={c.slug} href={`/projects/${c.slug}/`}>
+                <Photo src={c.tile.image} hint={c.tile.hint} alt="">
+                  <span className="tile-title">{c.title}</span>
+                </Photo>
+              </Link>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section className="row">
+        <div className="wrap">
+          <div className="side">
+            <div>
+              <h2 className="mid">Work experience</h2>
+              <div className="entries">
+                {experience.entries.map((e) => (
+                  <div className="entry" key={e.title + e.dates}>
+                    <h3><Rich text={e.title} /></h3>
+                    <span><Rich text={e.org} /></span>
+                    <span><Rich text={e.dates} /></span>
+                    <p><Rich text={e.text} /></p>
+                  </div>
+                ))}
+              </div>
+            </div>
+            <div className="photos">
+              {experience.images.map((im, i) => (
+                <Photo key={i} className="tall" src={im.image} hint={im.hint} alt="" />
+              ))}
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section className="row">
+        <div className="wrap">
+          <div className="side edu">
+            <div>
+              <h2 className="mid">Education</h2>
+              <div className="entries">
+                {education.entries.map((e) => (
+                  <div className="entry" key={e.title}>
+                    <h3><Rich text={e.title} /></h3>
+                    {e.lines.map((l) => (
+                      <span key={l}><Rich text={l} /></span>
+                    ))}
+                    <p><Rich text={e.text} /></p>
+                  </div>
+                ))}
+              </div>
+            </div>
+            <div className="photos">
+              <Photo className="wide-photo" src={education.image} hint={education.imageHint} alt="" />
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {results.show && (
+        <section className="row">
+          <div className="wrap">
+            <h2 className="mid">Competition results</h2>
+            <div className="xp-list">
+              {results.rows.map((r) => (
+                <div className="xp" key={r.event}>
+                  <span className="label">{r.event}</span>
+                  <div><h3>{r.place}</h3></div>
+                  <p>{r.note}</p>
+                </div>
+              ))}
+            </div>
+            <p className="label source-line">
+              Source: <a href={results.sourceUrl}>{results.sourceLabel}</a>, {results.sourceChecked}.
+            </p>
+          </div>
+        </section>
+      )}
+
+      <section className="row">
+        <div className="wrap">
+          <h2 className="center">Outside of engineering</h2>
+          <div className="trio">
+            {outside.map((o) => (
+              <figure key={o.caption}>
+                <Photo src={o.image} hint={o.hint} alt={o.caption} />
+                <figcaption className="label"><Rich text={o.caption} /></figcaption>
+              </figure>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section className="row contact-row" id="contact">
+        <div className="wrap">
+          <div className="contact">
+            <div className="panel-dark">
+              <h2 className="small">Get in touch</h2>
+              <p>{contact.text}</p>
+              <div className="contact-lines">
+                <span><Rich text={contact.phone} /></span>
+                <span><Rich text={contact.email} /></span>
+                {contact.links.length > 0 ? (
+                  contact.links.map((l) => (
+                    <a key={l.url} href={l.url}>{l.label}</a>
+                  ))
+                ) : (
+                  <span><Rich text={contact.linksPlaceholder} /></span>
+                )}
+              </div>
+              <div className="cv-line">
+                <span>Click here to see my CV:</span>
+                {contact.cvUrl ? (
+                  <a className="pdf" href={contact.cvUrl} aria-label="Open CV (PDF)">PDF</a>
+                ) : (
+                  <span className="pdf" aria-label="CV not added yet">PDF</span>
+                )}
+              </div>
+            </div>
+            <ContactForm />
+          </div>
+        </div>
+      </section>
+    </main>
+  );
+}

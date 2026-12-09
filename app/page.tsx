@@ -75,7 +75,14 @@ export default function Home() {
                     <h3><Rich text={e.title} /></h3>
                     <span><Rich text={e.org} /></span>
                     <span><Rich text={e.dates} /></span>
-                    <p><Rich text={e.text} /></p>
+                    {e.text && <p><Rich text={e.text} /></p>}
+                    {"points" in e && e.points && (
+                      <ul className="points">
+                        {e.points.map((pt) => (
+                          <li key={pt}><Rich text={pt} /></li>
+                        ))}
+                      </ul>
+                    )}
                   </div>
                 ))}
               </div>

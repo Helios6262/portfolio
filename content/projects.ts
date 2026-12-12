@@ -569,6 +569,24 @@ export const collections: Collection[] = [
         "image": null,
         "gallery": [],
         "model3d": null
+      },
+      {
+        "slug": "pacemaker-project",
+        "title": "Pacemaker project",
+        "group": "[Course]",
+        "when": "[Year]",
+        "role": "[Your role in the team]",
+        "tags": [
+          "[Tools used]"
+        ],
+        "summary": "A pacemaker project. [One line on what it was and what it did.]",
+        "goal": "[What the pacemaker had to do.]",
+        "did": "[What your team built and your part in it.]",
+        "result": "[Outcome or grade.]",
+        "metrics": [],
+        "image": null,
+        "gallery": [],
+        "model3d": null
       }
     ]
   },

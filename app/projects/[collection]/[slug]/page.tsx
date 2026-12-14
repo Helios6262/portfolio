@@ -27,6 +27,9 @@ export default async function ProjectPage({ params }: { params: Params }) {
   if (!collection || index < 0) notFound();
   const p = collection.projects[index];
   const next = collection.projects[(index + 1) % collection.projects.length];
+  // Case-study sections are numbered in the order they appear, whichever ones a project has.
+  let n = 0;
+  const num = () => String(++n).padStart(2, "0");
   const details = [
     { src: p.gallery[0] ?? null, hint: "Photo of the real part", label: "Detail A" },
     { src: p.gallery[1] ?? null, hint: "Simulation plot or CAD render", label: "Detail B" },
@@ -85,23 +88,92 @@ export default async function ProjectPage({ params }: { params: Params }) {
               </div>
             )}
 
-            {(p.chapters?.length ?? 0) > 0 && (
-              <section className="log" aria-label="Build log">
-                <h3 className="log-title">Build log</h3>
-                <div className="log-row explainer">
-                  <span className="log-n">00</span>
-                  <div className="log-text">
-                    <h4>In my own words</h4>
-                    <p>{p.explainer ? "A short walk through the project." : <Rich text="[A 60 to 90 second video of you explaining the project to camera.]" />}</p>
+            {p.chain && p.chain.length > 0 && (
+              <section className="cs">
+                <h3 className="cs-title"><span>{num()}</span>How it works</h3>
+                <ol className="chain">
+                  {p.chain.map((s) => (
+                    <li key={s.label}>
+                      <b><Rich text={s.label} /></b>
+                      <span><Rich text={s.note} /></span>
+                    </li>
+                  ))}
+                </ol>
+              </section>
+            )}
+
+            {p.decisions && p.decisions.length > 0 && (
+              <section className="cs">
+                <h3 className="cs-title"><span>{num()}</span>Key decisions</h3>
+                <table className="cs-table">
+                  <thead><tr><th>Problem</th><th>What we chose</th><th>Why</th></tr></thead>
+                  <tbody>
+                    {p.decisions.map((d) => (
+                      <tr key={d.problem}>
+                        <td data-label="Problem"><Rich text={d.problem} /></td>
+                        <td data-label="What we chose"><Rich text={d.choice} /></td>
+                        <td data-label="Why"><Rich text={d.why} /></td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </section>
+            )}
+
+            {p.evidence && (
+              <section className="cs">
+                <h3 className="cs-title"><span>{num()}</span>Evidence</h3>
+                <table className="cs-table num">
+                  <thead><tr>{p.evidence.columns.map((c) => <th key={c}>{c}</th>)}</tr></thead>
+                  <tbody>
+                    {p.evidence.rows.map((r) => (
+                      <tr key={r[0]}>{r.map((cell, i) => <td key={i} data-label={p.evidence!.columns[i]}><Rich text={cell} /></td>)}</tr>
+                    ))}
+                  </tbody>
+                </table>
+                {p.evidence.note && <p className="cs-note"><Rich text={p.evidence.note} /></p>}
+              </section>
+            )}
+
+            {(p.mine || p.team) && (
+              <section className="cs">
+                <h3 className="cs-title"><span>{num()}</span>Who did what</h3>
+                <div className="who">
+                  <div>
+                    <span className="label">My part</span>
+                    <ul>{(p.mine ?? []).map((t) => <li key={t}><Rich text={t} /></li>)}</ul>
                   </div>
-                  <figure className="log-media">
-                    {p.explainer ? (
-                      <video src={p.explainer} controls playsInline preload="metadata" />
-                    ) : (
-                      <Photo src={null} hint="Video: you, explaining it to camera" />
-                    )}
-                  </figure>
+                  <div>
+                    <span className="label">With the team</span>
+                    <ul>{(p.team ?? []).map((t) => <li key={t}><Rich text={t} /></li>)}</ul>
+                  </div>
                 </div>
+              </section>
+            )}
+
+            {p.learned && (
+              <section className="cs">
+                <h3 className="cs-title"><span>{num()}</span>What I learned</h3>
+                <p className="cs-note"><Rich text={p.learned} /></p>
+              </section>
+            )}
+
+            {(p.chapters?.length ?? 0) > 0 && (
+              <section className="cs">
+                <h3 className="cs-title"><span>{num()}</span>Build log</h3>
+                <div className="log">
+                {p.explainer && (
+                  <div className="log-row">
+                    <span className="log-n">00</span>
+                    <div className="log-text">
+                      <h4>In my own words</h4>
+                      <p>A short walk through the project.</p>
+                    </div>
+                    <figure className="log-media">
+                      <video src={p.explainer} controls playsInline preload="metadata" />
+                    </figure>
+                  </div>
+                )}
                 {p.chapters!.map((c, i) => (
                   <div className="log-row" key={c.title}>
                     <span className="log-n">{String(i + 1).padStart(2, "0")}</span>
@@ -119,6 +191,7 @@ export default async function ProjectPage({ params }: { params: Params }) {
                     </figure>
                   </div>
                 ))}
+                </div>
               </section>
             )}
 

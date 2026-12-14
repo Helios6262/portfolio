@@ -32,7 +32,18 @@ export type Project = {
   model3d: string | null; // path to a .glb file, for later
   explainer?: string | null; // optional video of Helios explaining the project to camera
   chapters?: Chapter[];      // optional build log, step by step
+  // Optional case-study sections. Each one shows only when it is filled in.
+  chain?: Step[];            // the system as a row of blocks, left to right
+  decisions?: Decision[];    // the choices that shaped the design
+  evidence?: Evidence;       // a table of numbers: calculated, simulated, measured
+  mine?: string[];           // what Helios did himself
+  team?: string[];           // what was done with or by others
+  learned?: string | null;   // what he took from it and would do differently
 };
+
+export type Step = { label: string; note: string };
+export type Decision = { problem: string; choice: string; why: string };
+export type Evidence = { columns: string[]; rows: string[][]; note?: string };
 
 export type Collection = {
   slug: string;
@@ -623,6 +634,48 @@ export const collections: Collection[] = [
         ],
         "model3d": null,
         "explainer": null,
+        "chain": [
+          { "label": "STM32", "note": "Square wave that sets the pulse rate. Pins limited to 25 mA." },
+          { "label": "BJT 1", "note": "Amplifies the square wave from a bench supply, but inverts it." },
+          { "label": "BJT 2", "note": "Inverts it back." },
+          { "label": "Op-amp RC stage", "note": "R1, R2 and C shape each pulse into a transient." },
+          { "label": "Load", "note": "A resistor standing in for the heart, read on the oscilloscope." }
+        ],
+        "decisions": [
+          {
+            "problem": "Ideal R and C values do not exist as real parts.",
+            "choice": "Searched the standard E12 values with a classmate's MATLAB script.",
+            "why": "It gave a pulse of about one second under 10 V with parts we could actually buy: 2.2 kΩ, 10 kΩ and 12 µF."
+          },
+          {
+            "problem": "An STM32 pin handles no more than 25 mA.",
+            "choice": "Switched the load through two BJTs with pull-up resistors to a bench supply.",
+            "why": "The first BJT amplifies the square wave but inverts it. The second inverts it back, so the circuit sees the original timing."
+          },
+          {
+            "problem": "The circuit needs something to drive.",
+            "choice": "Used a resistor as the load.",
+            "why": "It stands in for the heart and lets the oscilloscope read the transient directly."
+          }
+        ],
+        "evidence": {
+          "columns": ["Design point", "R1", "R2", "C", "Check"],
+          "rows": [
+            ["Switched RC, simulated", "2.2 kΩ", "10 kΩ", "12 µF", "Capacitor peak 9.836 V by hand and in Simulink, under the 10 V limit"],
+            ["Op-amp, simulated", "3.3 kΩ", "1.8 kΩ", "39 µF", "60 pulses per minute"],
+            ["Op-amp, on the bench", "6.8 kΩ", "6.8 kΩ", "10 µF", "Transient of about 1 s on the oscilloscope"]
+          ],
+          "note": "Simulation and theory agreed whenever five time constants fit in each half-period. With a larger time constant the wave turned triangular, never reached steady state, and the two stopped agreeing."
+        },
+        "mine": [
+          "The individual report: deriving the charge and discharge equations and simulating both circuits in Simulink.",
+          "[Your part on the bench: the wiring, the STM32 code, the measurements?]"
+        ],
+        "team": [
+          "The breadboard build and bench tests, with two classmates and a lecturer.",
+          "The MATLAB search over E12 parts, written by a classmate."
+        ],
+        "learned": "[Two or three sentences in your own words: what surprised you, and what you would do differently next time.]",
         "chapters": [
           {
             "title": "Simulation: switched RC circuit",

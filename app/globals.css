@@ -297,13 +297,46 @@ a.pdf{display:grid; place-items:center; text-decoration:none}
 
 /* Build log on project pages: numbered rows, text beside a looping video. Fixed sizes, nothing reflows. */
 .log{display:flex; flex-direction:column; border-top:1px solid var(--line)}
-.log-title{padding:18px 0 4px}
-.log-row{display:grid; grid-template-columns:56px minmax(0,1fr) 400px; gap:28px; padding:28px 0; border-bottom:1px solid var(--line); align-items:start}
+.log-row{display:grid; grid-template-columns:56px minmax(0,1fr) 300px; gap:28px; padding:28px 0; border-bottom:1px solid var(--line); align-items:start}
 .log-n{font:400 1.6rem/1 var(--mono); color:var(--muted)}
 .log-text{display:flex; flex-direction:column; gap:10px; min-width:0}
 .log-text h4{margin:0; font-family:var(--display); font-weight:500; font-size:1.15rem}
 .log-media{margin:0; display:flex; flex-direction:column; gap:8px}
-.log-media video{display:block; width:100%; height:400px; object-fit:contain; background:#0b1f3a; border:1px solid var(--line)}
-.log-media .ph-box, .log-media .photo{height:400px; background-color:var(--bg)}
+.log-media video{display:block; width:100%; height:260px; object-fit:contain; background:#0b1f3a; border:1px solid var(--line)}
+.log-media .ph-box, .log-media .photo{height:260px; background-color:var(--bg)}
 :root.phone .log-row{grid-template-columns:minmax(0,1fr); gap:14px; padding:22px 0}
 :root.phone .log-media video, :root.phone .log-media .ph-box, :root.phone .log-media .photo{height:300px}
+
+/* Case-study sections on project pages: numbered headings, a block chain, tables. Fixed sizes, nothing reflows. */
+.cs{display:flex; flex-direction:column; gap:18px; border-top:1px solid var(--fg); padding-top:18px}
+.cs-title{display:flex; align-items:baseline; gap:16px; margin:0}
+.cs-title span{font:400 .8rem/1 var(--mono); letter-spacing:.09em; color:var(--muted)}
+.cs-note{max-width:68ch}
+.chain{list-style:none; margin:0; padding:0; display:grid; grid-auto-flow:column; grid-auto-columns:minmax(0,1fr); gap:26px}
+.chain li{position:relative; border:1px solid var(--fg); background:var(--bg); padding:12px; display:flex; flex-direction:column; gap:8px; min-width:0}
+.chain li + li::before{content:"→"; position:absolute; left:-22px; top:10px; font:400 1rem/1 var(--mono); color:var(--fg)}
+.chain b{font:500 .78rem/1.3 var(--mono); letter-spacing:.07em; text-transform:uppercase}
+.chain span{font-size:.86rem; line-height:1.45; color:var(--muted)}
+.cs-table{width:100%; border-collapse:collapse; table-layout:fixed; background:var(--bg)}
+.cs-table th, .cs-table td{border:1px solid var(--line); padding:10px 12px; text-align:left; vertical-align:top; overflow-wrap:anywhere}
+.cs-table th{font:500 .72rem/1.3 var(--mono); letter-spacing:.09em; text-transform:uppercase; color:var(--muted)}
+.cs-table td{font-size:.92rem; line-height:1.5}
+.cs-table td:first-child{font-weight:500}
+.cs-table.num th:first-child{width:24%} .cs-table.num th:last-child{width:40%}
+.cs-table.num td:not(:first-child):not(:last-child){font-family:var(--mono); font-size:.86rem; white-space:nowrap}
+.who{display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:28px 36px}
+.who div{display:flex; flex-direction:column; gap:10px; min-width:0}
+.who ul{margin:0; padding-left:1.1em; display:flex; flex-direction:column; gap:8px}
+:root.phone .chain{grid-auto-flow:row; gap:26px}
+:root.phone .chain li + li::before{content:"↓"; left:12px; top:-22px}
+:root.phone .who{grid-template-columns:minmax(0,1fr)}
+/* On the phone sheet each table row becomes a card, with the column name above each value. */
+:root.phone .cs-table, :root.phone .cs-table tbody, :root.phone .cs-table tr, :root.phone .cs-table td{display:block}
+:root.phone .cs-table thead{display:none}
+:root.phone .cs-table{background:none; display:flex; flex-direction:column}
+:root.phone .cs-table tbody{display:flex; flex-direction:column; gap:14px}
+:root.phone .cs-table tr{border:1px solid var(--line); background:var(--bg); padding:4px 0}
+:root.phone .cs-table td{border:0; padding:8px 12px}
+:root.phone .cs-table td::before{content:attr(data-label); display:block; margin-bottom:3px; font:500 .66rem/1.3 var(--mono); letter-spacing:.09em; text-transform:uppercase; color:var(--muted)}
+:root.phone .cs-table.num td:first-child::before{display:none}
+:root.phone .cs-table.num td:not(:first-child):not(:last-child){display:inline-block; padding-right:4px}

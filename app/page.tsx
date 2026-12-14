@@ -29,6 +29,21 @@ export default function Home() {
         </div>
       </section>
 
+      <section className="row" id="projects">
+        <div className="wrap">
+          <h2 className="center mid">My projects</h2>
+          <div className="tiles">
+            {collections.map((c) => (
+              <Link className="tile" key={c.slug} href={`/projects/${c.slug}/`}>
+                <Photo src={c.tile.image} hint={c.tile.hint} alt="">
+                  <span className="tile-title">{c.title}</span>
+                </Photo>
+              </Link>
+            ))}
+          </div>
+        </div>
+      </section>
+
       <section className="row">
         <div className="wrap">
           <div className="about-card">
@@ -49,46 +64,41 @@ export default function Home() {
         </div>
       </section>
 
-      <section className="row" id="projects">
-        <div className="wrap">
-          <h2 className="center mid">My projects</h2>
-          <div className="tiles">
-            {collections.map((c) => (
-              <Link className="tile" key={c.slug} href={`/projects/${c.slug}/`}>
-                <Photo src={c.tile.image} hint={c.tile.hint} alt="">
-                  <span className="tile-title">{c.title}</span>
-                </Photo>
-              </Link>
-            ))}
-          </div>
-        </div>
-      </section>
-
       <section className="row">
         <div className="wrap">
           <div className="side">
             <div>
               <h2 className="mid">Work experience</h2>
-              <div className="entries">
-                {experience.entries.map((e) => (
-                  <div className="entry" key={e.title + e.dates}>
-                    <h3><Rich text={e.title} /></h3>
-                    <span><Rich text={e.org} /></span>
-                    <span><Rich text={e.dates} /></span>
-                    {e.text && <p><Rich text={e.text} /></p>}
-                    {"points" in e && e.points && (
-                      <ul className="points">
-                        {e.points.map((pt) => (
-                          <li key={pt}><Rich text={pt} /></li>
-                        ))}
-                      </ul>
-                    )}
-                  </div>
-                ))}
+              <div className="rows">
+                {experience.entries.map((e) => {
+                  const points = "points" in e && e.points ? e.points : [];
+                  const head = (
+                    <>
+                      <span className="label"><Rich text={e.dates} /></span>
+                      <span className="row-main"><b><Rich text={e.title} /></b><span><Rich text={e.org} /></span></span>
+                    </>
+                  );
+                  // Each role is one line. The detail opens on click, so the page stays short.
+                  return e.text || points.length > 0 ? (
+                    <details className="fold" key={e.title + e.dates}>
+                      <summary>{head}<span className="more" aria-hidden="true" /></summary>
+                      <div className="fold-body">
+                        {e.text && <p><Rich text={e.text} /></p>}
+                        {points.length > 0 && (
+                          <ul className="points">
+                            {points.map((pt) => <li key={pt}><Rich text={pt} /></li>)}
+                          </ul>
+                        )}
+                      </div>
+                    </details>
+                  ) : (
+                    <div className="fold" key={e.title + e.dates}><div className="fold-line">{head}</div></div>
+                  );
+                })}
               </div>
             </div>
             <div className="photos">
-              {experience.images.map((im, i) => (
+              {experience.images.slice(0, 1).map((im, i) => (
                 <Photo key={i} className="tall" src={im.image} hint={im.hint} alt="" />
               ))}
             </div>
@@ -101,15 +111,18 @@ export default function Home() {
           <div className="side edu">
             <div>
               <h2 className="mid">Education</h2>
-              <div className="entries">
+              <div className="rows">
                 {education.entries.map((e) => (
-                  <div className="entry" key={e.title}>
-                    <h3><Rich text={e.title} /></h3>
-                    {e.lines.map((l) => (
-                      <span key={l}><Rich text={l} /></span>
-                    ))}
-                    <p><Rich text={e.text} /></p>
-                  </div>
+                  <details className="fold" key={e.title}>
+                    <summary>
+                      <span className="row-main"><b><Rich text={e.title} /></b><span><Rich text={e.lines[0]} /></span></span>
+                      <span className="more" aria-hidden="true" />
+                    </summary>
+                    <div className="fold-body">
+                      {e.lines.slice(1).map((l) => <span key={l}><Rich text={l} /></span>)}
+                      <p><Rich text={e.text} /></p>
+                    </div>
+                  </details>
                 ))}
               </div>
             </div>

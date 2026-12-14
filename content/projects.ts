@@ -30,9 +30,10 @@ export type Project = {
   image: string | null;   // main picture
   gallery: string[];      // extra pictures
   model3d: string | null; // path to a .glb file, for later
-  explainer?: string | null; // optional video of Helios explaining the project to camera
+  brief?: string;         // optional shorter text for the page; when missing, the page shows `did`
+  explainer?: string | null; // not shown at the moment
   chapters?: Chapter[];      // optional build log, step by step
-  // Optional case-study sections. Each one shows only when it is filled in.
+  // Optional technical sections. They are not on the page: they go into the project's technical PDF.
   chain?: Step[];            // the system as a row of blocks, left to right
   decisions?: Decision[];    // the choices that shaped the design
   evidence?: Evidence;       // a table of numbers: calculated, simulated, measured
@@ -239,6 +240,7 @@ export const collections: Collection[] = [
         ],
         "summary": "Defended the TeR26 powertrain before judges at FS Czech and FS Germany 2026.",
         "goal": "Defend the TeR26 powertrain at the design events: a 96S1P, 5.68 kWh accumulator at 403.2 V, two EMRAX 188 motors and two EPowerLabs W90 inverters, in a 233 kg car limited to 80 kW.",
+        "brief": "Defended the powertrain in English at FS Czech 2026, reworked the design report from the judges' feedback, then presented the Tractive System / Powertrain station alone at FS Germany 2026.",
         "did": "Defended the powertrain in English at FS Czech 2026, then reworked the design report from the judges' feedback. The evidence annex covered endurance current analysis, BMS bench and in-car validation, thermal CFD screening and the container manufacturing route. The custom BMS, thermal CFD and busbar sizing involved other team members.",
         "result": "Presented the Tractive System / Powertrain station alone at FS Germany 2026: a 15-minute judging with 4+ judges.",
         "metrics": [
@@ -362,6 +364,7 @@ export const collections: Collection[] = [
         ],
         "summary": "My own PCB in the TeR26 accumulator: the high-current path between the cells, plus fused voltage taps and temperature sensing for the BMS.",
         "goal": "Carry the current between the cells of the TeR26 accumulator and give the BMS a fused voltage reading of every cell, plus temperature readings.",
+        "brief": "Designed the whole board in KiCad, from schematic to layout. Each of its 25 cell-voltage taps runs through its own fuse, and eight thermistors report temperature to the BMS.",
         "did": "Designed the whole board in KiCad, from schematic to layout; my name is on the silkscreen. Each of its 25 cell-voltage taps (C0 to C24) runs through its own 1206 fuse to two 18-pin Molex voltage connectors. Eight NTC thermistors report temperature through two 6-pin Molex connectors, and jumpers can disconnect the voltage and temperature lines.",
         "result": "It ran in the TeR26 accumulator. [Photos of the boards mounted in the battery modules to add.]",
         "metrics": [
@@ -433,6 +436,7 @@ export const collections: Collection[] = [
         ],
         "summary": "A system, built from a blank page, so members can see, own and close their work.",
         "goal": "Give every member a way to see, own and close their work.",
+        "brief": "Designed and rolled out the system from a blank page: a Notion hub with a personal agenda for every member and 5 linked databases, built with AI agents connected to Notion, Gmail, Google Calendar and Drive.",
         "did": "Designed and rolled out the system from a blank page, built with AI agents (Claude) connected to Notion, Gmail, Google Calendar and Drive. A Notion hub holds a personal agenda for every member and 5 linked databases: Tasks, Organisations, Contacts, Conversations and Meetings. Each personal page has an Eisenhower matrix and a Gantt timeline.",
         "result": "By Oct 2026 members were creating and prioritising their own tasks.",
         "metrics": [
@@ -466,6 +470,7 @@ export const collections: Collection[] = [
         ],
         "summary": "Every supplier thread becomes a tracked status and a next step.",
         "goal": null,
+        "brief": "A labelling scheme for the shared department inbox, a weekly Friday review that turns every supplier thread into a tracked status and next step, and 5 bilingual email templates.",
         "did": "A labelling scheme (suppliers, sponsors, internal, organisers) for the shared department inbox, and a weekly Friday review, run as a scheduled AI task, that turns every supplier thread into a tracked status and next step. 5 bilingual (ES/EN) email templates, built from a year of sent mail: sponsor outreach, follow-up, closing, supplier quotes and lab-access requests.",
         "result": "Members contact companies on their own.",
         "metrics": [
@@ -647,7 +652,7 @@ export const collections: Collection[] = [
         ],
         "summary": "Designed a pacemaker pulse generator in Simulink, then built it on a breadboard with an STM32 setting the beat.",
         "goal": "Design two RC pulse generators for a pacemaker, one switched and one with an op-amp, at 60 pulses per minute and under 10 V. Then build the op-amp version for real.",
-        "did": "Wrote an individual report deriving and simulating two pulse-generator circuits, then built the op-amp version on a breadboard in the lab with two classmates and a lecturer, with an STM32 generating the pulses. The build log below shows each step.",
+        "did": "Wrote an individual report deriving and simulating two pulse-generator circuits, then built the op-amp version on a breadboard in the lab with two classmates and a lecturer, with an STM32 generating the pulses.",
         "result": "The simulations matched theory whenever five time constants fit in each half-period. On the bench it worked: changing the supply voltage, R1, R2 and C, and the pulse timing in code gave transients of any amplitude, time constant and pulse rate (ppm).",
         "metrics": [
           {

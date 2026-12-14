@@ -33,13 +33,6 @@ export function ProjectGrid({ collection }: { collection: Collection }) {
             <p>
               <Rich text={p.summary} />
             </p>
-            <div className="tags">
-              {p.tags.map((t) => (
-                <span className="tag" key={t}>
-                  {t}
-                </span>
-              ))}
-            </div>
           </Link>
         ))}
       </div>

@@ -4,6 +4,17 @@
 
 export type Metric = { value: string; label: string };
 
+// One step of a build log: a numbered row with text and a looping video or a photo.
+export type Chapter = {
+  title: string;
+  text: string;
+  video?: string | null;  // muted, looping mp4 in public/videos
+  poster?: string | null; // still shown before the video loads
+  image?: string | null;
+  hint?: string;          // what goes in the slot while it is empty
+  caption?: string;
+};
+
 export type Project = {
   slug: string;
   title: string;
@@ -19,6 +30,8 @@ export type Project = {
   image: string | null;   // main picture
   gallery: string[];      // extra pictures
   model3d: string | null; // path to a .glb file, for later
+  explainer?: string | null; // optional video of Helios explaining the project to camera
+  chapters?: Chapter[];      // optional build log, step by step
 };
 
 export type Collection = {
@@ -506,7 +519,7 @@ export const collections: Collection[] = [
     "intro": "Course projects from the industrial engineering degree at TECNUN.",
     "note": "[More university projects to add with you.]",
     "tile": {
-      "image": null,
+      "image": "/images/pacemaker/breadboard-op-amp.jpg",
       "hint": "Photo: a course project"
     },
     "projects": [
@@ -574,36 +587,79 @@ export const collections: Collection[] = [
         "slug": "pacemaker-project",
         "title": "Pacemaker circuit",
         "group": "[Course]",
-        "when": "[Mar 2025]",
-        "role": "Voluntary assignment, then a lab build in a team of three",
+        "when": "Mar 2025",
+        "role": "Individual report, then a lab build in a team of three",
         "tags": [
+          "Simulink",
+          "MATLAB",
           "Op-amp circuit",
           "STM32",
           "BJT switching",
-          "Breadboard",
-          "MATLAB"
+          "Breadboard"
         ],
-        "summary": "Took a voluntary pacemaker-circuit assignment off paper and onto a breadboard, with the pulses timed by an STM32.",
-        "goal": "Build the op-amp pacemaker circuit from the voluntary assignment on a breadboard and control its pulses with an STM32.",
-        "did": "Built it in the lab over a few hours with two classmates and a lecturer. The STM32 pins handle no more than 25 mA, so we drove the output through two BJTs with pull-up resistors to a bench supply: the first amplified the square wave but inverted it, the second inverted it back, giving the microcontroller's square wave at the supply's amplitude. Working with the parts in my Arduino kit, we set R1 = R2 = 6.8 kΩ and C = 10 µF, values from a teammate's MATLAB script for a transient of about 1 s, and replaced the voltmeter at Vo with a resistor standing in for the heart.",
-        "result": "It worked. By changing the supply voltage, R1, R2 and C, and the pulse timing in the microcontroller code, we could produce transients of any amplitude, time constant and pulse rate (ppm).",
+        "summary": "Designed a pacemaker pulse generator in Simulink, then built it on a breadboard with an STM32 setting the beat.",
+        "goal": "Design two RC pulse generators for a pacemaker, one switched and one with an op-amp, at 60 pulses per minute and under 10 V. Then build the op-amp version for real.",
+        "did": "Wrote an individual report deriving and simulating two pulse-generator circuits, then built the op-amp version on a breadboard in the lab with two classmates and a lecturer, with an STM32 generating the pulses. The build log below shows each step.",
+        "result": "The simulations matched theory whenever five time constants fit in each half-period. On the bench it worked: changing the supply voltage, R1, R2 and C, and the pulse timing in code gave transients of any amplitude, time constant and pulse rate (ppm).",
         "metrics": [
+          {
+            "value": "60 ppm",
+            "label": "Target rate, one pulse per second"
+          },
           {
             "value": "25 mA",
             "label": "STM32 pin limit, protected by a two-BJT stage"
           },
           {
-            "value": "10 µF",
-            "label": "C, with R1 = R2 = 6.8 kΩ"
-          },
-          {
-            "value": "≈ 1 s",
-            "label": "Designed transient"
+            "value": "≤ 10 V",
+            "label": "Peak output allowed"
           }
         ],
-        "image": null,
-        "gallery": [],
-        "model3d": null
+        "image": "/images/pacemaker/scope-transient.jpg",
+        "gallery": [
+          "/images/pacemaker/breadboard-op-amp.jpg",
+          "/images/pacemaker/whiteboard-switch-design.jpg",
+          "/images/pacemaker/stm32-breadboard.jpg"
+        ],
+        "model3d": null,
+        "explainer": null,
+        "chapters": [
+          {
+            "title": "Simulation: switched RC circuit",
+            "text": "Derived the charge and discharge equations, then used a classmate's MATLAB search over standard E12 parts to land a pulse of about one second under 10 V: R1 = 2.2 kΩ, R2 = 10 kΩ, C = 12 µF. In Simulink the capacitor peaked at 9.836 V, the same as the hand calculation.",
+            "video": "/videos/pacemaker/sim-switched-rc.mp4",
+            "poster": "/videos/pacemaker/sim-switched-rc.jpg",
+            "caption": "JS Circuits animation of circuit 1"
+          },
+          {
+            "title": "Simulation: op-amp version",
+            "text": "Repeated the analysis for the op-amp circuit at 60 pulses per minute (R1 = 3.3 kΩ, R2 = 1.8 kΩ, C = 39 µF), then varied R2 and C. A small time constant gave an almost square wave; a large one gave a triangular wave that never reached steady state, which is exactly where simulation and theory stopped agreeing.",
+            "video": "/videos/pacemaker/sim-op-amp.mp4",
+            "poster": "/videos/pacemaker/sim-op-amp.jpg",
+            "caption": "JS Circuits animation of circuit 2"
+          },
+          {
+            "title": "Bench, phase 1: the circuit without a microcontroller",
+            "text": "Built the op-amp circuit on a breadboard in the lab and read the transient on the oscilloscope, still without a pulse generator.",
+            "video": "/videos/pacemaker/bench-phase1.mp4",
+            "poster": "/videos/pacemaker/bench-phase1.jpg",
+            "caption": "Breadboard and oscilloscope, phase 1"
+          },
+          {
+            "title": "Bench, phase 2: an STM32 sets the beat",
+            "text": "Added an STM32 to generate the pulses. Its pins handle no more than 25 mA, so we switched through two BJTs with pull-up resistors to a bench supply: the first amplified the square wave but inverted it, the second inverted it back. With the parts in my Arduino kit we used R1 = R2 = 6.8 kΩ and C = 10 µF for a transient of about 1 s, with a resistor standing in for the heart.",
+            "video": "/videos/pacemaker/bench-phase2-stm32.mp4",
+            "poster": "/videos/pacemaker/bench-phase2-stm32.jpg",
+            "caption": "STM32 driving the two-BJT stage"
+          },
+          {
+            "title": "Bench, phase 3: tuning the pulse",
+            "text": "Changed the supply voltage, R1, R2 and C, and the pulse timing in code. The circuit produced transients of any amplitude, time constant and pulse rate.",
+            "video": "/videos/pacemaker/bench-phase3-tuning.mp4",
+            "poster": "/videos/pacemaker/bench-phase3-tuning.jpg",
+            "caption": "Changing the pulse rate from code"
+          }
+        ]
       }
     ]
   },

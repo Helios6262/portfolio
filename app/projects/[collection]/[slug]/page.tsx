@@ -85,6 +85,43 @@ export default async function ProjectPage({ params }: { params: Params }) {
               </div>
             )}
 
+            {(p.chapters?.length ?? 0) > 0 && (
+              <section className="log" aria-label="Build log">
+                <h3 className="log-title">Build log</h3>
+                <div className="log-row explainer">
+                  <span className="log-n">00</span>
+                  <div className="log-text">
+                    <h4>In my own words</h4>
+                    <p>{p.explainer ? "A short walk through the project." : <Rich text="[A 60 to 90 second video of you explaining the project to camera.]" />}</p>
+                  </div>
+                  <figure className="log-media">
+                    {p.explainer ? (
+                      <video src={p.explainer} controls playsInline preload="metadata" />
+                    ) : (
+                      <Photo src={null} hint="Video: you, explaining it to camera" />
+                    )}
+                  </figure>
+                </div>
+                {p.chapters!.map((c, i) => (
+                  <div className="log-row" key={c.title}>
+                    <span className="log-n">{String(i + 1).padStart(2, "0")}</span>
+                    <div className="log-text">
+                      <h4><Rich text={c.title} /></h4>
+                      <p><Rich text={c.text} /></p>
+                    </div>
+                    <figure className="log-media">
+                      {c.video ? (
+                        <video src={c.video} poster={c.poster ?? undefined} autoPlay muted loop playsInline preload="metadata" />
+                      ) : (
+                        <Photo src={c.image ?? null} hint={c.hint ?? "Photo or video"} alt="" />
+                      )}
+                      {c.caption && <figcaption className="label">{c.caption}</figcaption>}
+                    </figure>
+                  </div>
+                ))}
+              </section>
+            )}
+
             <div className="details">
               {details.map((d) => (
                 <figure key={d.label}>

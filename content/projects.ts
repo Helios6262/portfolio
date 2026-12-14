@@ -644,7 +644,7 @@ export const collections: Collection[] = [
         "decisions": [
           {
             "problem": "Ideal R and C values do not exist as real parts.",
-            "choice": "Searched the standard E12 values with a classmate's MATLAB script.",
+            "choice": "Searched the standard E12 values with a MATLAB script.",
             "why": "It gave a pulse of about one second under 10 V with parts we could actually buy: 2.2 kΩ, 10 kΩ and 12 µF."
           },
           {

@@ -19,10 +19,11 @@ img{max-width:100%; display:block}
   --mono:"IBM Plex Mono",ui-monospace,"SF Mono",Menlo,Consolas,monospace;
 }
 :root:has(.bp){
-  color-scheme: dark;
-  --bg:#12407a; --fg:#eef5fd; --muted:#b9cfe8; --line:#6f97c8; --hatch:#2f5d99;
-  --accent:#eef5fd; --on-accent:#12407a; --note:#ffd88a; --note-inv:#12407a; --panel:#12407a;
-  --grid-minor:rgba(255,255,255,.055); --grid-major:rgba(255,255,255,.12);
+  /* Project pages: drawing paper. Same light sheet as the front page, with a faint blue grid and navy ink. */
+  color-scheme: light;
+  --bg:#f4f6f8; --fg:#13222e; --muted:#566772; --line:#aebccb; --hatch:#d6dde2;
+  --accent:#1d4f91; --on-accent:#f4f6f8; --note:#8a5300; --note-inv:#f2c879; --panel:#f8f9fa;
+  --grid-minor:rgba(29,79,145,.05); --grid-major:rgba(29,79,145,.11);
 }
 *{box-sizing:border-box}
 body{
@@ -302,7 +303,7 @@ a.pdf{display:grid; place-items:center; text-decoration:none}
 .log-text{display:flex; flex-direction:column; gap:10px; min-width:0}
 .log-text h4{margin:0; font-family:var(--display); font-weight:500; font-size:1.15rem}
 .log-media{margin:0; display:flex; flex-direction:column; gap:8px}
-.log-media video{display:block; width:100%; height:260px; object-fit:contain; background:#0b1f3a; border:1px solid var(--line)}
+.log-media video{display:block; width:100%; height:260px; object-fit:contain; background:#13222e; border:1px solid var(--line)}
 .log-media .ph-box, .log-media .photo{height:260px; background-color:var(--bg)}
 :root.phone .log-row{grid-template-columns:minmax(0,1fr); gap:14px; padding:22px 0}
 :root.phone .log-media video, :root.phone .log-media .ph-box, :root.phone .log-media .photo{height:300px}

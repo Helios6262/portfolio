@@ -626,7 +626,7 @@ export const collections: Collection[] = [
             "label": "Peak output allowed"
           }
         ],
-        "image": "/images/pacemaker/scope-transient.jpg",
+        "image": "/images/pacemaker/scope-transient-straight.jpg",
         "gallery": [
           "/images/pacemaker/breadboard-op-amp.jpg",
           "/images/pacemaker/whiteboard-switch-design.jpg",

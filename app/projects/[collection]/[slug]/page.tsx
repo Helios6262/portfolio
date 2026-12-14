@@ -35,11 +35,17 @@ export default async function ProjectPage({ params }: { params: Params }) {
   const pdf = `/pdf/${collection.slug}-${p.slug}.pdf`;
   const hasPdf = fs.existsSync(path.join(process.cwd(), "public", pdf));
 
-  // Up to four small boxes under the numbers: lab clips first, then extra pictures. The rest is in the PDF.
-  const media = [
-    ...(p.chapters ?? []).filter((c) => c.video).map((c) => ({ video: c.video!, poster: c.poster ?? null, image: null, caption: c.caption ?? c.title })),
-    ...p.gallery.map((src) => ({ video: null, poster: null, image: src, caption: "" })),
-  ].slice(0, 4);
+  // Up to four small boxes under the numbers. A project can choose them with pageMedia;
+  // otherwise: lab clips first, then extra pictures. The rest is in the PDF.
+  const chosen = p.pageMedia?.map((m) =>
+    m.src.endsWith(".mp4")
+      ? { video: m.src, poster: m.src.replace(/\.mp4$/, ".jpg"), image: null, caption: m.caption ?? "" }
+      : { video: null, poster: null, image: m.src, caption: m.caption ?? "" },
+  );
+  const media = (chosen ?? [
+    ...(p.chapters ?? []).filter((c) => c.video).map((c) => ({ video: c.video!, poster: c.poster ?? null, image: null as string | null, caption: c.caption ?? c.title })),
+    ...p.gallery.map((src) => ({ video: null as string | null, poster: null as string | null, image: src, caption: "" })),
+  ]).slice(0, 4);
 
   return (
     // The "bp" class gives project pages their faint drawing-paper grid (see globals.css).

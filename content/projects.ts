@@ -40,7 +40,11 @@ export type Project = {
   mine?: string[];           // what Helios did himself
   team?: string[];           // what was done with or by others
   learned?: string | null;   // what he took from it and would do differently
+  sheets?: Media[];          // handwritten or scanned working, shown large in the PDF
+  pageMedia?: Media[];       // the small boxes on the page (.mp4 or picture), in order; when missing: clips, then gallery
 };
+
+export type Media = { src: string; caption?: string };
 
 export type Step = { label: string; note: string };
 export type Decision = { problem: string; choice: string; why: string };
@@ -676,6 +680,15 @@ export const collections: Collection[] = [
         ],
         "model3d": null,
         "explainer": null,
+        "sheets": [
+          { "src": "/images/pacemaker/hand-calculation.jpg", "caption": "My hand derivation of circuit 1: the first-order equation for the capacitor voltage and its time constant, τ = C·R1·R2 / (R1 + R2)." }
+        ],
+        "pageMedia": [
+          { "src": "/images/pacemaker/hand-calculation.jpg", "caption": "Hand calculation of the transient" },
+          { "src": "/videos/pacemaker/sim-op-amp.mp4", "caption": "Simulation" },
+          { "src": "/videos/pacemaker/bench-phase2-stm32.mp4", "caption": "STM32 on the breadboard" },
+          { "src": "/videos/pacemaker/bench-phase3-tuning.mp4", "caption": "Tuning the pulse" }
+        ],
         "chain": [
           { "label": "STM32", "note": "Square wave that sets the pulse rate. Pins limited to 25 mA." },
           { "label": "BJT 1", "note": "Amplifies the square wave from a bench supply, but inverts it." },

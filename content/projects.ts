@@ -572,18 +572,35 @@ export const collections: Collection[] = [
       },
       {
         "slug": "pacemaker-project",
-        "title": "Pacemaker project",
+        "title": "Pacemaker circuit",
         "group": "[Course]",
-        "when": "[Year]",
-        "role": "[Your role in the team]",
+        "when": "[Mar 2025]",
+        "role": "Voluntary assignment, then a lab build in a team of three",
         "tags": [
-          "[Tools used]"
+          "Op-amp circuit",
+          "STM32",
+          "BJT switching",
+          "Breadboard",
+          "MATLAB"
         ],
-        "summary": "A pacemaker project. [One line on what it was and what it did.]",
-        "goal": "[What the pacemaker had to do.]",
-        "did": "[What your team built and your part in it.]",
-        "result": "[Outcome or grade.]",
-        "metrics": [],
+        "summary": "Took a voluntary pacemaker-circuit assignment off paper and onto a breadboard, with the pulses timed by an STM32.",
+        "goal": "Build the op-amp pacemaker circuit from the voluntary assignment on a breadboard and control its pulses with an STM32.",
+        "did": "Built it in the lab over a few hours with two classmates and a lecturer. The STM32 pins handle no more than 25 mA, so we drove the output through two BJTs with pull-up resistors to a bench supply: the first amplified the square wave but inverted it, the second inverted it back, giving the microcontroller's square wave at the supply's amplitude. Working with the parts in my Arduino kit, we set R1 = R2 = 6.8 kΩ and C = 10 µF, values from a teammate's MATLAB script for a transient of about 1 s, and replaced the voltmeter at Vo with a resistor standing in for the heart.",
+        "result": "It worked. By changing the supply voltage, R1, R2 and C, and the pulse timing in the microcontroller code, we could produce transients of any amplitude, time constant and pulse rate (ppm).",
+        "metrics": [
+          {
+            "value": "25 mA",
+            "label": "STM32 pin limit, protected by a two-BJT stage"
+          },
+          {
+            "value": "10 µF",
+            "label": "C, with R1 = R2 = 6.8 kΩ"
+          },
+          {
+            "value": "≈ 1 s",
+            "label": "Designed transient"
+          }
+        ],
         "image": null,
         "gallery": [],
         "model3d": null

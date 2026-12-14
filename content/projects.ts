@@ -338,6 +338,43 @@ export const collections: Collection[] = [
         "model3d": null
       },
       {
+        "slug": "ter26-cells-board",
+        "title": "Cells board",
+        "group": "TeR26",
+        "when": "2025–26 season",
+        "role": "Designer, my own board",
+        "tags": [
+          "KiCad",
+          "PCB design",
+          "Cell voltage sensing",
+          "Fuse protection"
+        ],
+        "summary": "My own PCB in the TeR26 accumulator: the high-current path between the cells, plus fused voltage taps and temperature sensing for the BMS.",
+        "goal": "Carry the current between the cells of the TeR26 accumulator and give the BMS a fused voltage reading of every cell, plus temperature readings.",
+        "did": "Designed the whole board in KiCad, from schematic to layout; my name is on the silkscreen. Each of its 25 cell-voltage taps (C0 to C24) runs through its own 1206 fuse to two 18-pin Molex voltage connectors. Eight NTC thermistors report temperature through two 6-pin Molex connectors, and jumpers can disconnect the voltage and temperature lines.",
+        "result": "It ran in the TeR26 accumulator. [Photos of the boards mounted in the battery modules to add.]",
+        "metrics": [
+          {
+            "value": "25",
+            "label": "Fused cell-voltage taps"
+          },
+          {
+            "value": "8",
+            "label": "NTC temperature sensors"
+          },
+          {
+            "value": "296 × 76 mm",
+            "label": "Board size"
+          }
+        ],
+        "image": "/images/ter26-cells-board/cells-board-angled.png",
+        "gallery": [
+          "/images/ter26-cells-board/cells-board-signature.jpg",
+          "/images/ter26-cells-board/cells-board-schematic.png"
+        ],
+        "model3d": null
+      },
+      {
         "slug": "boards-cooling-control-and-harness",
         "title": "Boards, cooling control and harness",
         "group": "TeR25",

@@ -241,6 +241,8 @@ h2.small{font-size:1.9rem}
 .entry .points{margin:8px 0 0; padding-left:1.1em; color:var(--muted); display:flex; flex-direction:column; gap:6px}
 .entry .points li{padding-left:2px}
 .photos{display:flex; flex-direction:column; gap:18px}
+.entry-media{display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; margin-top:14px}
+.entry-media img, .entry-media video{display:block; width:100%; aspect-ratio:1; object-fit:cover; border:1px solid var(--line); background:var(--line)}
 .ph-box.tall{aspect-ratio:414/558}
 .ph-box.wide-photo{aspect-ratio:4/3}
 .trio{gap:50px; margin-top:48px}

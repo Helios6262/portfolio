@@ -83,6 +83,17 @@ export default function Home() {
                         ))}
                       </ul>
                     )}
+                    {"media" in e && e.media && (
+                      <div className="entry-media">
+                        {e.media.map((m) =>
+                          "poster" in m && m.poster ? (
+                            <video key={m.src} src={m.src} poster={m.poster} aria-label={m.alt} muted loop autoPlay playsInline preload="none" />
+                          ) : (
+                            <img key={m.src} src={m.src} alt={m.alt} loading="lazy" />
+                          )
+                        )}
+                      </div>
+                    )}
                   </div>
                 ))}
               </div>

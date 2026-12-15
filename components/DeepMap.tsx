@@ -4,6 +4,7 @@
 // down to the street web around each point. Pictures come from public/map/deep (scripts/map/render.mjs) and are
 // drawn on one canvas, loaded only when you zoom near them. Drag to move; pinch, Ctrl + scroll, double click
 // or + / − to zoom; tap a place or a chip to fly there.
+import { isScrolling } from "@/lib/scrolling";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { perKm, latOf, lonOf } from "@/lib/merc";
 
@@ -69,6 +70,8 @@ export function DeepMap({ title, w, h, layers, hubs }: { title: string; w: numbe
   const [coarse, setCoarse] = useState(false);
   const fullRef = useRef(false);
   fullRef.current = full;
+  const coarseRef = useRef(false);
+  coarseRef.current = coarse;
   const dirty = useRef(true);
   const visible = useRef(false);
   const t0 = useRef(0); // when the map first came into view (the intro)
@@ -203,7 +206,7 @@ export function DeepMap({ title, w, h, layers, hubs }: { title: string; w: numbe
   useEffect(() => {
     reduce.current = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const canvas = cv.current!, ctx = canvas.getContext("2d")!;
-    let raf = 0, last = 0;
+    let raf = 0, last = 0, lastPaint = 0;
     const order = layers.slice().sort((a, c) => a.z - c.z);
     // Load the copy a picture needs at this zoom (1 = full, 2 = half, 4 = quarter); draw the best one ready.
     const get = (L: DLayer, f: number) => {
@@ -238,6 +241,12 @@ export function DeepMap({ title, w, h, layers, hubs }: { title: string; w: numbe
     const frame = (now: number) => {
       raf = requestAnimationFrame(frame);
       if (!visible.current) return;
+      // On the page (not full screen): no drawing while the page scrolls, and a phone breathes at 30 frames a second.
+      if (!fullRef.current && !fly.current && !glide.current && !ease0.current) {
+        if (isScrolling()) return;
+        if (coarseRef.current && !dirty.current && now - lastPaint < 30) return;
+      }
+      lastPaint = now;
       const { bw, bh } = sizeRef.current, bb = bw / w;
       // camera: flight, or the glide after a drag
       if (fly.current) {
@@ -263,7 +272,7 @@ export function DeepMap({ title, w, h, layers, hubs }: { title: string; w: numbe
       const animate = !reduce.current; // pulses and breathing keep drawing
       if (!dirty.current && !animate) return;
       dirty.current = false;
-      const dpr = Math.min(2.5, (window.devicePixelRatio || 1) * (parseFloat(getComputedStyle(document.body).zoom || "1") || 1));
+      const dpr = Math.min(fullRef.current ? 2.5 : 2, (window.devicePixelRatio || 1) * (parseFloat(getComputedStyle(document.body).zoom || "1") || 1));
       const W = Math.round(bw * dpr), H = Math.round(bh * dpr);
       if (canvas.width !== W || canvas.height !== H) { canvas.width = W; canvas.height = H; }
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);

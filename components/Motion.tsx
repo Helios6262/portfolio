@@ -46,7 +46,20 @@ export function Motion() {
   useEffect(() => {
     const root = document.documentElement;
     let queued = 0;
-    const set = () => { queued = 0; root.classList.toggle("scrolled", window.scrollY > 8); };
+    // Reading progress line. Chrome and Firefox drive it from the scroll on their own (CSS scroll timeline, globals.css).
+    // Safari's version of that (all browsers on iPhone and iPad) lags and ghosts on fast phone scrolls, so there it is
+    // set here once per frame, which on a free main thread follows the finger exactly.
+    const webkit = /AppleWebKit/.test(navigator.userAgent) && !/Chrome|Chromium|Android|Edg\//.test(navigator.userAgent) || /CriOS|FxiOS|EdgiOS/.test(navigator.userAgent);
+    const bar = webkit ? document.querySelector<HTMLElement>(".progress") : null;
+    if (bar) root.classList.add("js-progress");
+    const set = () => {
+      queued = 0;
+      root.classList.toggle("scrolled", window.scrollY > 8);
+      if (bar) {
+        const max = root.scrollHeight - window.innerHeight;
+        bar.style.transform = `scaleX(${max > 0 ? Math.min(1, Math.max(0, window.scrollY / max)) : 0})`;
+      }
+    };
     const onScroll = () => { if (!queued) queued = requestAnimationFrame(set); };
     set();
     window.addEventListener("scroll", onScroll, { passive: true });
@@ -66,6 +79,7 @@ export function Motion() {
       img.addEventListener("error", () => shown(img), { once: true });
     }
 
+    const touchDev = window.matchMedia("(pointer: coarse)").matches;
     const io = new IntersectionObserver(
       (entries) => {
         // Items that enter together come in one after another.
@@ -76,12 +90,13 @@ export function Motion() {
           io.unobserve(el);
           if (el.matches(NUMBERS)) { countUp(el); continue; }
           if (el.classList.contains("ln")) { el.classList.add("drawn"); continue; }
-          el.style.transitionDelay = `${Math.min(i++, 5) * 70}ms`;
+          el.style.transitionDelay = `${Math.min(i++, touchDev ? 2 : 5) * (touchDev ? 50 : 70)}ms`;
           el.classList.add("in");
           el.addEventListener("transitionend", () => { el.style.transitionDelay = ""; }, { once: true });
         }
       },
-      { rootMargin: "0px 0px -8% 0px" },
+      // Phones start the fade a little before a block comes on screen, so you never scroll onto an empty space.
+      { rootMargin: document.documentElement.classList.contains("phone") || document.documentElement.classList.contains("tablet") ? "0px 0px 12% 0px" : "0px 0px -8% 0px" },
     );
 
     // Whatever is already on screen stays put: the page itself fades in (app/template.tsx).

@@ -8,13 +8,14 @@ import { Bookshelf } from "@/components/Bookshelf";
 import { AwayStrip } from "@/components/AwayStrip";
 import { LoopVideo } from "@/components/LoopVideo";
 import { PlacesMap } from "@/components/PlacesMap";
-import { Model3D } from "@/components/Model3D";
+import { Showcase, type Slide } from "@/components/Showcase";
 
-// Until the portrait arrives, the first screen shows something to play with: his own board in 3D.
-const heroModel = (() => {
-  for (const c of collections) for (const p of c.projects) if (p.model3d && p.model3dBoard) return { c, p };
-  return null;
-})();
+// The first screen: a slideshow of what I have designed, live in 3D, in the order of site.showcase.
+const slides: Slide[] = site.showcase.flatMap((sc) => {
+  for (const c of collections) for (const p of c.projects) if (p.slug === sc.project && p.model3d)
+    return [{ href: `/projects/${c.slug}/${p.slug}/`, kicker: sc.kicker, title: sc.title, model: p.model3d, board: p.model3dBoard, poster: p.image, distance: sc.distance ?? p.model3dDistance, moving: sc.moving, ms: sc.ms }];
+  return [];
+});
 
 export default function Home() {
   const { hero, about, experience, education, results, shelf, away, contact } = site;
@@ -24,19 +25,7 @@ export default function Home() {
         <div className="wrap">
           <div className="hero-grid">
             <div className="hero-photo">
-              {hero.image || !heroModel ? (
-                <Photo src={hero.image} hint={hero.imageHint} alt={site.name} />
-              ) : (
-                <figure className="hero-model">
-                  <Model3D src={heroModel.p.model3d!} board={heroModel.p.model3dBoard} distance={0.62} poster={heroModel.p.image} alt={`3D model of the ${heroModel.p.title}, designed by me`} />
-                  <figcaption>
-                    <Link href={`/projects/${heroModel.c.slug}/${heroModel.p.slug}/`}>
-                      <span className="label">Designed by me · TeR26</span>
-                      <b>{heroModel.p.title} <span aria-hidden="true">→</span></b>
-                    </Link>
-                  </figcaption>
-                </figure>
-              )}
+              {slides.length > 0 ? <Showcase slides={slides} /> : <Photo src={hero.image} hint={hero.imageHint} alt={site.name} />}
             </div>
             <div className="hero-text">
               <h1><span className="hl">Hi, I'm</span> <span className="hl">{site.shortName}</span></h1>

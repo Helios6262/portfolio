@@ -19,7 +19,7 @@ export default function Home() {
               <Photo src={hero.image} hint={hero.imageHint} alt={site.name} />
             </div>
             <div className="hero-text">
-              <h1>Hi, I'm {site.shortName}</h1>
+              <h1><span className="hl">Hi, I'm</span> <span className="hl">{site.shortName}</span></h1>
               <p>
                 <Rich text={hero.intro} />
               </p>

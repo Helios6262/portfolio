@@ -50,7 +50,10 @@ export function Model3D({ src, poster, alt, board, distance = 1 }: { src: string
       controls.enablePan = false;
       controls.autoRotate = true;
       controls.autoRotateSpeed = 0.8;
-      controls.addEventListener("start", () => (controls.autoRotate = false));
+      // After you let go, it waits a moment and then eases back into turning on its own.
+      let idleSince = -1, spin = 1;
+      controls.addEventListener("start", () => { controls.autoRotate = false; idleSince = -1; intro = 1; });
+      controls.addEventListener("end", () => { idleSince = performance.now(); spin = 0; });
 
       const gltf = await new GLTFLoader().loadAsync(src);
       const model = gltf.scene;
@@ -117,6 +120,18 @@ export function Model3D({ src, poster, alt, board, distance = 1 }: { src: string
       controls.minDistance = span * 0.25;
       controls.maxDistance = span * 2.5 * distance;
       controls.update();
+      // Entrance: the camera glides in from a little further away and a little to the side.
+      const finalPos = camera.position.clone();
+      const startPos = finalPos.clone().sub(controls.target).multiplyScalar(1.35).applyAxisAngle(new THREE.Vector3(0, 1, 0), -0.5).add(controls.target);
+      let intro = 0; // 0..1
+      const introStart = performance.now();
+      camera.position.copy(startPos);
+      const introStep = (now: number) => {
+        if (intro >= 1) return;
+        intro = Math.min(1, (now - introStart) / 1600);
+        const k = 1 - Math.pow(1 - intro, 3);
+        camera.position.lerpVectors(startPos, finalPos, k);
+      };
       frame = (k0, k1) => {
         const off = camera.position.clone().sub(controls.target).multiplyScalar((1 + 0.6 * k1) / (1 + 0.6 * k0));
         controls.target.y += (k1 - k0) * span * 0.2;
@@ -134,7 +149,10 @@ export function Model3D({ src, poster, alt, board, distance = 1 }: { src: string
       ro.observe(el);
       // Draw only while the viewer is on screen, so scrolling the rest of the page is never shared with it.
       let raf = 0, visible = true;
-      const loop = (now = performance.now()) => { step(now); controls.update(); renderer.render(scene, camera); raf = visible ? requestAnimationFrame(loop) : 0; };
+      const loop = (now = performance.now()) => {
+        introStep(now);
+        if (idleSince > 0 && now - idleSince > 2500) { controls.autoRotate = true; spin = Math.min(1, spin + 0.012); controls.autoRotateSpeed = 0.8 * spin; }
+        step(now); controls.update(); renderer.render(scene, camera); raf = visible ? requestAnimationFrame(loop) : 0; };
       loop();
       const seen = new IntersectionObserver(([e]) => {
         visible = e.isIntersecting;
@@ -153,8 +171,8 @@ export function Model3D({ src, poster, alt, board, distance = 1 }: { src: string
   const press = () => { const o = !open; setOpen(o); toggle.current(o); };
 
   return (
-    <div className="model3d" ref={box} role={anim ? "group" : "img"} aria-label={alt}>
-      {!ready && poster && <img className="model3d-poster" src={poster} alt="" />}
+    <div className={ready ? "model3d ready" : "model3d"} ref={box} role={anim ? "group" : "img"} aria-label={alt}>
+      {poster && <img className="model3d-poster" src={poster} alt="" />}
       {anim && <button type="button" className="model3d-play btn" onClick={press} aria-pressed={open}>{open ? "▶ Close" : "▶ Open"}</button>}
       <span className="model3d-hint label">{ready ? (typeof window !== "undefined" && window.matchMedia("(pointer: coarse)").matches ? "Drag to rotate · pinch to zoom" : "Drag to rotate · scroll to zoom") : "Loading 3D model…"}</span>
     </div>

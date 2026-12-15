@@ -624,3 +624,56 @@ input:focus, textarea:focus{outline:none; border-color:var(--fg); box-shadow:0 0
 @media (prefers-reduced-motion:reduce){
   .fold[open] .fold-body, .swap, .steps-media > *{animation:none}
 }
+
+/* ---- Second motion pass ---- */
+/* Hero: the greeting and name rise in one after the other, then the text, buttons and portrait follow. */
+.hero h1 .hl{display:inline-block; animation:rise-in .9s var(--ease-out) backwards}
+.hero h1 .hl + .hl{animation-delay:.12s}
+.hero-text > p{animation:rise-in .9s var(--ease-out) .26s backwards}
+.hero-text .actions{animation:rise-in .9s var(--ease-out) .38s backwards}
+.hero-photo > *{animation:settle 1.2s var(--ease-out) .1s backwards}
+@keyframes rise-in{from{opacity:0; transform:translateY(18px)} to{opacity:1; transform:none}}
+@keyframes settle{from{opacity:0; transform:scale(.97)} to{opacity:1; transform:none}}
+
+/* Section lines draw themselves across once, in the accent ink, then settle into the normal hairline. */
+.row.ln{position:relative}
+.row.ln::before{content:""; position:absolute; left:0; right:0; top:-1px; height:1px; background:var(--accent);
+  transform:scaleX(0); transform-origin:0 50%; pointer-events:none}
+.row.ln.drawn::before{animation:line-draw 1.4s var(--ease-out) forwards}
+@keyframes line-draw{0%{transform:scaleX(0); opacity:1} 65%{transform:scaleX(1); opacity:1} 100%{transform:scaleX(1); opacity:0}}
+
+/* Pictures fade in once loaded; inside a frame they also settle from a slight zoom. */
+main img{transition:opacity .6s var(--ease-out)}
+main img.ld{opacity:0}
+.photo img{transition:opacity .6s var(--ease-out), transform .9s var(--ease-out)}
+.photo img.ld{transform:scale(1.05)}
+
+/* Menu bar: a soft shadow appears once the page has moved (an opacity change, not a redraw). */
+.site-head::after{content:""; position:absolute; left:0; right:0; top:100%; height:14px; pointer-events:none;
+  background:linear-gradient(rgba(19,34,46,.07), transparent); opacity:0; transition:opacity .3s var(--ease-out)}
+:root.scrolled .site-head::after{opacity:1}
+.menu-pill{transition:transform .45s cubic-bezier(.3,1.25,.5,1), width .45s cubic-bezier(.3,1.25,.5,1), opacity .2s}
+
+/* Reading progress: a thin accent line under the menu bar, driven by the scroll itself (no script).
+   Browsers without scroll-driven animations simply do not show it. */
+.progress{display:none}
+@supports (animation-timeline: scroll()){
+  .progress{display:block; position:absolute; left:0; right:0; bottom:-1px; height:2px; background:var(--accent);
+    transform-origin:0 50%; transform:scaleX(0); animation:progress linear both; animation-timeline:scroll(root)}
+  @keyframes progress{to{transform:scaleX(1)}}
+}
+
+/* Project list: after choosing a filter, the cards deal in one after another. */
+.cards.dealt > .card{animation:rise-in .55s var(--ease-out) backwards; animation-delay:calc(var(--n, 0) * 45ms)}
+
+/* 3D viewer: the model fades in over its still picture instead of popping in. */
+.model3d canvas{opacity:0; transition:opacity .8s var(--ease-out)}
+.model3d.ready canvas{opacity:1}
+.model3d-poster{transition:opacity .8s var(--ease-out)}
+.model3d.ready .model3d-poster{opacity:0}
+
+@media (prefers-reduced-motion:reduce){
+  .hero h1 .hl, .hero-text > p, .hero-text .actions, .hero-photo > *, .cards.dealt > .card{animation:none}
+  .row.ln::before, .progress{display:none}
+  main img.ld{opacity:1} .photo img.ld{transform:none}
+}

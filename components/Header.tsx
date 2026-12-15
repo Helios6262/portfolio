@@ -13,6 +13,7 @@ export function Header() {
         </div>
       )}
       <header className="site-head">
+        <div className="progress" aria-hidden="true" />
         <div className="wrap">
           <Link className="site-name" href="/">
             {site.name}

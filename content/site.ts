@@ -92,6 +92,7 @@ export const site = {
           { src: "/images/atece/sandcastle.jpg", alt: "A finished sandcastle in its beach plot" },
           { src: "/images/atece/plot-from-above.jpg", alt: "A stepped pyramid built in plot 22" },
           { src: "/images/atece/solidarity-tickets.jpg", alt: "The event's numbered solidarity tickets" },
+          { src: "/videos/atece/prize-giving.mp4", poster: "/videos/atece/prize-giving.jpg", alt: "The prize-giving table", sound: true },
           { src: "/videos/atece/beach-plots.mp4", poster: "/videos/atece/beach-plots.jpg", alt: "Teams digging in their plots" },
         ],
       },

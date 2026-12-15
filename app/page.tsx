@@ -86,7 +86,9 @@ export default function Home() {
                     {"media" in e && e.media && (
                       <div className="entry-media">
                         {e.media.map((m) =>
-                          "poster" in m && m.poster ? (
+                          "sound" in m && m.sound ? (
+                            <video key={m.src} className="wide" src={m.src} poster={m.poster} aria-label={m.alt} controls playsInline preload="none" />
+                          ) : "poster" in m && m.poster ? (
                             <video key={m.src} src={m.src} poster={m.poster} aria-label={m.alt} muted loop autoPlay playsInline preload="none" />
                           ) : (
                             <img key={m.src} src={m.src} alt={m.alt} loading="lazy" />

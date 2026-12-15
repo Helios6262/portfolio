@@ -29,7 +29,8 @@ export type Project = {
   metrics: Metric[];
   image: string | null;   // main picture
   gallery: string[];      // extra pictures
-  model3d: string | null; // path to a .glb file, for later
+  model3d: string | null; // path to a .glb file: shows a drag-to-rotate viewer in the hero slot
+  model3dBoard?: { outline: string; top: string; bottom: string; thickness: number } | null; // textured PCB for the viewer
   explainer?: string | null; // optional video of Helios explaining the project to camera
   chapters?: Chapter[];      // optional build log, step by step
 };
@@ -351,7 +352,7 @@ export const collections: Collection[] = [
         ],
         "summary": "My own PCB in the TeR26 accumulator: the high-current path between the cells, plus fused voltage taps and temperature sensing for the BMS.",
         "goal": "Carry the current between the cells of the TeR26 accumulator and give the BMS a fused voltage reading of every cell, plus temperature readings.",
-        "did": "Designed the whole board in KiCad, from schematic to layout; my name is on the silkscreen. Each of its 25 cell-voltage taps (C0 to C24) runs through its own 1206 fuse to two 18-pin Molex voltage connectors. Eight NTC thermistors report temperature through two 6-pin Molex connectors, and jumpers can disconnect the voltage and temperature lines.",
+        "did": "A redesign of the BMS auxiliary board I made for the TeR25. Designed the whole board in KiCad, from schematic to layout; my name is on the silkscreen. Each of its 25 cell-voltage taps (C0 to C24) runs through its own 1206 fuse to two 18-pin Molex voltage connectors. Eight NTC thermistors report temperature through two 6-pin Molex connectors, and jumpers can disconnect the voltage and temperature lines.",
         "result": "It ran in the TeR26 accumulator. [Photos of the boards mounted in the battery modules to add.]",
         "metrics": [
           {
@@ -372,7 +373,13 @@ export const collections: Collection[] = [
           "/images/ter26-cells-board/cells-board-signature.jpg",
           "/images/ter26-cells-board/cells-board-schematic.png"
         ],
-        "model3d": null
+        "model3d": "/models/ter26-cells-board.glb",
+        "model3dBoard": {
+          "outline": "/models/ter26-cells-board-outline.json",
+          "top": "/models/ter26-cells-board-top.jpg",
+          "bottom": "/models/ter26-cells-board-bottom.jpg",
+          "thickness": 0.0016
+        }
       },
       {
         "slug": "boards-cooling-control-and-harness",

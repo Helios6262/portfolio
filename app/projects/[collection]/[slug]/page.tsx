@@ -5,6 +5,7 @@ import { collections, getCollection } from "@/content/projects";
 import { Drawing } from "@/components/Drawing";
 import { Photo } from "@/components/Photo";
 import { Rich } from "@/components/Rich";
+import { Model3D } from "@/components/Model3D";
 
 type Params = Promise<{ collection: string; slug: string }>;
 const TO_ADD = "[To add with you.]";
@@ -49,7 +50,9 @@ export default async function ProjectPage({ params }: { params: Params }) {
 
             <div className="view-grid">
               <figure className="drawing">
-                {p.image ? (
+                {p.model3d ? (
+                  <Model3D src={p.model3d} board={p.model3dBoard} poster={p.image} alt={`3D model of the ${p.title}`} />
+                ) : p.image ? (
                   <img src={p.image} alt={p.title} />
                 ) : (
                   <>

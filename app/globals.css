@@ -307,3 +307,10 @@ a.pdf{display:grid; place-items:center; text-decoration:none}
 .log-media .ph-box, .log-media .photo{height:400px; background-color:var(--bg)}
 :root.phone .log-row{grid-template-columns:minmax(0,1fr); gap:14px; padding:22px 0}
 :root.phone .log-media video, :root.phone .log-media .ph-box, :root.phone .log-media .photo{height:300px}
+
+/* Interactive 3D model in the project hero slot */
+.model3d{position:relative; width:100%; aspect-ratio:16/10; cursor:grab; touch-action:none}
+.model3d:active{cursor:grabbing}
+.model3d canvas{position:absolute; inset:0; width:100%; height:100%; display:block}
+.model3d-poster{position:absolute; inset:0; width:100%; height:100%; object-fit:contain}
+.model3d-hint{position:absolute; left:10px; bottom:8px; pointer-events:none; opacity:.75}

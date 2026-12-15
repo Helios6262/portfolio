@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { site } from "@/content/site";
+import { Nav } from "@/components/Nav";
 
 export function Header() {
   return (
@@ -16,17 +17,7 @@ export function Header() {
           <Link className="site-name" href="/">
             {site.name}
           </Link>
-          <nav className="nav" aria-label="Main">
-            <Link className="btn small" href="/">
-              Home
-            </Link>
-            <Link className="btn small" href="/#projects">
-              View projects
-            </Link>
-            <Link className="btn small" href="/#contact">
-              Get in touch
-            </Link>
-          </nav>
+          <Nav />
         </div>
       </header>
     </>

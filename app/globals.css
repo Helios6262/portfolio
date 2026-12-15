@@ -244,7 +244,7 @@ h2.small{font-size:1.9rem}
 .photos{display:flex; flex-direction:column; gap:18px}
 .entry-media{display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; margin-top:14px}
 .entry-media img, .entry-media video{display:block; width:100%; aspect-ratio:1; object-fit:cover; border:1px solid var(--line); background:var(--line)}
-.entry-media video.wide{grid-column:1 / -1; aspect-ratio:16/10}
+.entry-media video.wide{grid-column:span 2; grid-row:span 3; aspect-ratio:auto; height:0; min-height:100%; object-fit:cover}
 .ph-box.tall{aspect-ratio:414/558}
 .ph-box.wide-photo{aspect-ratio:4/3}
 .trio{gap:50px; margin-top:48px}
@@ -354,3 +354,92 @@ a.pdf{display:grid; place-items:center; text-decoration:none}
 .row-main b .has-media{margin-left:10px; vertical-align:middle; font-weight:400}
 .fold-body .entry-media{margin-top:10px}
 .row-main b .has-media{white-space:nowrap; font-size:.6rem; padding:3px 6px}
+
+/* ---- Menu bar, bookshelf and "Away from the desk" ---- */
+/* Rounded menu bar: stays at the top while you scroll. A white pill slides to the section in view. */
+.site-head{position:sticky; top:0; z-index:20; background:color-mix(in srgb, var(--bg) 86%, transparent);
+  -webkit-backdrop-filter:blur(10px); backdrop-filter:blur(10px); border-bottom:1px solid transparent}
+.site-head .wrap{padding-block:12px}
+[id]{scroll-margin-top:76px}
+.menu{position:relative; display:flex; align-items:center; gap:2px; padding:4px; border-radius:999px;
+  background:#e2e7ea; border:1px solid #d5dce0}
+.menu a{position:relative; z-index:1; display:inline-flex; align-items:center; gap:6px; height:36px; padding:0 16px;
+  border-radius:999px; font-family:var(--display); font-size:.98rem; letter-spacing:.01em; color:var(--muted); text-decoration:none;
+  transition:color .2s}
+.menu a:hover, .menu a.on{color:var(--fg)}
+.menu-pill{position:absolute; z-index:0; left:0; top:4px; height:36px; border-radius:999px; background:#fff;
+  box-shadow:0 1px 2px rgba(19,34,46,.12), 0 2px 8px rgba(19,34,46,.06);
+  transition:transform .35s cubic-bezier(.3,.7,.2,1), width .35s cubic-bezier(.3,.7,.2,1), opacity .2s}
+:root.phone .site-head .wrap{justify-content:center; padding-block:10px}
+:root.phone .site-name{display:none}
+:root.phone .menu a{height:34px; padding:0 8px; font-size:.84rem; gap:4px}
+:root.phone .menu-pill{height:34px}
+:root.phone [id]{scroll-margin-top:64px}
+
+/* Bookshelf: spines stand on a plank; the chosen book turns to show its cover and rises a little. */
+.shelf{display:grid; grid-template-columns:minmax(0,560px) minmax(0,1fr); gap:32px 56px; align-items:center; margin-top:40px}
+.shelf-stage{position:relative; padding:20px 24px 0; min-height:300px; display:flex; flex-direction:column; justify-content:flex-end}
+.shelf-books{display:flex; align-items:flex-end; justify-content:center; gap:5px; padding:0 8px}
+.book{position:relative; flex:none; height:var(--h); width:var(--w); padding:0; border:0; cursor:pointer;
+  background:var(--c); color:#f4f6f8; border-radius:3px 3px 1px 1px;
+  box-shadow:inset 3px 0 0 rgba(255,255,255,.14), inset -4px 0 6px rgba(0,0,0,.18), 0 2px 3px rgba(19,34,46,.18);
+  transition:width .45s cubic-bezier(.3,.7,.2,1), transform .45s cubic-bezier(.3,.7,.2,1), box-shadow .3s;
+  overflow:hidden}
+.book:hover:not(.open){transform:translateY(-8px)}
+.book.open{width:calc(var(--h) * .7); transform:translateY(-14px);
+  box-shadow:inset 6px 0 0 rgba(0,0,0,.16), inset 8px 0 0 rgba(255,255,255,.1), 0 14px 24px rgba(19,34,46,.22)}
+.book-spine{position:absolute; inset:14px 0; display:flex; flex-direction:column; align-items:center; justify-content:space-between;
+  writing-mode:vertical-rl; transition:opacity .2s}
+.spine-title{font-family:var(--display); font-weight:500; font-size:.88rem; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-height:82%}
+.spine-author{font:500 .56rem/1 var(--mono); letter-spacing:.14em; text-transform:uppercase; opacity:.75}
+.book-cover{position:absolute; inset:0 0 0 8px; display:flex; flex-direction:column; justify-content:flex-end; align-items:center;
+  gap:10px; padding:20px 14px 26px; text-align:center; opacity:0; transition:opacity .25s}
+.book.open .book-spine{opacity:0}
+.book.open .book-cover{opacity:1; transition-delay:.18s}
+.cover-title{font-family:var(--display); font-weight:500; font-size:1.3rem; line-height:1.15}
+.cover-rule{width:70%; height:1px; background:rgba(244,246,248,.5)}
+.cover-author{font:500 .62rem/1.4 var(--mono); letter-spacing:.12em; text-transform:uppercase; opacity:.85}
+.shelf-plank{height:14px; margin-top:-1px; border-radius:3px; background:linear-gradient(#f8f9fa, #dfe5e9);
+  border:1px solid var(--line); box-shadow:0 8px 14px -8px rgba(19,34,46,.25)}
+.shelf-info{display:flex; flex-direction:column; gap:10px; animation:shelf-in .35s ease}
+.shelf-info h3{font-family:var(--display); font-weight:400; font-size:2.4rem; line-height:1.1}
+.shelf-author{color:var(--muted); font-size:1.02rem}
+.shelf-info p{font-size:1.08rem; max-width:40ch; margin-top:6px}
+.shelf-hint{margin-top:18px; opacity:.7}
+@keyframes shelf-in{from{opacity:0; transform:translateY(6px)} to{opacity:1; transform:none}}
+:root.phone .shelf{grid-template-columns:minmax(0,1fr); margin-top:24px; gap:24px}
+:root.phone .shelf-stage{padding:16px 0 0; min-height:250px}
+:root.phone .shelf-books{gap:2px; padding:0}
+:root.phone .book{height:calc(var(--h) * .82); width:calc(var(--w) * .68)}
+:root.phone .book.open{width:calc(var(--h) * .82 * .56)}
+:root.phone .spine-title{font-size:.72rem}
+:root.phone .spine-author{font-size:.5rem}
+:root.phone .book-cover{padding:16px 8px 20px; gap:8px}
+:root.phone .cover-title{font-size:.9rem}
+:root.phone .shelf-info h3{font-size:1.9rem}
+
+/* Away from the desk: a tinted panel, tags on the left, tiles scrolling sideways on the right. */
+.away{display:grid; grid-template-columns:260px minmax(0,1fr); gap:32px; align-items:stretch;
+  border:1px solid var(--line); border-radius:22px; overflow:hidden;
+  background:linear-gradient(115deg, #dfe8f1 0%, #eef2f5 55%, #f8f9fa 100%)}
+.away-text{padding:40px 0 36px 40px; display:flex; flex-direction:column; gap:22px}
+.away-tags{list-style:none; margin:0; padding:0; display:flex; flex-wrap:wrap; gap:6px}
+.away-tags li{font:500 .7rem/1 var(--mono); letter-spacing:.05em; text-transform:uppercase; padding:7px 10px;
+  border:1px solid var(--line); border-radius:999px; background:rgba(255,255,255,.6)}
+.away-arrows{display:flex; gap:8px; margin-top:auto}
+.away-arrows button{width:40px; height:40px; border-radius:50%; border:1px solid var(--fg); background:transparent; color:var(--fg);
+  font-size:1.3rem; line-height:1; cursor:pointer; transition:background-color .15s, color .15s}
+.away-arrows button:hover{background:var(--fg); color:var(--bg)}
+.away-track{display:flex; gap:12px; overflow-x:auto; scroll-snap-type:x mandatory; padding:28px 28px 24px 0;
+  scrollbar-width:none; -webkit-mask-image:linear-gradient(90deg, #000 85%, transparent); mask-image:linear-gradient(90deg, #000 85%, transparent)}
+.away-track::-webkit-scrollbar{display:none}
+.away-tile{flex:none; width:200px; margin:0; display:flex; flex-direction:column; gap:8px; scroll-snap-align:start}
+.away-tile img, .away-tile video, .away-tile .ph-box{width:100%; aspect-ratio:3/4; object-fit:cover; border-radius:12px; display:block; background-color:var(--bg)}
+.away-tile .ph-box{display:grid; border:1px solid var(--line)}
+.away-tile .ph-box .hint{max-width:88%}
+.away-tile figcaption{font-size:.86rem; line-height:1.35; color:var(--muted)}
+:root.phone .away{grid-template-columns:minmax(0,1fr); gap:0; border-radius:18px}
+:root.phone .away-text{padding:28px 20px 0}
+:root.phone .away-arrows{display:none}
+:root.phone .away-track{padding:20px 20px 22px}
+:root.phone .away-tile{width:164px}

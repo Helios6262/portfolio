@@ -11,7 +11,13 @@ import { isScrolling } from "@/lib/scrolling";
 export type Board3D = { outline: string; top: string; bottom: string; thickness: number };
 
 // distance: camera distance as a multiple of the default framing (above 1 shows the model smaller, for long flat parts).
-export function Model3D({ src, poster, alt, board, distance = 1 }: { src: string; poster?: string | null; alt: string; board?: Board3D | null; distance?: number }) {
+// active: false pauses drawing (a slideshow keeps hidden slides asleep). autoplay: a model with moving parts opens and
+// closes on its own, over and over, until someone presses Open / Close or picks it up.
+export function Model3D({ src, poster, alt, board, distance = 1, active = true, autoplay = false }: { src: string; poster?: string | null; alt: string; board?: Board3D | null; distance?: number; active?: boolean; autoplay?: boolean }) {
+  const activeRef = useRef(active);
+  activeRef.current = active;
+  const autoRef = useRef(autoplay);
+  autoRef.current = autoplay;
   const box = useRef<HTMLDivElement>(null);
   const [ready, setReady] = useState(false);
   // Open / Close animation, only when the GLB has parts carrying { dy, t0, t1 } in their extras.
@@ -115,14 +121,15 @@ export function Model3D({ src, poster, alt, board, distance = 1 }: { src: string
       let t = T, dir = 0, last = 0; // t = T is closed (assembled), t = 0 is open
       const ease = (x: number) => { x = Math.min(Math.max(x, 0), 1); return x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2; };
       const pose = () => { for (const m of moving) m.o.position.y = m.y + (1 - ease((t - m.t0) / (m.t1 - m.t0))) * m.dy; };
-      toggle.current = (o) => { dir = o ? -1 : 1; last = performance.now(); };
+      let manual = false; // someone pressed Open / Close: autoplay stops
+      toggle.current = (o) => { manual = true; dir = o ? -1 : 1; last = performance.now(); };
       // While it opens, the camera backs off and looks a little higher, so the lifted parts stay in frame.
       let frame = (_k0: number, _k1: number) => {};
       const step = (now: number) => {
         if (!dir) return;
         const k0 = Math.min(1, 2 * (1 - t / T));
         // opening runs twice as fast as closing
-        t += (Math.max(0, now - last) / 1000) * dir * (dir < 0 ? 2 : 1);
+        t += Math.min(0.05, Math.max(0, now - last) / 1000) * dir * (dir < 0 ? 2 : 1);
         last = now;
         if ((dir < 0 && t <= 0) || (dir > 0 && t >= T)) { t = Math.min(Math.max(t, 0), T); dir = 0; }
         pose();
@@ -252,10 +259,16 @@ export function Model3D({ src, poster, alt, board, distance = 1 }: { src: string
       // Draw only while the viewer is on screen, so scrolling the rest of the page is never shared with it.
       let raf = 0, visible = true;
       // On the page, a phone turns the model at 30 frames a second and pauses while you scroll; full screen runs at full rate.
-      let lastDraw = 0;
+      let lastDraw = 0, holdUntil = 0, autoOpen = false;
       const loop = (now = performance.now()) => {
         raf = visible ? requestAnimationFrame(loop) : 0;
+        if (!activeRef.current && !fullRef.current) { lastDraw = 0; return; }
         if (!fullRef.current && (isScrolling() || (touchDev && now - lastDraw < 30))) return;
+        // Autoplay: open, hold, close, hold, again (only on the page, and only until someone takes over).
+        if (moving.length && autoRef.current && !fullRef.current && !manual && !dir && intro >= 1) {
+          if (!holdUntil) holdUntil = now + 1400;
+          else if (now > holdUntil) { holdUntil = 0; autoOpen = t >= T; dir = autoOpen ? -1 : 1; last = now; setOpen(autoOpen); }
+        }
         const dt = lastDraw ? Math.min(0.1, (now - lastDraw) / 1000) : 1 / 60;
         lastDraw = now;
         introStep(now);

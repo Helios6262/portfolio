@@ -20,18 +20,28 @@ export const metadata: Metadata = {
 // Layout rule: the page never reflows.
 // Computers show the 1024px layout at real size, whatever the window width.
 // Tablets fit the 1024px layout to their screen. Phones get the 360px layout, fitted to their screen.
-// The script sets the "phone" class and a --fit scale on <html>; globals.css applies it with "zoom".
+// On phones and tablets the fitting is done by the browser itself, through the viewport width (360 or 1024):
+// it scales the finished page on the graphics chip, so scrolling stays smooth. CSS "zoom" did the same job
+// but made every scrolled frame cost about twice as much (measured on a throttled phone), so it is now only
+// used on a computer whose window is narrower than 1024px.
+// The script sets the "phone" (or "tablet") class on <html>, the viewport width, and --fit for globals.css.
 const fitScript = `(function(){
   var d=document.documentElement;
-  if(!window.matchMedia('(pointer: coarse)').matches) return;
-  var phone=Math.min(screen.width,screen.height)<600;
-  if(phone) d.classList.add('phone');
-  function fit(){
-    var w=d.clientWidth||window.innerWidth;
-    d.style.setProperty('--fit', String(phone ? w/360 : Math.min(w/1024,1)));
+  if(!window.matchMedia('(pointer: coarse)').matches){
+    var fitDesk=function(){ d.style.setProperty('--fit', String(Math.min((d.clientWidth||window.innerWidth)/1024,1))); };
+    fitDesk(); window.addEventListener('resize',fitDesk); return;
   }
-  fit();
-  window.addEventListener('resize',fit);
+  var phone=Math.min(screen.width,screen.height)<600;
+  d.classList.add(phone?'phone':'tablet');
+  var want=phone?'width=360':'width=1024';
+  function apply(){
+    var ms=document.querySelectorAll('meta[name="viewport"]');
+    if(!ms.length){ var n=document.createElement('meta'); n.name='viewport'; document.head.appendChild(n); ms=[n]; }
+    for(var i=0;i<ms.length;i++) if(ms[i].getAttribute('content')!==want) ms[i].setAttribute('content',want);
+  }
+  apply();
+  // React adds a second viewport tag when the page wakes up: every viewport tag gets our width.
+  new MutationObserver(apply).observe(document.head,{subtree:true,childList:true,attributes:true,attributeFilter:['content']});
 })();`;
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

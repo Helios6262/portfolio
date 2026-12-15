@@ -7,7 +7,9 @@ export type Metric = { value: string; label: string };
 // One step of a build log: a numbered row with text and a looping video or a photo.
 export type Chapter = {
   title: string;
-  text: string;
+  label?: string;         // two or three words for the row of step names
+  text: string;           // the full account of the step
+  short?: string;         // the few sentences shown on the page; when missing, the page shows `text`
   video?: string | null;  // muted, looping mp4 in public/videos
   poster?: string | null; // still shown before the video loads
   image?: string | null;
@@ -34,16 +36,16 @@ export type Project = {
   model3dBoard?: { outline: string; top: string; bottom: string; thickness: number } | null; // textured PCB for the viewer
   brief?: string;         // optional shorter text for the page; when missing, the page shows `did`
   explainer?: string | null; // not shown at the moment
-  chapters?: Chapter[];      // optional build log, step by step
-  // Optional technical sections. They are not on the page: they go into the project's technical PDF.
-  chain?: Step[];            // the system as a row of blocks, left to right
+  chapters?: Chapter[];      // optional story in numbered steps, shown one at a time on the page
+  chain?: Step[];            // "How it works": the system as a row of blocks, left to right
+  // Optional deeper sections. Not on the page at the moment (kept for a later technical write-up).
   decisions?: Decision[];    // the choices that shaped the design
   evidence?: Evidence;       // a table of numbers: calculated, simulated, measured
   mine?: string[];           // what Helios did himself
   team?: string[];           // what was done with or by others
   learned?: string | null;   // what he took from it and would do differently
-  sheets?: Media[];          // handwritten or scanned working, shown large in the PDF
-  pageMedia?: Media[];       // the small boxes on the page (.mp4 or picture), in order; when missing: clips, then gallery
+  sheets?: Media[];          // handwritten or scanned working, for a later technical write-up
+  pageMedia?: Media[];       // the small boxes on the page (.mp4 or picture), in order; when missing: the gallery
 };
 
 export type Media = { src: string; caption?: string };
@@ -667,20 +669,7 @@ export const collections: Collection[] = [
         "goal": "Design two RC pulse generators for a pacemaker, one switched and one with an op-amp, at 60 pulses per minute and under 10 V. Then build the op-amp version for real.",
         "did": "Wrote an individual report deriving and simulating two pulse-generator circuits, then built the op-amp version on a breadboard in the lab with two classmates and a lecturer, with an STM32 generating the pulses.",
         "result": "The simulations matched theory whenever five time constants fit in each half-period. On the bench it worked: changing the supply voltage, R1, R2 and C, and the pulse timing in code gave transients of any amplitude, time constant and pulse rate (ppm).",
-        "metrics": [
-          {
-            "value": "60 ppm",
-            "label": "Target rate, one pulse per second"
-          },
-          {
-            "value": "25 mA",
-            "label": "STM32 pin limit, protected by a two-BJT stage"
-          },
-          {
-            "value": "≤ 10 V",
-            "label": "Peak output allowed"
-          }
-        ],
+        "metrics": [],
         "image": "/images/pacemaker/scope-transient-straight.jpg",
         "gallery": [
           "/images/pacemaker/breadboard-op-amp.jpg",
@@ -693,10 +682,10 @@ export const collections: Collection[] = [
           { "src": "/images/pacemaker/hand-calculation.jpg", "caption": "My hand derivation of circuit 1: the first-order equation for the capacitor voltage and its time constant, τ = C·R1·R2 / (R1 + R2)." }
         ],
         "pageMedia": [
-          { "src": "/images/pacemaker/hand-calculation.jpg", "caption": "Hand calculation of the transient" },
-          { "src": "/videos/pacemaker/sim-op-amp.mp4", "caption": "Simulation" },
-          { "src": "/videos/pacemaker/bench-phase2-stm32.mp4", "caption": "STM32 on the breadboard" },
-          { "src": "/videos/pacemaker/bench-phase3-tuning.mp4", "caption": "Tuning the pulse" }
+          { "src": "/images/pacemaker/hand-calculation.jpg", "caption": "My hand calculation" },
+          { "src": "/images/pacemaker/whiteboard-switch-design.jpg", "caption": "Working out the BJT stage" },
+          { "src": "/images/pacemaker/breadboard-op-amp.jpg", "caption": "The op-amp circuit" },
+          { "src": "/images/pacemaker/stm32-breadboard.jpg", "caption": "STM32 and breadboard" }
         ],
         "chain": [
           { "label": "STM32", "note": "Square wave that sets the pulse rate. Pins limited to 25 mA." },
@@ -743,6 +732,8 @@ export const collections: Collection[] = [
         "chapters": [
           {
             "title": "Simulation: switched RC circuit",
+            "label": "Simulate circuit 1",
+            "short": "Derived the charge and discharge equations by hand, then chose real parts with a MATLAB search written by my classmate Emilio Larrea. In Simulink the capacitor peaked at 9.836 V, the same as my hand calculation.",
             "text": "Derived the charge and discharge equations, then used a MATLAB search over standard E12 parts written by my classmate Emilio Larrea to land a pulse of about one second under 10 V: R1 = 2.2 kΩ, R2 = 10 kΩ, C = 12 µF. In Simulink the capacitor peaked at 9.836 V, the same as the hand calculation.",
             "video": "/videos/pacemaker/sim-switched-rc.mp4",
             "poster": "/videos/pacemaker/sim-switched-rc.jpg",
@@ -750,6 +741,8 @@ export const collections: Collection[] = [
           },
           {
             "title": "Simulation: op-amp version",
+            "label": "Simulate circuit 2",
+            "short": "Repeated the analysis for the op-amp circuit at 60 pulses per minute. A small time constant gave an almost square wave. A large one gave a triangular wave that never settled, which is exactly where simulation and theory stopped agreeing.",
             "text": "Repeated the analysis for the op-amp circuit at 60 pulses per minute (R1 = 3.3 kΩ, R2 = 1.8 kΩ, C = 39 µF), then varied R2 and C. A small time constant gave an almost square wave; a large one gave a triangular wave that never reached steady state, which is exactly where simulation and theory stopped agreeing.",
             "video": "/videos/pacemaker/sim-op-amp.mp4",
             "poster": "/videos/pacemaker/sim-op-amp.jpg",
@@ -757,6 +750,7 @@ export const collections: Collection[] = [
           },
           {
             "title": "Bench, phase 1: the circuit without a microcontroller",
+            "label": "Build it",
             "text": "Built the op-amp circuit on a breadboard in the lab and read the transient on the oscilloscope, still without a pulse generator.",
             "video": "/videos/pacemaker/bench-phase1.mp4",
             "poster": "/videos/pacemaker/bench-phase1.jpg",
@@ -764,6 +758,8 @@ export const collections: Collection[] = [
           },
           {
             "title": "Bench, phase 2: an STM32 sets the beat",
+            "label": "Add the STM32",
+            "short": "Added an STM32 to generate the pulses. Its pins handle no more than 25 mA, so we switched through two BJTs: the first amplified the square wave but inverted it, the second inverted it back. A resistor stood in for the heart.",
             "text": "Added an STM32 to generate the pulses. Its pins handle no more than 25 mA, so we switched through two BJTs with pull-up resistors to a bench supply: the first amplified the square wave but inverted it, the second inverted it back. With the parts in my Arduino kit we used R1 = R2 = 6.8 kΩ and C = 10 µF for a transient of about 1 s, with a resistor standing in for the heart.",
             "video": "/videos/pacemaker/bench-phase2-stm32.mp4",
             "poster": "/videos/pacemaker/bench-phase2-stm32.jpg",
@@ -771,6 +767,7 @@ export const collections: Collection[] = [
           },
           {
             "title": "Bench, phase 3: tuning the pulse",
+            "label": "Tune the pulse",
             "text": "Changed the supply voltage, R1, R2 and C, and the pulse timing in code. The circuit produced transients of any amplitude, time constant and pulse rate.",
             "video": "/videos/pacemaker/bench-phase3-tuning.mp4",
             "poster": "/videos/pacemaker/bench-phase3-tuning.jpg",

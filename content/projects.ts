@@ -652,7 +652,7 @@ export const collections: Collection[] = [
       {
         "slug": "pacemaker-project",
         "title": "Pacemaker circuit",
-        "group": "[Course]",
+        "group": "Electrotechnics",
         "when": "Mar 2025",
         "role": "Individual report, then a lab build in a team of three",
         "tags": [
@@ -708,7 +708,7 @@ export const collections: Collection[] = [
         "decisions": [
           {
             "problem": "Ideal R and C values do not exist as real parts.",
-            "choice": "Searched the standard E12 values with a MATLAB script.",
+            "choice": "Searched the standard E12 values with a MATLAB script by Emilio Larrea.",
             "why": "It gave a pulse of about one second under 10 V with parts we could actually buy: 2.2 kΩ, 10 kΩ and 12 µF."
           },
           {
@@ -737,13 +737,13 @@ export const collections: Collection[] = [
         ],
         "team": [
           "The breadboard build and bench tests, with two classmates and a lecturer.",
-          "The MATLAB search over E12 parts, written by a classmate."
+          "The MATLAB search over E12 parts, written by my classmate Emilio Larrea."
         ],
         "learned": "[Two or three sentences in your own words: what surprised you, and what you would do differently next time.]",
         "chapters": [
           {
             "title": "Simulation: switched RC circuit",
-            "text": "Derived the charge and discharge equations, then used a classmate's MATLAB search over standard E12 parts to land a pulse of about one second under 10 V: R1 = 2.2 kΩ, R2 = 10 kΩ, C = 12 µF. In Simulink the capacitor peaked at 9.836 V, the same as the hand calculation.",
+            "text": "Derived the charge and discharge equations, then used a MATLAB search over standard E12 parts written by my classmate Emilio Larrea to land a pulse of about one second under 10 V: R1 = 2.2 kΩ, R2 = 10 kΩ, C = 12 µF. In Simulink the capacitor peaked at 9.836 V, the same as the hand calculation.",
             "video": "/videos/pacemaker/sim-switched-rc.mp4",
             "poster": "/videos/pacemaker/sim-switched-rc.jpg",
             "caption": "JS Circuits animation of circuit 1"

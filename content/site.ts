@@ -11,7 +11,8 @@ export type PlaceHub = { id: string; name: string; country: string; lat: number;
 export const site = {
   name: "Helios Estevez Orozco",
   shortName: "Helios Estevez",
-  draft: true, // true shows the draft bar and highlights [brackets]; set to false at launch
+  draft: true, // true highlights [brackets]; set to false at launch
+  draftBar: false, // the "DRAFT" strip above the menu (off: it made the first screen look unfinished)
   description:
     "Portfolio of Helios Estevez Orozco: final-year industrial engineering student at TECNUN and Head of High Voltage at Tecnun eRacing.",
 

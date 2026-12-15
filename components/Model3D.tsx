@@ -1,6 +1,8 @@
 "use client";
-// Interactive 3D model: drag to rotate, scroll or pinch to zoom.
-// three.js loads only when the slot scrolls into view, so the rest of the page stays light.
+// Interactive 3D model. three.js loads only when the slot scrolls into view, so the rest of the page stays light.
+// On the page: drag to turn it (on a phone the page keeps scrolling, and a tap opens it full screen).
+// Full screen: drag to turn, scroll / pinch / + and − to zoom towards what you point at, two fingers or right-drag to move it,
+// double click or double tap to zoom in there, ↺ to go back to the start; Esc or ✕ to leave.
 import { useEffect, useRef, useState } from "react";
 
 // Optional textured board: KiCad's own GLB board surface tessellates with holes, so the board is rebuilt
@@ -15,6 +17,14 @@ export function Model3D({ src, poster, alt, board, distance = 1 }: { src: string
   const [anim, setAnim] = useState(false);
   const [open, setOpen] = useState(false);
   const toggle = useRef<(open: boolean) => void>(() => {});
+  const [full, setFull] = useState(false);
+  const [coarse, setCoarse] = useState(false);
+  const [moved, setMoved] = useState(false); // turned or zoomed away from the start: shows ↺
+  const api = useRef<{ zoom: (f: number) => void; reset: () => void; mode: (full: boolean) => void }>({ zoom: () => {}, reset: () => {}, mode: () => {} });
+  const fullRef = useRef(false);
+  const movedRef = useRef(false);
+  movedRef.current = moved;
+  fullRef.current = full;
 
   useEffect(() => {
     const el = box.current;
@@ -48,12 +58,16 @@ export function Model3D({ src, poster, alt, board, distance = 1 }: { src: string
       const controls = new OrbitControls(camera, canvas);
       controls.enableDamping = true;
       controls.enablePan = false;
+      controls.zoomToCursor = true;
+      controls.zoomSpeed = 1.2;
       controls.autoRotate = true;
       controls.autoRotateSpeed = 0.8;
       // After you let go, it waits a moment and then eases back into turning on its own.
       let idleSince = -1, spin = 1;
-      controls.addEventListener("start", () => { controls.autoRotate = false; idleSince = -1; intro = 1; });
-      controls.addEventListener("end", () => { idleSince = performance.now(); spin = 0; });
+      controls.addEventListener("start", () => { controls.autoRotate = false; idleSince = -1; intro = 1; dolly = null; setMoved(true); });
+      controls.addEventListener("end", () => { idleSince = fullRef.current ? -1 : performance.now(); spin = 0; });
+      // Smooth zoom for the + / − buttons and double clicks: the camera eases towards a new distance (and point).
+      let dolly: { from: number; to: number; t0: number; aim?: InstanceType<typeof THREE.Vector3>; aim0?: InstanceType<typeof THREE.Vector3> } | null = null;
 
       const gltf = await new GLTFLoader().loadAsync(src);
       const model = gltf.scene;
@@ -116,9 +130,13 @@ export function Model3D({ src, poster, alt, board, distance = 1 }: { src: string
       model.position.sub(bounds.getCenter(new THREE.Vector3()));
       scene.add(model);
       const span = Math.max(size.x, size.y, size.z);
-      camera.position.set(-span * 0.3 * distance, span * 0.75 * distance, span * 1.15 * distance);
+      // The framing was tuned on a 16:10 box; a narrower box (portrait slot, phone held upright) steps back so it all fits.
+      const fitFor = (aspect: number) => distance * Math.max(1, 1.6 / Math.max(0.3, aspect));
+      const dd = fitFor(el.clientWidth / Math.max(1, el.clientHeight));
+      const startAt = (d: number) => new THREE.Vector3(-span * 0.3 * d, span * 0.75 * d, span * 1.15 * d);
+      camera.position.copy(startAt(dd));
       controls.minDistance = span * 0.25;
-      controls.maxDistance = span * 2.5 * distance;
+      controls.maxDistance = span * 2.5 * dd;
       controls.update();
       // Entrance: the camera glides in from a little further away and a little to the side.
       const finalPos = camera.position.clone();
@@ -138,11 +156,70 @@ export function Model3D({ src, poster, alt, board, distance = 1 }: { src: string
         camera.position.copy(controls.target).add(off);
       };
 
+      const home = { pos: finalPos.clone(), target: controls.target.clone() };
+      let back: { t0: number; p0: InstanceType<typeof THREE.Vector3>; q0: InstanceType<typeof THREE.Vector3> } | null = null;
+      const dist = () => camera.position.distanceTo(controls.target);
+      const zoomTo = (to: number, aim?: InstanceType<typeof THREE.Vector3>) => {
+        intro = 1; back = null; controls.autoRotate = false; idleSince = fullRef.current ? -1 : performance.now(); spin = 0;
+        dolly = { from: dist(), to: Math.min(controls.maxDistance, Math.max(controls.minDistance, to)), t0: performance.now(), aim, aim0: controls.target.clone() };
+        setMoved(true);
+      };
+      const dollyStep = (now: number) => {
+        if (back) {
+          const k = Math.min(1, (now - back.t0) / 700), e = 1 - Math.pow(1 - k, 3);
+          camera.position.lerpVectors(back.p0, home.pos, e);
+          controls.target.lerpVectors(back.q0, home.target, e);
+          if (k >= 1) back = null;
+          return;
+        }
+        if (!dolly) return;
+        const k = Math.min(1, (now - dolly.t0) / 450), e = 1 - Math.pow(1 - k, 3);
+        if (dolly.aim && dolly.aim0) controls.target.lerpVectors(dolly.aim0, dolly.aim, e);
+        const d = dolly.from + (dolly.to - dolly.from) * e;
+        const dir = camera.position.clone().sub(controls.target).normalize();
+        camera.position.copy(controls.target).addScaledVector(dir, d);
+        if (k >= 1) dolly = null;
+      };
+      api.current.zoom = (f) => zoomTo((dolly ? dolly.to : dist()) / f);
+      api.current.reset = () => { dolly = null; intro = 1; back = { t0: performance.now(), p0: camera.position.clone(), q0: controls.target.clone() }; controls.autoRotate = false; idleSince = performance.now(); setMoved(false); };
+      // Page vs full screen: on a phone the page view does not take touches, so the page scrolls past it.
+      const touch = window.matchMedia("(pointer: coarse)").matches;
+      api.current.mode = (isFull) => {
+        controls.enabled = isFull || !touch;
+        controls.enableZoom = isFull; // on the page a plain wheel keeps scrolling the page
+        controls.enablePan = isFull;
+        canvas.style.touchAction = isFull ? "none" : touch ? "pan-y" : "pan-y pinch-zoom";
+        if (isFull) { controls.autoRotate = false; idleSince = -1; } else { idleSince = performance.now(); }
+      };
+      api.current.mode(fullRef.current);
+      // Double click (or double tap in full screen): zoom in on the spot under the pointer.
+      const ray = new THREE.Raycaster();
+      let lastTap = 0;
+      const zoomAt = (cx: number, cy: number) => {
+        const r = canvas.getBoundingClientRect();
+        ray.setFromCamera(new THREE.Vector2(((cx - r.left) / r.width) * 2 - 1, -((cy - r.top) / r.height) * 2 + 1), camera);
+        const hit = ray.intersectObject(model, true)[0];
+        zoomTo(dist() / 2.2, hit ? hit.point.clone() : undefined);
+      };
+      canvas.addEventListener("dblclick", (e) => zoomAt(e.clientX, e.clientY));
+      canvas.addEventListener("pointerup", (e) => {
+        if (e.pointerType === "mouse" || !fullRef.current) return;
+        const now = performance.now();
+        if (now - lastTap < 300) zoomAt(e.clientX, e.clientY);
+        lastTap = now;
+      });
+
       const resize = () => {
         const w = el.clientWidth, h = el.clientHeight;
         renderer.setSize(w, h, false);
         camera.aspect = w / h;
         camera.updateProjectionMatrix();
+        // Going full screen (or turning the phone) re-frames the model, unless you have already moved it yourself.
+        if (h > 0) {
+          home.pos.copy(startAt(fitFor(w / h))).add(home.target);
+          controls.maxDistance = Math.max(controls.maxDistance, home.pos.distanceTo(home.target) * 2.2);
+          if (!movedRef.current && intro >= 1 && !dir) { back = { t0: performance.now(), p0: camera.position.clone(), q0: controls.target.clone() }; }
+        }
       };
       resize();
       const ro = new ResizeObserver(resize);
@@ -152,7 +229,7 @@ export function Model3D({ src, poster, alt, board, distance = 1 }: { src: string
       const loop = (now = performance.now()) => {
         introStep(now);
         if (idleSince > 0 && now - idleSince > 2500) { controls.autoRotate = true; spin = Math.min(1, spin + 0.012); controls.autoRotateSpeed = 0.8 * spin; }
-        step(now); controls.update(); renderer.render(scene, camera); raf = visible ? requestAnimationFrame(loop) : 0; };
+        step(now); dollyStep(now); controls.update(); renderer.render(scene, camera); raf = visible ? requestAnimationFrame(loop) : 0; };
       loop();
       const seen = new IntersectionObserver(([e]) => {
         visible = e.isIntersecting;
@@ -168,13 +245,46 @@ export function Model3D({ src, poster, alt, board, distance = 1 }: { src: string
     return () => { io.disconnect(); stop(); };
   }, [src, board, distance]);
 
+  useEffect(() => { setCoarse(window.matchMedia("(pointer: coarse)").matches); }, []);
+  // Full screen: a fixed layer over the page (works on every phone), Esc to leave, the page behind stops scrolling.
+  useEffect(() => {
+    api.current.mode(full);
+    if (!full) return;
+    const key = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setFull(false);
+      else if (e.key === "+" || e.key === "=") api.current.zoom(1.5);
+      else if (e.key === "-") api.current.zoom(1 / 1.5);
+      else if (e.key === "0") api.current.reset();
+    };
+    window.addEventListener("keydown", key);
+    document.documentElement.classList.add("dm-locked");
+    return () => { window.removeEventListener("keydown", key); document.documentElement.classList.remove("dm-locked"); };
+  }, [full]);
+
   const press = () => { const o = !open; setOpen(o); toggle.current(o); };
+  // On a phone the page view is a preview: a tap anywhere on it opens full screen.
+  const tapOpen = (e: React.MouseEvent) => { if (coarse && !full && !(e.target as HTMLElement).closest("button")) setFull(true); };
+  const hint = !ready ? "Loading 3D model…" : full ? (coarse ? "Drag · pinch · double tap" : "Drag to turn · scroll to zoom · right-drag to move") : coarse ? "Tap to explore in 3D" : "Drag to turn it";
 
   return (
-    <div className={ready ? "model3d ready" : "model3d"} ref={box} role={anim ? "group" : "img"} aria-label={alt}>
-      {poster && <img className="model3d-poster" src={poster} alt="" />}
-      {anim && <button type="button" className="model3d-play btn" onClick={press} aria-pressed={open}>{open ? "▶ Close" : "▶ Open"}</button>}
-      <span className="model3d-hint label">{ready ? (typeof window !== "undefined" && window.matchMedia("(pointer: coarse)").matches ? "Drag to rotate · pinch to zoom" : "Drag to rotate · scroll to zoom") : "Loading 3D model…"}</span>
+    <div className={`m3d${full ? " full" : ""}`}>
+      <div className={ready ? "model3d ready" : "model3d"} ref={box} role={anim ? "group" : "img"} aria-label={alt} onClick={tapOpen}>
+        {poster && <img className="model3d-poster" src={poster} alt="" />}
+        {anim && <button type="button" className="model3d-play btn" onClick={press} aria-pressed={open}>{open ? "▶ Close" : "▶ Open"}</button>}
+        <div className="m3d-top">
+          <button type="button" className="m3d-full" onClick={() => setFull((f) => !f)} aria-label={full ? "Leave full screen" : "Open in full screen"}>
+            {full ? <>✕<span> Close</span></> : <>⤢<span> Full screen</span></>}
+          </button>
+        </div>
+        {ready && (
+          <div className="m3d-zoom">
+            {moved && <button type="button" className="m3d-btn" onClick={() => api.current.reset()} aria-label="Back to the start" title="Back to the start">↺</button>}
+            <button type="button" className="m3d-btn" onClick={() => api.current.zoom(1.6)} aria-label="Zoom in" title="Zoom in">+</button>
+            <button type="button" className="m3d-btn" onClick={() => api.current.zoom(1 / 1.6)} aria-label="Zoom out" title="Zoom out">−</button>
+          </div>
+        )}
+        <span className={`model3d-hint label${ready && coarse && !full ? " tap" : ""}`}>{hint}</span>
+      </div>
     </div>
   );
 }

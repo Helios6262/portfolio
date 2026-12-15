@@ -8,6 +8,13 @@ import { Bookshelf } from "@/components/Bookshelf";
 import { AwayStrip } from "@/components/AwayStrip";
 import { LoopVideo } from "@/components/LoopVideo";
 import { PlacesMap } from "@/components/PlacesMap";
+import { Model3D } from "@/components/Model3D";
+
+// Until the portrait arrives, the first screen shows something to play with: his own board in 3D.
+const heroModel = (() => {
+  for (const c of collections) for (const p of c.projects) if (p.model3d && p.model3dBoard) return { c, p };
+  return null;
+})();
 
 export default function Home() {
   const { hero, about, experience, education, results, shelf, away, contact } = site;
@@ -17,7 +24,19 @@ export default function Home() {
         <div className="wrap">
           <div className="hero-grid">
             <div className="hero-photo">
-              <Photo src={hero.image} hint={hero.imageHint} alt={site.name} />
+              {hero.image || !heroModel ? (
+                <Photo src={hero.image} hint={hero.imageHint} alt={site.name} />
+              ) : (
+                <figure className="hero-model">
+                  <Model3D src={heroModel.p.model3d!} board={heroModel.p.model3dBoard} distance={0.62} poster={heroModel.p.image} alt={`3D model of the ${heroModel.p.title}, designed by me`} />
+                  <figcaption>
+                    <Link href={`/projects/${heroModel.c.slug}/${heroModel.p.slug}/`}>
+                      <span className="label">Designed by me · TeR26</span>
+                      <b>{heroModel.p.title} <span aria-hidden="true">→</span></b>
+                    </Link>
+                  </figcaption>
+                </figure>
+              )}
             </div>
             <div className="hero-text">
               <h1><span className="hl">Hi, I'm</span> <span className="hl">{site.shortName}</span></h1>
@@ -36,34 +55,31 @@ export default function Home() {
       <section className="row" id="projects">
         <div className="wrap">
           <h2 className="center mid">My projects</h2>
-          <div className="tiles">
-            {collections.map((c) => (
-              <Link className="tile" key={c.slug} href={`/projects/${c.slug}/`}>
-                <Photo src={c.tile.image} hint={c.tile.hint} alt="">
-                  <span className="tile-title">{c.title}</span>
-                </Photo>
-              </Link>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      <section className="row" id="about">
-        <div className="wrap">
-          <div className="about-card">
-            <div className="about-text">
-              <h2>About me</h2>
-              <p className="sub">{about.subtitle}</p>
-              {about.paragraphs.map((t, i) => (
-                <p key={i}>
-                  <Rich text={t} />
-                </p>
-              ))}
-              <p className="label">{about.languages}</p>
-            </div>
-            <div className="about-photo">
-              <Photo src={about.image} hint={about.imageHint} alt="" />
-            </div>
+          <div className="pcards">
+            {collections.map((c, i) => {
+              // Cover: the collection's own picture, else the first project picture in it; else a list of what is inside.
+              const cover = c.tile.image ?? c.projects.find((p) => p.image)?.image ?? null;
+              return (
+                <Link className={`pcard${cover ? "" : " list"}`} key={c.slug} href={`/projects/${c.slug}/`}>
+                  <div className="pcard-cover">
+                    {cover ? (
+                      <img src={cover} alt="" loading="lazy" />
+                    ) : (
+                      <ol>
+                        {c.projects.slice(0, 4).map((p) => <li key={p.slug}>{p.title}</li>)}
+                        {c.projects.length > 4 && <li className="more-n">+ {c.projects.length - 4} more</li>}
+                      </ol>
+                    )}
+                    <span className="pcard-n">{String(i + 1).padStart(2, "0")}</span>
+                  </div>
+                  <div className="pcard-body">
+                    <h3>{c.title}</h3>
+                    <span className="label">{c.projects.length} {c.projects.length === 1 ? "project" : "projects"}</span>
+                    <span className="pcard-go" aria-hidden="true">Open <i>→</i></span>
+                  </div>
+                </Link>
+              );
+            })}
           </div>
         </div>
       </section>
@@ -74,9 +90,31 @@ export default function Home() {
         </div>
       </section>
 
+      <section className="row" id="about">
+        <div className="wrap">
+          <div className={`about-card${about.image ? "" : " solo"}`}>
+            <div className="about-text">
+              <h2>About me</h2>
+              <p className="sub">{about.subtitle}</p>
+              {about.paragraphs.map((t, i) => (
+                <p key={i}>
+                  <Rich text={t} />
+                </p>
+              ))}
+              <p className="label">{about.languages}</p>
+            </div>
+            {about.image && (
+              <div className="about-photo">
+                <Photo src={about.image} hint={about.imageHint} alt="" />
+              </div>
+            )}
+          </div>
+        </div>
+      </section>
+
       <section className="row" id="experience">
         <div className="wrap">
-          <div className="side">
+          <div className={`side${experience.images.some((im) => im.image) ? "" : " solo"}`}>
             <div>
               <h2 className="mid">Work experience</h2>
               <div className="rows">
@@ -124,18 +162,20 @@ export default function Home() {
                 })}
               </div>
             </div>
-            <div className="photos">
-              {experience.images.slice(0, 1).map((im, i) => (
-                <Photo key={i} className="tall" src={im.image} hint={im.hint} alt="" />
-              ))}
-            </div>
+            {experience.images.some((im) => im.image) && (
+              <div className="photos">
+                {experience.images.filter((im) => im.image).slice(0, 1).map((im, i) => (
+                  <Photo key={i} className="tall" src={im.image} hint={im.hint} alt="" />
+                ))}
+              </div>
+            )}
           </div>
         </div>
       </section>
 
       <section className="row">
         <div className="wrap">
-          <div className="side edu">
+          <div className={`side edu${education.image ? "" : " solo"}`}>
             <div>
               <h2 className="mid">Education</h2>
               <div className="rows">
@@ -153,9 +193,11 @@ export default function Home() {
                 ))}
               </div>
             </div>
-            <div className="photos">
-              <Photo className="wide-photo" src={education.image} hint={education.imageHint} alt="" />
-            </div>
+            {education.image && (
+              <div className="photos">
+                <Photo className="wide-photo" src={education.image} hint={education.imageHint} alt="" />
+              </div>
+            )}
           </div>
         </div>
       </section>

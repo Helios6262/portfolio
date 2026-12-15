@@ -347,12 +347,40 @@ a.pdf{display:grid; place-items:center; text-decoration:none}
 .side.edu{grid-template-columns:minmax(0,1fr) 380px}
 :root.phone .sheet-foot .btn:nth-child(2){display:none}
 /* Interactive 3D model in the project hero slot */
-.model3d{position:relative; width:100%; aspect-ratio:16/10; cursor:grab; touch-action:none}
+.m3d{position:relative; width:100%}
+.model3d{position:relative; width:100%; aspect-ratio:16/10; cursor:grab; border-radius:12px; overflow:hidden;
+  background:radial-gradient(120% 90% at 50% 40%, color-mix(in srgb, var(--bg) 70%, #fff) 0%, var(--bg) 70%);
+  box-shadow:inset 0 0 0 1px var(--line); transition:box-shadow .3s var(--ease-out)}
+.model3d:hover{box-shadow:inset 0 0 0 1px var(--fg)}
 .model3d:active{cursor:grabbing}
 .model3d canvas{position:absolute; inset:0; width:100%; height:100%; display:block}
 .model3d-poster{position:absolute; inset:0; width:100%; height:100%; object-fit:contain}
-.model3d-play{position:absolute; right:10px; top:10px; z-index:1}
-.model3d-hint{position:absolute; left:10px; bottom:8px; pointer-events:none; opacity:.75}
+.model3d-play{position:absolute; left:10px; top:10px; z-index:2}
+.model3d-hint{position:absolute; left:12px; bottom:12px; pointer-events:none; z-index:2; padding:7px 11px; border-radius:999px; background:color-mix(in srgb, var(--bg) 82%, transparent); backdrop-filter:blur(6px)}
+.model3d-hint.tap{opacity:1; padding:8px 12px; border-radius:999px; background:var(--fg); color:var(--bg); animation:m3d-nudge 2.4s var(--ease-out) 1.2s infinite}
+@keyframes m3d-nudge{0%,70%,100%{transform:none} 80%{transform:translateY(-3px)} 90%{transform:translateY(0)}}
+.m3d-top{position:absolute; right:10px; top:10px; z-index:2}
+.m3d-full{all:unset; box-sizing:border-box; display:flex; align-items:center; gap:2px; height:34px; padding:0 14px; border-radius:999px; cursor:pointer;
+  background:var(--fg); color:var(--bg); font:500 .8rem/1 var(--display); box-shadow:0 8px 18px -10px rgba(0,0,0,.5);
+  transition:transform .25s var(--spring), box-shadow .25s}
+.m3d-full:hover{transform:translateY(-1px) scale(1.04); box-shadow:0 12px 22px -10px rgba(0,0,0,.55)}
+.m3d-full:active{transform:scale(.94)}
+.m3d-full:focus-visible, .m3d-btn:focus-visible{outline:2px solid var(--accent); outline-offset:2px}
+.m3d-zoom{position:absolute; right:10px; bottom:10px; z-index:2; display:flex; gap:6px}
+.m3d-btn{all:unset; box-sizing:border-box; width:36px; height:36px; display:grid; place-items:center; border-radius:999px; cursor:pointer;
+  background:color-mix(in srgb, var(--bg) 85%, transparent); border:1px solid var(--line); color:var(--fg); font:500 1.1rem/1 var(--display);
+  backdrop-filter:blur(6px); transition:transform .25s var(--spring), background-color .2s; animation:dm-pop .35s var(--spring)}
+.m3d-btn:hover{background:var(--bg); transform:scale(1.08)}
+.m3d-btn:active{transform:scale(.9)}
+:root .m3d.full{position:fixed; inset:0; z-index:1000; background:var(--bg); animation:fade-in .25s var(--ease-out)}
+:root .m3d.full .model3d{aspect-ratio:auto; height:100%; border-radius:0; box-shadow:none; cursor:grab}
+:root .m3d.full .m3d-top{right:16px; top:16px}
+:root .m3d.full .m3d-zoom{right:16px; bottom:16px}
+:root .m3d.full .m3d-btn{width:44px; height:44px; font-size:1.3rem}
+:root .m3d.full .model3d-play{left:16px; top:16px}
+:root .m3d.full .model3d-hint{left:16px; bottom:22px}
+:root.phone .m3d.full .m3d-btn{width:48px; height:48px}
+:root.phone .model3d{cursor:pointer}
 .row-main b .has-media{margin-left:10px; vertical-align:middle; font-weight:400}
 .fold-body .entry-media{margin-top:10px}
 .row-main b .has-media{white-space:nowrap; font-size:.6rem; padding:3px 6px}
@@ -841,6 +869,20 @@ a.away-tile{text-decoration:none; color:inherit; cursor:pointer}
 .dm-btn:active{transform:scale(.9)}
 .dm-btn:focus-visible, .dm-chip:focus-visible, .dm-how:focus-visible, .dm-x:focus-visible{outline:2px solid #ffc46e; outline-offset:2px}
 @keyframes dm-pop{from{transform:scale(.6); opacity:0}}
+.dm-full{all:unset; box-sizing:border-box; display:flex; align-items:center; gap:2px; height:34px; padding:0 14px; border-radius:999px; cursor:pointer;
+  background:#f4f0e8; color:#0b1015; font:500 .8rem/1 var(--display); box-shadow:0 8px 20px -10px #000;
+  transition:transform .25s var(--spring), background-color .2s; animation:dm-pop .35s var(--spring)}
+.dm-full:hover{background:#fff; transform:translateY(-1px) scale(1.04)}
+.dm-full:active{transform:scale(.94)}
+.dm-full:focus-visible{outline:2px solid #ffc46e; outline-offset:2px}
+.dm-tap{position:absolute; left:50%; bottom:62px; translate:-50% 0; padding:10px 16px; border-radius:999px; pointer-events:none;
+  background:rgba(244,240,232,.95); color:#0b1015; font:500 .85rem/1 var(--display); box-shadow:0 10px 24px -10px #000;
+  animation:dm-tap 2.6s var(--ease-out) 1.5s infinite}
+@keyframes dm-tap{0%,70%,100%{transform:none} 80%{transform:scale(1.06)} 90%{transform:none}}
+.dm.touch:not(.full) .dm-stage{cursor:pointer}
+:root .dm.full .dm-top{right:16px; top:16px}
+:root .dm.full .dm-btn{width:44px; height:44px; font-size:1.25rem}
+:root .dm.full .dm-bottom{left:14px; right:14px; bottom:14px}
 .dm-bottom{position:absolute; left:10px; right:10px; bottom:10px; display:flex; gap:8px; align-items:center}
 .dm-chips{flex:1; min-width:0; display:flex; gap:6px; overflow-x:auto; scrollbar-width:none; padding:2px;
   -webkit-mask-image:linear-gradient(90deg,#000 88%,transparent); mask-image:linear-gradient(90deg,#000 88%,transparent)}
@@ -890,4 +932,80 @@ html.dm-locked, html.dm-locked body{overflow:hidden}
 :root.phone .dm-pin.hub span{font-size:.8rem}
 :root.phone .dm-foot{flex-direction:column; gap:6px; padding:0 4px}
 :root.phone .dm-how-text{padding:0 4px}
-@media (prefers-reduced-motion:reduce){ .dm-card.show, .dm-btn, .dm-how-text{animation:none} }
+@media (prefers-reduced-motion:reduce){ .dm-card.show, .dm-btn, .dm-full, .dm-tap, .dm-how-text, .model3d-hint.tap, .m3d-btn{animation:none} }
+
+/* ---- More engaging front page (Dec 2026): cards that look like you can open them, no empty boxes ---- */
+.pcards{display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:28px; margin-top:44px}
+.pcard{display:flex; flex-direction:column; text-decoration:none; color:inherit; border-radius:16px; overflow:hidden; background:var(--panel);
+  box-shadow:0 0 0 1px var(--line); transition:transform .45s var(--spring), box-shadow .35s var(--ease-out)}
+.pcard-cover{position:relative; aspect-ratio:4/3; overflow:hidden; background:var(--fg)}
+.pcard-cover img{position:absolute; inset:0; width:100%; height:100%; object-fit:cover; transition:transform .8s var(--ease-out)}
+.pcard.list .pcard-cover{background:linear-gradient(160deg, #18303f 0%, var(--fg) 70%)}
+.pcard-cover ol{position:absolute; inset:0; margin:0; padding:64px 32px 28px; list-style:none; display:flex; flex-direction:column; justify-content:flex-end; gap:10px; counter-reset:p}
+.pcard-cover li{counter-increment:p; display:flex; gap:14px; align-items:baseline; color:#e9eef2; font:400 1.15rem/1.25 var(--display);
+  padding-bottom:10px; border-bottom:1px solid rgba(255,255,255,.14); transition:transform .45s var(--ease-out), color .3s}
+.pcard-cover li::before{content:counter(p, decimal-leading-zero); font:500 .66rem/1 var(--mono); color:#8ea2b0; letter-spacing:.06em}
+.pcard-cover li.more-n{color:#8ea2b0; font-size:.9rem; border:0; padding:0}
+.pcard-cover li.more-n::before{content:""}
+.pcard-n{position:absolute; left:18px; top:16px; font:500 .7rem/1 var(--mono); letter-spacing:.08em; color:#fff; padding:6px 9px; border-radius:999px;
+  background:rgba(10,15,20,.55); backdrop-filter:blur(6px)}
+.pcard-body{display:grid; grid-template-columns:minmax(0,1fr) auto; grid-template-rows:auto auto; column-gap:16px; align-items:center; padding:20px 24px 22px}
+.pcard-body h3{font-size:1.75rem; line-height:1.15}
+.pcard-body .label{grid-row:2; color:var(--muted)}
+.pcard-go{grid-row:1 / span 2; grid-column:2; display:flex; align-items:center; gap:8px; height:42px; padding:0 18px; border-radius:999px;
+  background:var(--fg); color:var(--bg); font:500 .9rem/1 var(--display); transition:background-color .25s, gap .35s var(--spring)}
+.pcard-go i{font-style:normal; display:inline-block; transition:transform .35s var(--spring)}
+@media (hover:hover){
+  .pcard:hover{transform:translateY(-6px); box-shadow:0 0 0 1px var(--fg), 0 28px 40px -26px rgba(19,34,46,.55)}
+  .pcard:hover .pcard-cover img{transform:scale(1.05)}
+  .pcard:hover .pcard-go{background:var(--accent); gap:12px}
+  .pcard:hover .pcard-go i{transform:translateX(3px)}
+  .pcard:hover .pcard-cover li{color:#fff}
+  .pcard:hover .pcard-cover li:nth-child(1){transform:translateX(4px)}
+  .pcard:hover .pcard-cover li:nth-child(2){transform:translateX(8px)}
+  .pcard:hover .pcard-cover li:nth-child(3){transform:translateX(12px)}
+  .pcard:hover .pcard-cover li:nth-child(4){transform:translateX(16px)}
+}
+.pcard:active{transform:scale(.985)}
+:root.phone .pcards{grid-template-columns:minmax(0,1fr); gap:18px; margin-top:26px}
+:root.phone .pcard-body{padding:16px 16px 18px}
+:root.phone .pcard-body h3{font-size:1.4rem}
+:root.phone .pcard-go{height:38px; padding:0 14px}
+:root.phone .pcard-cover ol{padding:52px 20px 18px; gap:8px}
+:root.phone .pcard-cover li{font-size:1rem; padding-bottom:8px}
+
+/* First screen: the 3D board stands in for the portrait until it arrives. */
+.hero-model{margin:0; display:flex; flex-direction:column; gap:12px}
+.hero-model .model3d{aspect-ratio:4/5}
+.hero-model figcaption a{display:flex; flex-direction:column; gap:4px; text-decoration:none; color:inherit}
+.hero-model figcaption b{font:400 1.15rem/1.2 var(--display)}
+.hero-model figcaption b span{display:inline-block; transition:transform .35s var(--spring)}
+.hero-model figcaption a:hover b span{transform:translateX(4px)}
+.hero-model figcaption a:hover b{text-decoration:underline; text-underline-offset:4px}
+:root.phone .hero-model .model3d{aspect-ratio:1}
+
+/* Sections whose picture has not arrived take the full width instead of showing an empty box. */
+.about-card.solo{grid-template-columns:minmax(0,1fr)}
+.side.solo, .side.edu.solo{grid-template-columns:minmax(0,1fr)}
+
+/* Folding rows read as buttons: a soft band and a round +. */
+.fold summary{border-radius:10px; transition:background-color .25s}
+.fold .more{width:30px; height:30px; border-radius:50%; box-shadow:inset 0 0 0 1px var(--line); transition:box-shadow .25s, background-color .25s, transform .35s var(--spring)}
+.fold .more::before, .fold .more::after{left:8px; top:14px; width:14px}
+@media (hover:hover){
+  .fold summary:hover{background:color-mix(in srgb, var(--fg) 4%, transparent)}
+  .fold summary:hover .more{background:var(--fg); box-shadow:none}
+  .fold summary:hover .more::before, .fold summary:hover .more::after{background:var(--bg)}
+}
+.fold[open] .more{transform:rotate(180deg)}
+.fold summary, .fold-line{grid-template-columns:150px minmax(0,1fr) 30px; padding-left:10px; padding-right:10px}
+.side.edu .fold summary{grid-template-columns:minmax(0,1fr) 30px}
+:root.phone .fold summary, :root.phone .fold-line{grid-template-columns:minmax(0,1fr) 30px; padding-left:6px; padding-right:6px}
+.fold-body{padding-left:180px; padding-right:50px}
+.side.edu .fold-body{padding-left:10px}
+:root.phone .fold-body{padding:0 6px 18px}
+/* Full screen wins over the phone layout of the map card. */
+:root.phone .dm.full{border-radius:0; padding:0}
+:root.phone .dm.full .dm-stage{height:100%; margin:0}
+:root .m3d.full .m3d-btn{background:var(--fg); color:var(--bg); border-color:transparent}
+:root.phone .m3d.full .model3d-hint{right:180px; line-height:1.5}

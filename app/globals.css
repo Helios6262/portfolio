@@ -510,3 +510,54 @@ a.pdf{display:grid; place-items:center; text-decoration:none}
 .tile:hover .photo img, .card:hover .photo img{transform:scale(1.03)}
 .btn{transition:background-color .2s var(--ease-out), color .2s var(--ease-out), border-color .2s var(--ease-out)}
 @media (prefers-reduced-motion:reduce){ .page-in{animation:none} .rv{opacity:1; transform:none} }
+
+/* ---- Micro-animations ----
+   Small answers to the pointer: things lift a little when you point at them and press in when you click.
+   Hover effects only on devices with a real pointer; only transform and opacity move, so they stay cheap.
+   Tiles and cards lift their picture, not themselves, so the scroll-in motion on the block is untouched. */
+:root{--spring:cubic-bezier(.34,1.56,.64,1)}
+.btn, .menu a, .away-arrows button, .chip, .pdf, .step-n, .textlink{transition-property:background-color, color, border-color, transform, box-shadow; transition-duration:.25s; transition-timing-function:var(--ease-out)}
+.btn:active, .menu a:active, .away-arrows button:active, .chip:active, .pdf:active, .textlink:active{transform:scale(.95); transition-duration:.08s}
+.menu a svg{transition:transform .35s var(--spring)}
+
+/* Picture slots in tiles, cards, media and hobby boxes: a soft shadow fades in under a small lift */
+.tile > .photo, .tile > .ph-box, .card > .photo, .card > .ph-box, .media figure > a, .media figure > video,
+.entry-media > img, .entry-media > video, .away-tile > img, .away-tile > video, .away-tile > .ph-box, .chain li, .pdf{
+  position:relative; transition:transform .45s var(--ease-out), box-shadow .45s var(--ease-out)}
+.media figure > a{display:block}
+.tile-title{transition:background-color .25s var(--ease-out), color .25s var(--ease-out), transform .45s var(--spring)}
+.fold summary .row-main{transition:transform .35s var(--ease-out)}
+.more::after{transition:transform .35s var(--ease-out)}
+.fold[open] .more::after{display:block; transform:rotate(0deg)}
+.fold[open] .fold-body{animation:fold-open .45s var(--ease-out)}
+@keyframes fold-open{from{opacity:0; transform:translateY(-6px)} to{opacity:1; transform:none}}
+.swap, .steps-media > *{animation:swap-in .4s var(--ease-out)}
+@keyframes swap-in{from{opacity:0; transform:translateX(10px)} to{opacity:1; transform:none}}
+.steps-media > video, .steps-media > .photo{animation-name:fade-in}
+@keyframes fade-in{from{opacity:0} to{opacity:1}}
+.step-n{transition-timing-function:var(--spring)}
+input, textarea{transition:border-color .2s var(--ease-out), box-shadow .2s var(--ease-out)}
+input:focus, textarea:focus{outline:none; border-color:var(--fg); box-shadow:0 0 0 3px rgba(29,79,145,.12)}
+.textlink, .back{text-underline-offset:4px; transition:text-underline-offset .25s var(--ease-out), transform .25s var(--ease-out)}
+
+@media (hover:hover) and (pointer:fine){
+  .btn:hover{transform:translateY(-2px); box-shadow:0 6px 14px -8px rgba(19,34,46,.45)}
+  .btn:active{transform:scale(.96); box-shadow:none}
+  .menu a:hover svg{transform:translateY(-2px) scale(1.08)}
+  .tile:hover > .photo, .tile:hover > .ph-box, .card:hover > .photo, .card:hover > .ph-box{transform:translateY(-5px)}
+  .tile:hover > .photo, .tile:hover > .ph-box, .card:hover > .photo, .card:hover > .ph-box,
+  .chain li:hover{box-shadow:0 14px 28px -14px rgba(19,34,46,.4)}
+  .tile:hover .tile-title{transform:scale(1.04)}
+  .media figure:hover > a, .media figure:hover > video, .entry-media > img:hover, .entry-media > video:hover,
+  .away-tile:hover > img, .away-tile:hover > video, .away-tile:hover > .ph-box{transform:translateY(-4px) scale(1.015)}
+  .chain li:hover{transform:translateY(-3px)}
+  .pdf:hover{transform:translateY(-3px) rotate(-2deg)}
+  .fold summary:hover .row-main{transform:translateX(6px)}
+  .away-arrows button:hover{transform:scale(1.08)}
+  .step-tab:hover .step-n{transform:scale(1.12)}
+  .textlink:hover, .back:hover{text-underline-offset:7px}
+  .chip:hover{transform:translateY(-1px)}
+}
+@media (prefers-reduced-motion:reduce){
+  .fold[open] .fold-body, .swap, .steps-media > *{animation:none}
+}

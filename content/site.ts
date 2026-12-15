@@ -5,6 +5,9 @@
 export type AwayItem = { kind: "photo" | "clip"; src: string; poster?: string; caption?: string; sound?: boolean };
 export type AwayGroup = { id: string; title: string; caption: string; tags: string[]; wanted: string[]; items: AwayItem[] };
 
+export type PlaceNode = { name: string; line: string; lat?: number; lon?: number; photo?: string };
+export type PlaceHub = { id: string; name: string; country: string; lat: number; lon: number; line: string; nodes: PlaceNode[]; route?: false; heart?: boolean; side?: "left" | "right" };
+
 export const site = {
   name: "Helios Estevez Orozco",
   shortName: "Helios Estevez",
@@ -160,16 +163,45 @@ export const site = {
   ] as { title: string; spine?: string; author: string; year: string | null; line: string; color: string; cover?: string }[],
 
   // "Away from the desk": tags on the left, photo and video tiles on the right.
-  // The map on the front page: places in the order the line joins them. Facts from the context brief only.
+  // The map on the front page. Hubs are joined by the route in this order; each hub opens into its own points.
+  // A point with lat/lon sits where it really is; one without is placed around its hub.
+  // Facts from the context brief and Helios's own messages; [brackets] = still to confirm.
   places: {
     title: "Where I've lived and worked",
     items: [
-      { id: "gdl", name: "Guadalajara", country: "Mexico", lat: 20.67, lon: -103.35, line: "Home. The French school, Grades 1–10" },
-      { id: "vic", name: "Victoria", country: "Canada", lat: 48.43, lon: -123.37, line: "St. Michaels University School, Grades 11–12" },
-      { id: "ss", name: "San Sebastián", country: "Spain", lat: 43.32, lon: -1.98, line: "Tecnun, Tecnun eRacing, ATECE" },
-      { id: "hd", name: "Heidelberg and Hockenheim", country: "Germany", lat: 49.37, lon: 8.62, line: "ABB internship, 2024. Formula Student Germany, 2025 and 2026" },
-      { id: "most", name: "Most", country: "Czech Republic", lat: 50.52, lon: 13.64, line: "Formula Student Czech Republic, 2026" },
-    ],
+      { id: "gdl", name: "Guadalajara", country: "Mexico", lat: 20.67, lon: -103.35, line: "Where I grew up",
+        nodes: [
+          { name: "Lycée Français", line: "Grades 1–10, Section Européenne" },
+          { name: "SITE Plásticos", line: "Internship, 2019. Where I decided to be an engineer" },
+          { name: "Estévez", line: "Production intern, 2020" },
+        ] },
+      { id: "vic", name: "Victoria", country: "Canada", lat: 48.43, lon: -123.37, line: "St. Michaels University School",
+        nodes: [
+          { name: "SMUS", line: "Grades 11–12. Engineering Club head, Sailing Team, Rugby, Outdoor Council" },
+          { name: "[Oak Bay Marina or Royal Victoria Yacht Club]", line: "Senior Sailing Team. SMUS won: Vancouver Island Sailing League, High School Champions", photo: "/images/away/sailing-regatta-trophy.jpg" },
+          { name: "Tofino", line: "Surf trip, 1 week, Outdoor Council", lat: 49.15, lon: -125.91 },
+          { name: "[Mount Elsa]", line: "Snow hike, 1 week, Outdoor Council" },
+        ] },
+      { id: "ss", name: "San Sebastián", country: "Spain", lat: 43.32, lon: -1.98, line: "University and the race team", side: "right",
+        nodes: [
+          { name: "Tecnun", line: "Industrial Technologies Engineering, graduating May 2027" },
+          { name: "Tecnun eRacing", line: "Head of High Voltage" },
+          { name: "La Concha", line: "Sand-castle contest for ATECE, co-organiser, 2024" },
+        ] },
+      { id: "bierzo", name: "Valtuille de Abajo", country: "Spain", lat: 42.62, lon: -6.77, line: "Every summer. The place that has my heart", route: false, heart: true, side: "left",
+        nodes: [
+          { name: "Bodega Estévez", line: "[one line about the bodega]" },
+        ] },
+      { id: "de", name: "Heidelberg · Hockenheim", country: "Germany", lat: 49.37, lon: 8.62, line: "Internship and Formula Student Germany",
+        nodes: [
+          { name: "ABB Stotz-Kontakt", line: "Intern, Heidelberg, 2024", lat: 49.41, lon: 8.69 },
+          { name: "Hockenheimring", line: "Formula Student Germany, 2025 and 2026", lat: 49.33, lon: 8.57 },
+        ] },
+      { id: "most", name: "Most", country: "Czech Republic", lat: 50.52, lon: 13.64, line: "Formula Student Czech Republic", side: "right",
+        nodes: [
+          { name: "Autodrom Most", line: "Formula Student Czech Republic, 2026", lat: 50.52, lon: 13.61 },
+        ] },
+    ] as PlaceHub[],
   },
 
   // "Away from the desk": the strip on the front page, and the /away/ page you step into from it.
@@ -183,7 +215,11 @@ export const site = {
       { id: "salsa", title: "Salsa", caption: "Salsa with my mom", tags: ["With my mom"],
         wanted: ["Video: dancing salsa with your mom", "Photo: the two of you dancing", "Clip: a turn or a move you are proud of"], items: [] },
       { id: "sailing", title: "Sailing", caption: "Sailing for 6 years, 3 with the University of Navarra Sailing Team", tags: ["6 years", "University of Navarra team"],
-        wanted: ["Photo or video: on the boat", "Photo: the team", "Clip: a regatta start or a tack"], items: [] },
+        wanted: ["Photo or video: on the boat", "Photo: the team", "Clip: a regatta start or a tack"], items: [
+          { kind: "photo", src: "/images/away/sailing-regatta-trophy.jpg", caption: "Vancouver Island Sailing League, High School Champions" },
+          { kind: "photo", src: "/images/away/sailing-regatta-team.jpg", caption: "With my teammate after the win" },
+          { kind: "photo", src: "/images/away/sailing-regatta-team-2.jpg", caption: "SMUS Senior Sailing Team" },
+        ] },
       { id: "running", title: "Running", caption: "Running at La Concha", tags: ["La Concha"],
         wanted: ["Photo: running at La Concha", "Photo: a race bib or finish line", "Clip: the bay at sunrise"], items: [] },
       { id: "football", title: "American football", caption: "American football, 4 years in a youth league in Guadalajara", tags: ["4 years", "Youth league, Guadalajara"],

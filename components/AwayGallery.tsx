@@ -176,6 +176,7 @@ function Viewer({ items, start, from, onClose }: { items: AwayItem[]; start: num
   return (
     <div
       className={closing ? "dr-viewer closing" : "dr-viewer"}
+      data-lenis-prevent
       role="dialog"
       aria-modal="true"
       aria-label={it.caption ?? "Photo"}

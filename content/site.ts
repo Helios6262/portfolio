@@ -85,6 +85,16 @@ export const site = {
         org: "ATECE Gipuzkoa · Acquired Brain Injury Association",
         dates: "January to April 2024",
         text: "With a 22-person volunteer team, I co-organised the association's first charity sandcastle competition (Concurso de Castillos de Arena) at La Concha beach: 100 beach plots filled and €2,670 raised. I also accompanied residents on community walks and activities.",
+        // Event photos (20 April 2024). Chosen so that no child's face is recognisable.
+        media: [
+          { src: "/images/atece/la-concha-from-above.jpg", alt: "The sandcastle competition spread across La Concha beach" },
+          { src: "/images/atece/staff-at-trophy-table.jpg", alt: "Helios with fellow volunteers at the trophy table" },
+          { src: "/images/atece/sandcastle.jpg", alt: "A finished sandcastle in its beach plot" },
+          { src: "/images/atece/plot-from-above.jpg", alt: "A stepped pyramid built in plot 22" },
+          { src: "/images/atece/solidarity-tickets.jpg", alt: "The event's numbered solidarity tickets" },
+          { src: "/videos/atece/prize-giving.mp4", poster: "/videos/atece/prize-giving.jpg", alt: "The prize-giving table", sound: true },
+          { src: "/videos/atece/beach-plots.mp4", poster: "/videos/atece/beach-plots.jpg", alt: "Teams digging in their plots" },
+        ],
       },
       {
         title: "Member",

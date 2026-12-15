@@ -26,13 +26,13 @@ export function Steps({ steps }: { steps: Chapter[] }) {
             // key restarts the player when the step changes
             <video key={s.video} src={s.video} poster={s.poster ?? undefined} autoPlay muted loop playsInline preload="metadata" />
           ) : (
-            <Photo src={s.image ?? null} hint={s.hint ?? "Photo or video"} alt="" />
+            <Photo key={s.image ?? i} src={s.image ?? null} hint={s.hint ?? "Photo or video"} alt="" />
           )}
         </figure>
         <div className="steps-text">
           <span className="label">Step {i + 1} of {steps.length}</span>
-          <h4><Rich text={s.title} /></h4>
-          <p><Rich text={s.short ?? s.text} /></p>
+          <h4 key={`t${i}`} className="swap"><Rich text={s.title} /></h4>
+          <p key={`p${i}`} className="swap"><Rich text={s.short ?? s.text} /></p>
           <div className="steps-nav">
             <button type="button" className="btn small" onClick={() => setI(Math.max(0, i - 1))} disabled={i === 0} aria-label="Previous step">←</button>
             <button type="button" className="btn small" onClick={() => setI(Math.min(last, i + 1))} disabled={i === last} aria-label="Next step">Next step →</button>

@@ -30,7 +30,14 @@ export function Nav() {
     const sections: [string, string][] = [
       ["projects", "projects"], ["about", "about"], ["experience", "experience"], ["shelf", "shelf"], ["away", "shelf"], ["contact", ""],
     ];
+    // Read positions at most once per frame.
+    let queued = 0;
     const onScroll = () => {
+      if (queued) return;
+      queued = requestAnimationFrame(measure);
+    };
+    const measure = () => {
+      queued = 0;
       let current = "top";
       for (const [id, item] of sections) {
         const el = document.getElementById(id);
@@ -38,9 +45,9 @@ export function Nav() {
       }
       setActive(current);
     };
-    onScroll();
+    measure();
     window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
+    return () => { window.removeEventListener("scroll", onScroll); cancelAnimationFrame(queued); };
   }, [onHome, pathname]);
 
   useLayoutEffect(() => {

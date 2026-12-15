@@ -30,7 +30,7 @@ export function Model3D({ src, poster, alt, board, distance = 1 }: { src: string
       const { RoomEnvironment } = await import("three/examples/jsm/environments/RoomEnvironment.js");
 
       const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
       renderer.toneMapping = THREE.ACESFilmicToneMapping;
       renderer.toneMappingExposure = 0.9;
       const canvas = renderer.domElement;
@@ -132,12 +132,18 @@ export function Model3D({ src, poster, alt, board, distance = 1 }: { src: string
       resize();
       const ro = new ResizeObserver(resize);
       ro.observe(el);
-      let raf = 0;
-      const loop = (now = performance.now()) => { step(now); controls.update(); renderer.render(scene, camera); raf = requestAnimationFrame(loop); };
+      // Draw only while the viewer is on screen, so scrolling the rest of the page is never shared with it.
+      let raf = 0, visible = true;
+      const loop = (now = performance.now()) => { step(now); controls.update(); renderer.render(scene, camera); raf = visible ? requestAnimationFrame(loop) : 0; };
       loop();
+      const seen = new IntersectionObserver(([e]) => {
+        visible = e.isIntersecting;
+        if (visible && !raf) { last = performance.now(); raf = requestAnimationFrame(loop); }
+      });
+      seen.observe(el);
       setReady(true);
       if (moving.length) setAnim(true);
-      stop = () => { cancelAnimationFrame(raf); ro.disconnect(); controls.dispose(); renderer.dispose(); canvas.remove(); };
+      stop = () => { visible = false; cancelAnimationFrame(raf); seen.disconnect(); ro.disconnect(); controls.dispose(); renderer.dispose(); canvas.remove(); };
     };
     const io = new IntersectionObserver((e) => { if (e.some((x) => x.isIntersecting)) { io.disconnect(); start(); } }, { rootMargin: "200px" });
     io.observe(el);

@@ -733,13 +733,13 @@ export const collections: Collection[] = [
         },
         "mine": [
           "The individual report: deriving the charge and discharge equations and simulating both circuits in Simulink.",
-          "[Your part on the bench: the wiring, the STM32 code, the measurements?]"
+          "On the bench: the wiring, the STM32 code and the measurements."
         ],
         "team": [
           "The breadboard build and bench tests, with two classmates and a lecturer.",
           "The MATLAB search over E12 parts, written by my classmate Emilio Larrea."
         ],
-        "learned": "[Two or three sentences in your own words: what surprised you, and what you would do differently next time.]",
+        "learned": "I learned to work with transistors in real life and vary their pulses, to understand design time constants, and to check in experimental tests that they matched the ones we had calculated. I also learned to adapt: the microcontroller could not supply enough current, so the circuit did not work until we added the transistors. All of this was voluntary. The professor asked us for the circuit in Simulink, and we decided to build the real pacemaker for the love of it.",
         "chapters": [
           {
             "title": "Simulation: switched RC circuit",

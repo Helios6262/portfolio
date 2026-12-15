@@ -25,7 +25,7 @@ export function AwayStrip({ tags, groups }: { tags: string[]; groups: AwayGroup[
         </div>
       </div>
       <div className="away-track" ref={track}>
-        {groups.map((g) => {
+        {groups.filter((g) => g.items.length > 0).map((g) => {
           const cover = g.items[0];
           return (
             <Link key={g.id} href={`/away/#${g.id}`} className="away-tile">

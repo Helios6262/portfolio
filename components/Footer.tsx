@@ -15,7 +15,7 @@ export function Footer() {
         </nav>
         <div className="foot-base">
           <span className="label">© {site.name}</span>
-          {site.draft && <span className="label">Draft · no pictures yet</span>}
+          {site.draftBar && <span className="label">Draft · no pictures yet</span>}
           <a className="label to-top" href="#top">↑ Back to top</a>
         </div>
       </div>

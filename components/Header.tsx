@@ -5,7 +5,7 @@ import { Nav } from "@/components/Nav";
 export function Header() {
   return (
     <>
-      {site.draft && (
+      {site.draftBar && (
         <div className="preview-bar">
           <div className="wrap">
             <b>DRAFT</b> · Hatched boxes are where pictures go. <b>[Brackets]</b> mark what is still to confirm.

@@ -669,20 +669,7 @@ export const collections: Collection[] = [
         "goal": "Design two RC pulse generators for a pacemaker, one switched and one with an op-amp, at 60 pulses per minute and under 10 V. Then build the op-amp version for real.",
         "did": "Wrote an individual report deriving and simulating two pulse-generator circuits, then built the op-amp version on a breadboard in the lab with two classmates and a lecturer, with an STM32 generating the pulses.",
         "result": "The simulations matched theory whenever five time constants fit in each half-period. On the bench it worked: changing the supply voltage, R1, R2 and C, and the pulse timing in code gave transients of any amplitude, time constant and pulse rate (ppm).",
-        "metrics": [
-          {
-            "value": "60 ppm",
-            "label": "Target rate, one pulse per second"
-          },
-          {
-            "value": "25 mA",
-            "label": "STM32 pin limit, protected by a two-BJT stage"
-          },
-          {
-            "value": "≤ 10 V",
-            "label": "Peak output allowed"
-          }
-        ],
+        "metrics": [],
         "image": "/images/pacemaker/scope-transient-straight.jpg",
         "gallery": [
           "/images/pacemaker/breadboard-op-amp.jpg",
@@ -735,13 +722,13 @@ export const collections: Collection[] = [
         },
         "mine": [
           "The individual report: deriving the charge and discharge equations and simulating both circuits in Simulink.",
-          "[Your part on the bench: the wiring, the STM32 code, the measurements?]"
+          "On the bench: the wiring, the STM32 code and the measurements."
         ],
         "team": [
           "The breadboard build and bench tests, with two classmates and a lecturer.",
           "The MATLAB search over E12 parts, written by my classmate Emilio Larrea."
         ],
-        "learned": "[Two or three sentences in your own words: what surprised you, and what you would do differently next time.]",
+        "learned": "I learned to work with transistors in real life and vary their pulses, to understand design time constants, and to check in experimental tests that they matched the ones we had calculated. I also learned to adapt: the microcontroller could not supply enough current, so the circuit did not work until we added the transistors. All of this was voluntary. The professor asked us for the circuit in Simulink, and we decided to build the real pacemaker for the love of it.",
         "chapters": [
           {
             "title": "Simulation: switched RC circuit",

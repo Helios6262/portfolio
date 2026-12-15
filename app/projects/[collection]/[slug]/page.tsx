@@ -6,6 +6,7 @@ import { Photo } from "@/components/Photo";
 import { Rich } from "@/components/Rich";
 import { Model3D } from "@/components/Model3D";
 import { Steps } from "@/components/Steps";
+import { LoopVideo } from "@/components/LoopVideo";
 
 type Params = Promise<{ collection: string; slug: string }>;
 
@@ -20,7 +21,8 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
 }
 
 // A project page explains itself on one page: what it is, one picture, goal / what I did / result,
-// the numbers, and (when a project has them) how it works and the story in numbered steps.
+// the numbers, and (when a project has them) how it works, the story in numbered steps,
+// and his own part and what he learned, in his own words.
 export default async function ProjectPage({ params }: { params: Params }) {
   const { collection: cSlug, slug } = await params;
   const collection = getCollection(cSlug);
@@ -107,12 +109,29 @@ export default async function ProjectPage({ params }: { params: Params }) {
               </section>
             )}
 
+            {(p.mine?.length || p.learned) && (
+              <section className="own">
+                {p.mine && p.mine.length > 0 && (
+                  <div>
+                    <h3 className="label">My part</h3>
+                    <ul>{p.mine.map((x) => <li key={x}><Rich text={x} /></li>)}</ul>
+                  </div>
+                )}
+                {p.learned && (
+                  <div>
+                    <h3 className="label">What I learned</h3>
+                    <p><Rich text={p.learned} /></p>
+                  </div>
+                )}
+              </section>
+            )}
+
             {media.length > 0 && (
               <div className="media">
                 {media.map((m) => (
                   <figure key={m.video ?? m.image}>
                     {m.video ? (
-                      <video src={m.video} poster={m.poster ?? undefined} autoPlay muted loop playsInline preload="metadata" />
+                      <LoopVideo src={m.video} poster={m.poster ?? undefined} />
                     ) : (
                       <a href={m.image!} target="_blank" rel="noreferrer"><img src={m.image!} alt="" loading="lazy" /></a>
                     )}

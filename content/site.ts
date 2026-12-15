@@ -145,15 +145,17 @@ export const site = {
   // "On my shelf": click a book to pull it out. Books and titles as Helios gave them (English titles).
   // line is optional: his own one-line thought on the book, in his words. Empty lines are hidden.
   // spine is an optional shorter title for the narrow spine. year = first published.
+  // cover: the real cover of an English edition, a small image served by Open Library (looked up by ISBN).
+  // To swap a cover, change the ISBN; to remove one, delete the cover field and the drawn cover shows.
   shelf: [
-    { title: "The Three-Body Problem trilogy", spine: "Three-Body Problem", author: "Cixin Liu", year: "2008–2010", line: "My favourite.", color: "#13222e" },
-    { title: "Sapiens", author: "Yuval Noah Harari", year: "2011", line: "", color: "#2f6f73" },
-    { title: "1984", author: "George Orwell", year: "1949", line: "", color: "#9b3b2f" },
-    { title: "The Unbearable Lightness of Being", spine: "Unbearable Lightness", author: "Milan Kundera", year: "1984", line: "", color: "#566772" },
-    { title: "Man's Search for Meaning", author: "Viktor E. Frankl", year: "1946", line: "", color: "#8a5300" },
-    { title: "The Goal", author: "Eliyahu M. Goldratt", year: "1984", line: "", color: "#1d4f91" },
-    { title: "Slaughterhouse-Five", author: "Kurt Vonnegut", year: "1969", line: "", color: "#6b4a6e" },
-  ] as { title: string; spine?: string; author: string; year: string | null; line: string; color: string }[],
+    { title: "The Three-Body Problem trilogy", spine: "Three-Body Problem", author: "Cixin Liu", year: "2008–2010", line: "My favourite.", color: "#13222e", cover: "https://covers.openlibrary.org/b/isbn/9780765382030-M.jpg" },
+    { title: "Sapiens", author: "Yuval Noah Harari", year: "2011", line: "", color: "#2f6f73", cover: "https://covers.openlibrary.org/b/isbn/9780062316097-M.jpg" },
+    { title: "1984", author: "George Orwell", year: "1949", line: "", color: "#9b3b2f", cover: "https://covers.openlibrary.org/b/isbn/9780451524935-M.jpg" },
+    { title: "The Unbearable Lightness of Being", spine: "Unbearable Lightness", author: "Milan Kundera", year: "1984", line: "", color: "#566772", cover: "https://covers.openlibrary.org/b/isbn/9780060932138-M.jpg" },
+    { title: "Man's Search for Meaning", author: "Viktor E. Frankl", year: "1946", line: "", color: "#8a5300", cover: "https://covers.openlibrary.org/b/isbn/9780807014271-M.jpg" },
+    { title: "The Goal", author: "Eliyahu M. Goldratt", year: "1984", line: "", color: "#1d4f91", cover: "https://covers.openlibrary.org/b/isbn/9780884271956-M.jpg" },
+    { title: "Slaughterhouse-Five", author: "Kurt Vonnegut", year: "1969", line: "", color: "#6b4a6e", cover: "https://covers.openlibrary.org/b/isbn/9780385333849-M.jpg" },
+  ] as { title: string; spine?: string; author: string; year: string | null; line: string; color: string; cover?: string }[],
 
   // "Away from the desk": tags on the left, photo and video tiles on the right.
   // Tiles: image = photo (or the poster of the video), video = muted looping mp4 in public/videos/away/.

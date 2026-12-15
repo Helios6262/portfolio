@@ -72,10 +72,14 @@ export default function Home() {
               <div className="rows">
                 {experience.entries.map((e) => {
                   const points = "points" in e && e.points ? e.points : [];
+                  const hasMedia = "media" in e && !!e.media;
                   const head = (
                     <>
                       <span className="label"><Rich text={e.dates} /></span>
-                      <span className="row-main"><b><Rich text={e.title} /></b><span><Rich text={e.org} /></span></span>
+                      <span className="row-main">
+                        <b><Rich text={e.title} />{hasMedia && <span className="tag has-media">Photos and video</span>}</b>
+                        <span><Rich text={e.org} /></span>
+                      </span>
                     </>
                   );
                   // Each role is one line. The detail opens on click, so the page stays short.
@@ -89,6 +93,19 @@ export default function Home() {
                             {points.map((pt) => <li key={pt}><Rich text={pt} /></li>)}
                           </ul>
                         )}
+                      {"media" in e && e.media && (
+                        <div className="entry-media">
+                          {e.media.map((m) =>
+                            "sound" in m && m.sound ? (
+                              <video key={m.src} className="wide" src={m.src} poster={m.poster} aria-label={m.alt} controls playsInline preload="none" />
+                            ) : "poster" in m && m.poster ? (
+                              <video key={m.src} src={m.src} poster={m.poster} aria-label={m.alt} muted loop autoPlay playsInline preload="none" />
+                            ) : (
+                              <img key={m.src} src={m.src} alt={m.alt} loading="lazy" />
+                            )
+                          )}
+                        </div>
+                      )}
                       </div>
                     </details>
                   ) : (

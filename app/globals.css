@@ -242,6 +242,9 @@ h2.small{font-size:1.9rem}
 .entry .points{margin:8px 0 0; padding-left:1.1em; color:var(--muted); display:flex; flex-direction:column; gap:6px}
 .entry .points li{padding-left:2px}
 .photos{display:flex; flex-direction:column; gap:18px}
+.entry-media{display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; margin-top:14px}
+.entry-media img, .entry-media video{display:block; width:100%; aspect-ratio:1; object-fit:cover; border:1px solid var(--line); background:var(--line)}
+.entry-media video.wide{grid-column:1 / -1; aspect-ratio:16/10}
 .ph-box.tall{aspect-ratio:414/558}
 .ph-box.wide-photo{aspect-ratio:4/3}
 .trio{gap:50px; margin-top:48px}
@@ -347,3 +350,6 @@ a.pdf{display:grid; place-items:center; text-decoration:none}
 .model3d canvas{position:absolute; inset:0; width:100%; height:100%; display:block}
 .model3d-poster{position:absolute; inset:0; width:100%; height:100%; object-fit:contain}
 .model3d-hint{position:absolute; left:10px; bottom:8px; pointer-events:none; opacity:.75}
+.row-main b .has-media{margin-left:10px; vertical-align:middle; font-weight:400}
+.fold-body .entry-media{margin-top:10px}
+.row-main b .has-media{white-space:nowrap; font-size:.6rem; padding:3px 6px}

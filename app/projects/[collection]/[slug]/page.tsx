@@ -64,7 +64,7 @@ export default async function ProjectPage({ params }: { params: Params }) {
             <div className="view-grid">
               {p.model3d ? (
                 <figure className="drawing">
-                  <Model3D src={p.model3d} board={p.model3dBoard} poster={p.image} alt={`3D model of the ${p.title}`} />
+                  <Model3D src={p.model3d} board={p.model3dBoard} distance={p.model3dDistance} poster={p.image} alt={`3D model of the ${p.title}`} />
                 </figure>
               ) : (
                 <Photo className="main-photo" src={p.image} hint="Main photo or render" alt={p.title} />

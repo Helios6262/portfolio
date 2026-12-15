@@ -30,6 +30,7 @@ export type Project = {
   image: string | null;   // main picture
   gallery: string[];      // extra pictures
   model3d: string | null; // path to a .glb file: shows a drag-to-rotate viewer in the hero slot
+  model3dDistance?: number; // camera distance multiplier for the viewer (default 1)
   model3dBoard?: { outline: string; top: string; bottom: string; thickness: number } | null; // textured PCB for the viewer
   brief?: string;         // optional shorter text for the page; when missing, the page shows `did`
   explainer?: string | null; // not shown at the moment
@@ -202,7 +203,8 @@ export const collections: Collection[] = [
         ],
         "image": null,
         "gallery": [],
-        "model3d": null
+        "model3d": "/models/press-25mm.glb",
+        "model3dDistance": 1.35
       },
       {
         "slug": "adhesives-and-coupon-tooling",

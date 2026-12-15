@@ -19,10 +19,11 @@ img{max-width:100%; display:block}
   --mono:"IBM Plex Mono",ui-monospace,"SF Mono",Menlo,Consolas,monospace;
 }
 :root:has(.bp){
-  color-scheme: dark;
-  --bg:#12407a; --fg:#eef5fd; --muted:#b9cfe8; --line:#6f97c8; --hatch:#2f5d99;
-  --accent:#eef5fd; --on-accent:#12407a; --note:#ffd88a; --note-inv:#12407a; --panel:#12407a;
-  --grid-minor:rgba(255,255,255,.055); --grid-major:rgba(255,255,255,.12);
+  /* Project pages: drawing paper. Same light sheet as the front page, with a faint blue grid and navy ink. */
+  color-scheme: light;
+  --bg:#f4f6f8; --fg:#13222e; --muted:#566772; --line:#aebccb; --hatch:#d6dde2;
+  --accent:#1d4f91; --on-accent:#f4f6f8; --note:#8a5300; --note-inv:#f2c879; --panel:#f8f9fa;
+  --grid-minor:rgba(29,79,145,.05); --grid-major:rgba(29,79,145,.11);
 }
 *{box-sizing:border-box}
 body{
@@ -298,15 +299,48 @@ a.pdf{display:grid; place-items:center; text-decoration:none}
 :root.phone .about-photo .photo{min-height:0; aspect-ratio:4/5; border-width:1px 0 0 0}
 @media (prefers-reduced-motion:reduce){ html{scroll-behavior:auto} }
 
-/* Build log on project pages: numbered rows, text beside a looping video. Fixed sizes, nothing reflows. */
-.log{display:flex; flex-direction:column; border-top:1px solid var(--line)}
-.log-title{padding:18px 0 4px}
-.log-row{display:grid; grid-template-columns:56px minmax(0,1fr) 400px; gap:28px; padding:28px 0; border-bottom:1px solid var(--line); align-items:start}
-.log-n{font:400 1.6rem/1 var(--mono); color:var(--muted)}
-.log-text{display:flex; flex-direction:column; gap:10px; min-width:0}
-.log-text h4{margin:0; font-family:var(--display); font-weight:500; font-size:1.15rem}
-.log-media{margin:0; display:flex; flex-direction:column; gap:8px}
-.log-media video{display:block; width:100%; height:400px; object-fit:contain; background:#0b1f3a; border:1px solid var(--line)}
-.log-media .ph-box, .log-media .photo{height:400px; background-color:var(--bg)}
-:root.phone .log-row{grid-template-columns:minmax(0,1fr); gap:14px; padding:22px 0}
-:root.phone .log-media video, :root.phone .log-media .ph-box, :root.phone .log-media .photo{height:300px}
+/* ---- Clean redesign: one short screen per project, folding rows on the front page ---- */
+/* Project page */
+.sheet{border:1px solid var(--line)}
+.sheet-body{gap:40px}
+.view-grid{grid-template-columns:minmax(0,7fr) minmax(0,5fr); gap:28px 40px; align-items:start}
+.main-photo{width:100%; min-width:0; aspect-ratio:4/3; background-color:var(--panel)}
+.photo.main-photo img{object-fit:contain}
+.brief{display:flex; flex-direction:column; gap:22px; min-width:0}
+.brief > p{font-size:1.05rem; line-height:1.6}
+.mini{margin:0; display:flex; flex-direction:column}
+.mini div{display:grid; grid-template-columns:4.5em minmax(0,1fr); gap:12px; padding:10px 0; border-top:1px solid var(--line)}
+.mini dt{font:500 .72rem/1.6 var(--mono); letter-spacing:.09em; text-transform:uppercase; color:var(--muted)}
+.mini dd{margin:0; font-size:.92rem}
+.brief .btn{align-self:flex-start}
+.media{display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:20px 16px}
+.media figure{margin:0; display:flex; flex-direction:column; gap:8px; min-width:0}
+.media img, .media video{display:block; width:100%; aspect-ratio:1; object-fit:cover; border:1px solid var(--line); background:#13222e}
+.sheet-foot{align-items:center}
+:root.phone .media{grid-template-columns:repeat(2,minmax(0,1fr))}
+:root.phone .sheet-foot .btn{padding:0 12px; font-size:.9rem}
+/* Folding rows: work experience and education */
+.rows{margin-top:28px; border-bottom:1px solid var(--line)}
+.fold{border-top:1px solid var(--line)}
+.fold summary, .fold-line{display:grid; grid-template-columns:150px minmax(0,1fr) 20px; gap:20px; align-items:center; padding:18px 0; list-style:none}
+.side.edu .fold summary{grid-template-columns:minmax(0,1fr) 20px}
+.fold summary{cursor:pointer}
+.fold summary::-webkit-details-marker{display:none}
+.row-main{display:flex; flex-direction:column; gap:2px; min-width:0}
+.row-main b{font-family:var(--display); font-weight:500; font-size:1.12rem}
+.row-main span{color:var(--muted); font-size:.95rem}
+.more{position:relative; width:14px; height:14px; justify-self:end}
+.more::before, .more::after{content:""; position:absolute; background:var(--fg); left:0; top:6px; width:14px; height:1.5px}
+.more::after{transform:rotate(90deg)}
+.fold[open] .more::after{display:none}
+.fold summary:hover b{text-decoration:underline; text-underline-offset:4px}
+.fold-body{padding:0 40px 22px 170px; display:flex; flex-direction:column; gap:6px; color:var(--muted)}
+.side.edu .fold-body{padding-left:0}
+.fold-body > span{color:var(--fg)}
+.fold-body .points{margin:6px 0 0; padding-left:1.1em; display:flex; flex-direction:column; gap:6px}
+:root.phone .fold summary, :root.phone .fold-line{grid-template-columns:minmax(0,1fr) 20px; gap:4px 12px}
+:root.phone .fold summary .label, :root.phone .fold-line .label{grid-column:1 / -1}
+:root.phone .fold-body{padding:0 0 18px}
+.side{grid-template-columns:minmax(0,1fr) 300px; gap:40px 56px}
+.side.edu{grid-template-columns:minmax(0,1fr) 380px}
+:root.phone .sheet-foot .btn:nth-child(2){display:none}

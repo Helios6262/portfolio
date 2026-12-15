@@ -9,6 +9,7 @@ import "./globals.css";
 import { site } from "@/content/site";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
+import { Motion } from "@/components/Motion";
 
 export const metadata: Metadata = {
   title: { default: `${site.shortName} · Portfolio`, template: `%s · ${site.shortName}` },
@@ -42,6 +43,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <Header />
         {children}
         <Footer />
+        <Motion />
       </body>
     </html>
   );

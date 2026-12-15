@@ -6,6 +6,7 @@ import { Rich } from "@/components/Rich";
 import { ContactForm } from "@/components/ContactForm";
 import { Bookshelf } from "@/components/Bookshelf";
 import { AwayStrip } from "@/components/AwayStrip";
+import { LoopVideo } from "@/components/LoopVideo";
 
 export default function Home() {
   const { hero, about, experience, education, results, shelf, away, contact } = site;
@@ -101,7 +102,7 @@ export default function Home() {
                             "sound" in m && m.sound ? (
                               <video key={m.src} className="wide" src={m.src} poster={m.poster} aria-label={m.alt} controls playsInline preload="none" />
                             ) : "poster" in m && m.poster ? (
-                              <video key={m.src} src={m.src} poster={m.poster} aria-label={m.alt} muted loop autoPlay playsInline preload="none" />
+                              <LoopVideo key={m.src} src={m.src} poster={m.poster} label={m.alt} />
                             ) : (
                               <img key={m.src} src={m.src} alt={m.alt} loading="lazy" />
                             )

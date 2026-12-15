@@ -7,6 +7,7 @@ import { collections, getCollection } from "@/content/projects";
 import { Photo } from "@/components/Photo";
 import { Rich } from "@/components/Rich";
 import { Model3D } from "@/components/Model3D";
+import { LoopVideo } from "@/components/LoopVideo";
 
 type Params = Promise<{ collection: string; slug: string }>;
 
@@ -97,7 +98,7 @@ export default async function ProjectPage({ params }: { params: Params }) {
                 {media.map((m) => (
                   <figure key={m.video ?? m.image}>
                     {m.video ? (
-                      <video src={m.video} poster={m.poster ?? undefined} autoPlay muted loop playsInline preload="metadata" />
+                      <LoopVideo src={m.video} poster={m.poster ?? undefined} />
                     ) : (
                       <a href={m.image!} target="_blank" rel="noreferrer"><img src={m.image!} alt="" loading="lazy" /></a>
                     )}

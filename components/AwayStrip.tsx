@@ -2,6 +2,7 @@
 
 import { useRef } from "react";
 import { Rich } from "@/components/Rich";
+import { LoopVideo } from "@/components/LoopVideo";
 
 export type AwayTile = {
   caption: string;
@@ -30,7 +31,7 @@ export function AwayStrip({ tags, tiles }: { tags: string[]; tiles: AwayTile[] }
         {tiles.map((t) => (
           <figure key={t.caption} className="away-tile">
             {t.video ? (
-              <video src={t.video} poster={t.image ?? undefined} muted loop autoPlay playsInline preload="none" aria-label={t.caption} />
+              <LoopVideo src={t.video} poster={t.image ?? undefined} label={t.caption} />
             ) : t.image ? (
               <img src={t.image} alt={t.caption} loading="lazy" />
             ) : (

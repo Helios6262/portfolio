@@ -87,14 +87,13 @@ export const site = {
         text: "With a 22-person volunteer team, I co-organised the association's first charity sandcastle competition (Concurso de Castillos de Arena) at La Concha beach: 100 beach plots filled and €2,670 raised. I also accompanied residents on community walks and activities.",
         // Event photos (20 April 2024). Chosen so that no child's face is recognisable.
         media: [
-          { src: "/videos/atece/on-the-mic.mp4", poster: "/videos/atece/on-the-mic.jpg", alt: "Helios on the microphone at the prize-giving; other faces blurred", sound: true },
-          { src: "/videos/atece/prize-giving.mp4", poster: "/videos/atece/prize-giving.jpg", alt: "The prize-giving table", sound: true },
+          { src: "/videos/atece/co-leads.mp4", poster: "/videos/atece/co-leads.jpg", alt: "The three co-leads at the prize-giving table", sound: true },
           { src: "/images/atece/la-concha-from-above.jpg", alt: "The sandcastle competition spread across La Concha beach" },
           { src: "/images/atece/staff-at-trophy-table.jpg", alt: "Helios with fellow volunteers at the trophy table" },
           { src: "/images/atece/sandcastle.jpg", alt: "A finished sandcastle in its beach plot" },
           { src: "/images/atece/plot-from-above.jpg", alt: "A stepped pyramid built in plot 22" },
+          { src: "/images/atece/sand-sculpture.jpg", alt: "A sand sculpture of a reclining figure" },
           { src: "/images/atece/solidarity-tickets.jpg", alt: "The event's numbered solidarity tickets" },
-          { src: "/videos/atece/beach-plots.mp4", poster: "/videos/atece/beach-plots.jpg", alt: "Teams digging in their plots" },
         ],
       },
       {

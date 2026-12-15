@@ -14,7 +14,10 @@ globalThis.FileReader = class {
 };
 
 const M = JSON.parse(fs.readFileSync(process.argv[2], "utf8"));
-const parts = { al: [], kev: [], steel: [], zinc: [] };
+// Each part is its own node. userData (saved as glTF extras) drives the Open / Close button in Model3D:
+// in the open state the part sits dy mm away from its place, and on closing it travels home between t0 and t1 s.
+const nodes = []; // { name, geos: { material: [geometry] }, dy, t0, t1 }
+const add = (name, geos, dy, t0, t1) => nodes.push({ name, geos, dy, t0, t1 });
 
 const kind = { UTILLAJE_PRENSA_25MM: "al", TSAC_FLOOR: "kev", PLANCHAS_XTERNAS_ALUMINIO: "al", VIGAS_U_ACERO: "steel" };
 const meshGeo = {};
@@ -25,7 +28,12 @@ for (const k in M.meshes) {
   g.computeVertexNormals(); // smooth, as in the original viewer
   meshGeo[k] = g;
 }
-for (const I of M.inst) parts[kind[I.mesh]].push(meshGeo[I.mesh].clone().translate(...I.t));
+// Order of closing, as in the artifact: bottom plate, floor, top plate, outer plates, U beams, bolts, nuts.
+const plan = { 2: [0, 0, 0], 1: [90, 0, 0.7], 0: [180, 0.5, 1.3], 3: [260, 1.2, 1.8], 4: [260, 1.35, 1.95], 5: [260, 1.5, 2.1], 7: [330, 2.0, 2.6], 6: [330, 2.15, 2.75], 8: [330, 2.3, 2.9] };
+for (const I of M.inst) {
+  const [dy, t0, t1] = plan[I.idx];
+  add(`${I.mesh}_${I.idx}`, { [kind[I.mesh]]: [meshGeo[I.mesh].clone().translate(...I.t)] }, dy, t0, t1);
+}
 
 const hexShape = (ac, hole) => {
   const s = new THREE.Shape();
@@ -53,16 +61,17 @@ const socket = clean(new THREE.CylinderGeometry(3.46, 3.46, 0.6, 6).translate(0,
 const shank = (L) => clean(new THREE.CylinderGeometry(4, 4, L, 28).translate(0, -L / 2, 0));
 
 const yBot = -30.44;
-const dark = [];
-for (const [x, z] of M.holes) {
+// Tighten from the centre out to the ends, alternating sides (as in the artifact).
+const holes = M.holes.map(([x, z]) => ({ x, z })).sort((a, b) => (Math.abs(a.x) - Math.abs(b.x)) || (Math.abs(a.z) - Math.abs(b.z)) || (a.x * a.z - b.x * b.z));
+holes.forEach(({ x, z }, i) => {
   const beam = Math.abs(Math.abs(z) - 180) < 1 && [-197.5, 0, 197.5].some((b) => Math.abs(b - x) < 1);
   const top = (beam ? 30 : 25) + 1.6, L = beam ? 75 : 70;
-  for (const g of [washerHead.clone().translate(0, -1.6, 0), headLow, headTop, shank(L)]) parts.zinc.push(g.clone().translate(x, top, z));
-  dark.push(socket.clone().translate(x, top, z));
-  // nut side: washer then nut, hanging below the bottom plate
+  const bolt = [washerHead.clone().translate(0, -1.6, 0), headLow, headTop, shank(L)].map((g) => g.clone().translate(x, top, z));
+  add(`bolt_${i}`, { zinc: bolt, dark: [socket.clone().translate(x, top, z)] }, 420, 3.1 + i * 0.05, 3.6 + i * 0.05);
+  // nut side: washer then nut, coming up from below the bottom plate
   const m = new THREE.Matrix4().makeRotationX(Math.PI).setPosition(x, yBot, z);
-  parts.zinc.push(washerNut.clone().applyMatrix4(m), nut.clone().translate(0, 1.6, 0).applyMatrix4(m));
-}
+  add(`nut_${i}`, { zinc: [washerNut.clone().applyMatrix4(m), nut.clone().translate(0, 1.6, 0).applyMatrix4(m)] }, -110, 4.6 + i * 0.05, 5.1 + i * 0.05);
+});
 
 const mats = {
   al: new THREE.MeshStandardMaterial({ name: "aluminium", color: 0xc9ced3, metalness: 0.85, roughness: 0.36 }),
@@ -71,13 +80,15 @@ const mats = {
   zinc: new THREE.MeshStandardMaterial({ name: "zinc", color: 0xc3ccd6, metalness: 0.95, roughness: 0.28 }),
   dark: new THREE.MeshStandardMaterial({ name: "socket", color: 0x1c2024, metalness: 0.5, roughness: 0.7 }),
 };
-parts.dark = dark;
 
 const root = new THREE.Group();
 root.scale.setScalar(0.001); // mm to metres
-for (const k in parts) {
-  const g = mergeGeometries(parts[k].map(clean), false);
-  root.add(new THREE.Mesh(g, mats[k]));
+for (const n of nodes) {
+  const g = new THREE.Group();
+  g.name = n.name;
+  if (n.dy) g.userData = { dy: n.dy, t0: n.t0, t1: n.t1 };
+  for (const k in n.geos) g.add(new THREE.Mesh(mergeGeometries(n.geos[k].map(clean), false), mats[k]));
+  root.add(g);
 }
 const scene = new THREE.Scene(); scene.add(root);
 const glb = await new GLTFExporter().parseAsync(scene, { binary: true });

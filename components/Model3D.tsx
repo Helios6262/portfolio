@@ -11,6 +11,10 @@ export type Board3D = { outline: string; top: string; bottom: string; thickness:
 export function Model3D({ src, poster, alt, board, distance = 1 }: { src: string; poster?: string | null; alt: string; board?: Board3D | null; distance?: number }) {
   const box = useRef<HTMLDivElement>(null);
   const [ready, setReady] = useState(false);
+  // Open / Close animation, only when the GLB has parts carrying { dy, t0, t1 } in their extras.
+  const [anim, setAnim] = useState(false);
+  const [open, setOpen] = useState(false);
+  const toggle = useRef<(open: boolean) => void>(() => {});
 
   useEffect(() => {
     const el = box.current;
@@ -83,6 +87,27 @@ export function Model3D({ src, poster, alt, board, distance = 1 }: { src: string
         group.rotation.x = -Math.PI / 2;
         model.add(group);
       }
+      type Moving = { o: InstanceType<typeof THREE.Object3D>; y: number; dy: number; t0: number; t1: number };
+      const moving: Moving[] = [];
+      model.traverse((o) => { const u = o.userData; if (typeof u.dy === "number") moving.push({ o, y: o.position.y, dy: u.dy, t0: u.t0, t1: u.t1 }); });
+      const T = Math.max(0, ...moving.map((m) => m.t1));
+      let t = T, dir = 0, last = 0; // t = T is closed (assembled), t = 0 is open
+      const ease = (x: number) => { x = Math.min(Math.max(x, 0), 1); return x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2; };
+      const pose = () => { for (const m of moving) m.o.position.y = m.y + (1 - ease((t - m.t0) / (m.t1 - m.t0))) * m.dy; };
+      toggle.current = (o) => { dir = o ? -1 : 1; last = performance.now(); };
+      // While it opens, the camera backs off and looks a little higher, so the lifted parts stay in frame.
+      let frame = (_k0: number, _k1: number) => {};
+      const step = (now: number) => {
+        if (!dir) return;
+        const k0 = Math.min(1, 2 * (1 - t / T));
+        // opening runs twice as fast as closing
+        t += (Math.max(0, now - last) / 1000) * dir * (dir < 0 ? 2 : 1);
+        last = now;
+        if ((dir < 0 && t <= 0) || (dir > 0 && t >= T)) { t = Math.min(Math.max(t, 0), T); dir = 0; }
+        pose();
+        frame(k0, Math.min(1, 2 * (1 - t / T)));
+      };
+
       const bounds = new THREE.Box3().setFromObject(model);
       const size = bounds.getSize(new THREE.Vector3());
       model.position.sub(bounds.getCenter(new THREE.Vector3()));
@@ -92,6 +117,11 @@ export function Model3D({ src, poster, alt, board, distance = 1 }: { src: string
       controls.minDistance = span * 0.25;
       controls.maxDistance = span * 2.5 * distance;
       controls.update();
+      frame = (k0, k1) => {
+        const off = camera.position.clone().sub(controls.target).multiplyScalar((1 + 0.6 * k1) / (1 + 0.6 * k0));
+        controls.target.y += (k1 - k0) * span * 0.2;
+        camera.position.copy(controls.target).add(off);
+      };
 
       const resize = () => {
         const w = el.clientWidth, h = el.clientHeight;
@@ -103,9 +133,10 @@ export function Model3D({ src, poster, alt, board, distance = 1 }: { src: string
       const ro = new ResizeObserver(resize);
       ro.observe(el);
       let raf = 0;
-      const loop = () => { controls.update(); renderer.render(scene, camera); raf = requestAnimationFrame(loop); };
+      const loop = (now = performance.now()) => { step(now); controls.update(); renderer.render(scene, camera); raf = requestAnimationFrame(loop); };
       loop();
       setReady(true);
+      if (moving.length) setAnim(true);
       stop = () => { cancelAnimationFrame(raf); ro.disconnect(); controls.dispose(); renderer.dispose(); canvas.remove(); };
     };
     const io = new IntersectionObserver((e) => { if (e.some((x) => x.isIntersecting)) { io.disconnect(); start(); } }, { rootMargin: "200px" });
@@ -113,9 +144,12 @@ export function Model3D({ src, poster, alt, board, distance = 1 }: { src: string
     return () => { io.disconnect(); stop(); };
   }, [src, board, distance]);
 
+  const press = () => { const o = !open; setOpen(o); toggle.current(o); };
+
   return (
-    <div className="model3d" ref={box} role="img" aria-label={alt}>
+    <div className="model3d" ref={box} role={anim ? "group" : "img"} aria-label={alt}>
       {!ready && poster && <img className="model3d-poster" src={poster} alt="" />}
+      {anim && <button type="button" className="model3d-play btn" onClick={press} aria-pressed={open}>{open ? "▶ Close" : "▶ Open"}</button>}
       <span className="model3d-hint label">{ready ? (typeof window !== "undefined" && window.matchMedia("(pointer: coarse)").matches ? "Drag to rotate · pinch to zoom" : "Drag to rotate · scroll to zoom") : "Loading 3D model…"}</span>
     </div>
   );

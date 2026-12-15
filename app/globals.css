@@ -597,6 +597,9 @@ a.pdf{display:grid; place-items:center; text-decoration:none}
 .rv{opacity:0; transform:translateY(22px);
   transition:opacity .7s var(--ease-out), transform .9s var(--ease-out)}
 .rv.in{opacity:1; transform:none}
+/* Phones and tablets: a shorter, lighter rise, so blocks never feel like they trail behind the finger. */
+:root.phone .rv, :root.tablet .rv{transform:translateY(10px); transition:opacity .4s var(--ease-out), transform .45s var(--ease-out)}
+:root.phone .rv.in, :root.tablet .rv.in{transform:none}
 .tile .photo img, .card .photo img{transition:transform .6s var(--ease-out)}
 .tile:hover .photo img, .card:hover .photo img{transform:scale(1.03)}
 .btn{transition:background-color .2s var(--ease-out), color .2s var(--ease-out), border-color .2s var(--ease-out)}
@@ -690,6 +693,9 @@ main img.ld{opacity:0}
     transform-origin:0 50%; transform:scaleX(0); animation:progress linear both; animation-timeline:scroll(root)}
   @keyframes progress{to{transform:scaleX(1)}}
 }
+/* Safari (every iPhone/iPad browser): the line is set by components/Motion.tsx instead. */
+:root.js-progress .progress{display:block; position:absolute; left:0; right:0; bottom:-1px; height:2px; background:var(--accent);
+  transform-origin:0 50%; transform:scaleX(0); animation:none; will-change:transform}
 
 /* Project list: after choosing a filter, the cards deal in one after another. */
 .cards.dealt > .card{animation:rise-in .55s var(--ease-out) backwards; animation-delay:calc(var(--n, 0) * 45ms)}

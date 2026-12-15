@@ -16,6 +16,14 @@ export const site = {
   description:
     "Portfolio of Helios Estevez Orozco: final-year industrial engineering student at TECNUN and Head of High Voltage at Tecnun eRacing.",
 
+  // The slideshow at the top of the front page, in this order. Each entry names a project that has a 3D model.
+  // ms: how long the slide stays. moving: the model opens and closes on its own. distance: camera distance in the slot.
+  // To add the accumulator or the battery packs: give their project a model3d (a .glb in public/models/) and add a line here.
+  showcase: [
+    { project: "ter26-cells-board", kicker: "Designed by me · TeR26", title: "Cells board", distance: 0.62, moving: false, ms: 8000 },
+    { project: "composite-container", kicker: "Designed by me · TeR27", title: "25 mm press tooling", distance: 0.8, moving: true, ms: 10000 },
+  ] as { project: string; kicker: string; title: string; distance?: number; moving?: boolean; ms: number }[],
+
   hero: {
     image: null as string | null,
     imageHint: "Your portrait",

@@ -378,42 +378,105 @@ a.pdf{display:grid; place-items:center; text-decoration:none}
 :root.phone .menu-pill{height:34px}
 :root.phone [id]{scroll-margin-top:64px}
 
-/* Bookshelf: spines stand on a plank; the chosen book turns to show its cover and rises a little. */
+/* Bookshelf: spines stand on a plank; the chosen book turns to show its cover and rises a little.
+   Each book is a slot (its place on the shelf, and its shadow), a button (lift, lean, press) and a body (turn, tilt). */
 .shelf{display:grid; grid-template-columns:minmax(0,560px) minmax(0,1fr); gap:32px 56px; align-items:center; margin-top:40px}
 .shelf-stage{position:relative; padding:20px 24px 0; min-height:300px; display:flex; flex-direction:column; justify-content:flex-end}
-.shelf-books{display:flex; align-items:flex-end; justify-content:center; gap:5px; padding:0 8px}
-.book{position:relative; flex:none; height:var(--h); width:var(--w); padding:0; border:0; cursor:pointer;
-  background:var(--c); color:#f4f6f8; border-radius:3px 3px 1px 1px;
-  box-shadow:inset 3px 0 0 rgba(255,255,255,.14), inset -4px 0 6px rgba(0,0,0,.18), 0 2px 3px rgba(19,34,46,.18);
-  transition:width .45s cubic-bezier(.3,.7,.2,1), transform .45s cubic-bezier(.3,.7,.2,1), box-shadow .3s;
-  overflow:hidden}
-.book:hover:not(.open){transform:translateY(-8px)}
-.book.open{width:calc(var(--h) * .7); transform:translateY(-14px);
-  box-shadow:inset 6px 0 0 rgba(0,0,0,.16), inset 8px 0 0 rgba(255,255,255,.1), 0 14px 24px rgba(19,34,46,.22)}
-.book-spine{position:absolute; inset:14px 0; display:flex; flex-direction:column; align-items:center; justify-content:space-between;
-  writing-mode:vertical-rl; transition:opacity .2s}
-.spine-title{font-family:var(--display); font-weight:500; font-size:.88rem; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-height:82%}
+.shelf-books{display:flex; align-items:flex-end; justify-content:center; gap:5px; padding:0 8px; perspective:900px}
+:root{--spring:cubic-bezier(.34,1.45,.5,1); --ease-book:cubic-bezier(.3,.7,.2,1)}
+.slot{position:relative; flex:none; display:block; height:var(--h); width:var(--w);
+  transition:width .55s var(--ease-book), margin .55s var(--ease-book)}
+.slot.open{width:calc(var(--h) * .7)}
+.slot.lean{margin-left:12px}
+/* Contact shadow on the plank: tight while the book stands, soft and faint while it is lifted. */
+.slot-shadow{position:absolute; left:6%; right:6%; bottom:-5px; height:10px; border-radius:50%;
+  background:radial-gradient(closest-side, rgba(19,34,46,.32), transparent); filter:blur(1px);
+  transition:transform .45s var(--ease-book), opacity .45s var(--ease-book)}
+.slot:hover .slot-shadow{transform:scaleX(.82); opacity:.55}
+.slot.open .slot-shadow{transform:scaleX(.9) translateY(4px); opacity:.5}
+.book{position:absolute; inset:0; padding:0; border:0; background:none; cursor:pointer; color:#f4f6f8;
+  transform-origin:50% 100%; transition:transform .5s var(--spring)}
+.slot:hover .book{transform:translateY(-9px) rotate(-1.6deg)}
+.slot .book:active{transform:translateY(-4px) scale(.97); transition-duration:.12s}
+.slot.open .book{transform:translateY(-16px)}
+.slot.lean .book{transform-origin:100% 100%; transform:rotate(-5deg)}
+.slot.lean:hover .book{transform:rotate(-1deg) translateY(-6px)}
+.book-body{position:absolute; inset:0; display:block; overflow:hidden; border-radius:3px 3px 1px 1px; background:var(--c);
+  /* Spine relief: a lit edge, a shaded edge, two gilt bands near the head and the foot. */
+  background-image:
+    linear-gradient(90deg, rgba(255,255,255,.16) 0 3px, transparent 3px calc(100% - 6px), rgba(0,0,0,.2)),
+    linear-gradient(transparent 16px, rgba(242,200,121,.55) 16px 17px, transparent 17px 20px, rgba(242,200,121,.55) 20px 21px, transparent 21px calc(100% - 21px), rgba(242,200,121,.55) calc(100% - 21px) calc(100% - 20px), transparent calc(100% - 20px));
+  box-shadow:0 2px 3px rgba(19,34,46,.18);
+  transform:rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+  transition:transform .35s var(--ease-book), box-shadow .45s var(--ease-book)}
+.slot:hover .book-body{box-shadow:0 10px 16px -6px rgba(19,34,46,.3)}
+.slot.open .book-body{background-image:linear-gradient(90deg, rgba(0,0,0,.22) 0 6px, rgba(255,255,255,.12) 6px 8px, transparent 8px calc(100% - 2px), rgba(0,0,0,.15));
+  box-shadow:0 18px 30px -8px rgba(19,34,46,.35), 0 3px 6px rgba(19,34,46,.12)}
+/* A soft gloss sweeps across a spine on hover. */
+.book-body::after{content:""; position:absolute; inset:0; pointer-events:none;
+  background:linear-gradient(105deg, transparent 35%, rgba(255,255,255,.22) 50%, transparent 65%);
+  transform:translateX(-120%); transition:transform 0s}
+.slot:not(.open):hover .book-body::after{transform:translateX(120%); transition:transform .8s var(--ease-book)}
+.book-spine{position:absolute; inset:24px 0; display:flex; flex-direction:column; align-items:center; justify-content:space-between;
+  writing-mode:vertical-rl; transform-origin:0 50%; transition:opacity .25s, transform .45s var(--ease-book)}
+.spine-title{font-family:var(--display); font-weight:500; font-size:.88rem; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-height:80%}
 .spine-author{font:500 .56rem/1 var(--mono); letter-spacing:.14em; text-transform:uppercase; opacity:.75}
 .book-cover{position:absolute; inset:0 0 0 8px; display:flex; flex-direction:column; justify-content:flex-end; align-items:center;
-  gap:10px; padding:20px 14px 26px; text-align:center; opacity:0; transition:opacity .25s}
-.book.open .book-spine{opacity:0}
-.book.open .book-cover{opacity:1; transition-delay:.18s}
+  gap:10px; padding:20px 14px 26px; text-align:center; opacity:0; transform-origin:0 50%; transform:perspective(500px) rotateY(55deg);
+  transition:opacity .25s, transform .55s var(--ease-book)}
+.slot.open .book-spine{opacity:0; transform:perspective(500px) rotateY(-60deg)}
+.slot.open .book-cover{opacity:1; transform:none; transition-delay:.15s}
+/* The real cover fills the front; the binding strip and a soft fold shadow stay on top so it reads as a book. */
+.book-cover .cover-img{position:absolute; inset:0; width:100%; height:100%; object-fit:cover; border-radius:0 2px 1px 0}
+.book-cover:has(.cover-img){padding:0}
+.book-cover:has(.cover-img)::after{content:""; position:absolute; inset:0; pointer-events:none;
+  background:linear-gradient(90deg, rgba(0,0,0,.28), rgba(255,255,255,.12) 3px, transparent 10px, transparent 94%, rgba(0,0,0,.12))}
+.book-glare{position:absolute; inset:0; pointer-events:none; opacity:0; transition:opacity .3s;
+  background:radial-gradient(circle at var(--gx, 30%) var(--gy, 20%), rgba(255,255,255,.22), transparent 55%)}
+.slot.open .book:hover .book-glare{opacity:1}
 .cover-title{font-family:var(--display); font-weight:500; font-size:1.3rem; line-height:1.15}
 .cover-rule{width:70%; height:1px; background:rgba(244,246,248,.5)}
 .cover-author{font:500 .62rem/1.4 var(--mono); letter-spacing:.12em; text-transform:uppercase; opacity:.85}
-.shelf-plank{height:14px; margin-top:-1px; border-radius:3px; background:linear-gradient(#f8f9fa, #dfe5e9);
+.shelf-plank{position:relative; z-index:1; height:14px; margin-top:-1px; border-radius:3px; background:linear-gradient(#f8f9fa, #dfe5e9);
   border:1px solid var(--line); box-shadow:0 8px 14px -8px rgba(19,34,46,.25)}
-.shelf-info{display:flex; flex-direction:column; gap:10px; animation:shelf-in .35s ease}
+/* Neighbours wobble when a book is pulled out beside them. */
+.slot.jostle{animation:book-jostle .6s var(--ease-book)}
+@keyframes book-jostle{0%{transform:none} 25%{transform:rotate(1.8deg)} 55%{transform:rotate(-1deg)} 80%{transform:rotate(.4deg)} 100%{transform:none}}
+.slot{transform-origin:50% 100%}
+/* First view: the plank slides in, then the books drop onto it one by one and settle. */
+.shelf-wait .slot{opacity:0}
+.shelf-wait .shelf-plank{opacity:0; transform:scaleX(.85)}
+.shelf-plank{transition:opacity .5s var(--ease-out, ease), transform .7s var(--ease-out, ease)}
+.shelf-drop .slot{animation:book-drop .75s var(--ease-book) backwards; animation-delay:calc(150ms + var(--i) * 75ms)}
+@keyframes book-drop{
+  0%{opacity:0; transform:translateY(-70px) rotate(-4deg)}
+  55%{opacity:1; transform:translateY(0) rotate(0)}
+  72%{transform:translateY(-7px) rotate(.8deg)}
+  86%{transform:translateY(0) rotate(-.3deg)}
+  100%{opacity:1; transform:none}}
+/* The text beside the shelf comes in line by line. */
+.shelf-info{display:flex; flex-direction:column; gap:10px}
+.shelf-info > *{animation:shelf-in .5s var(--ease-book) backwards}
+.shelf-info > :nth-child(2){animation-delay:.05s}
+.shelf-info > :nth-child(3){animation-delay:.1s}
+.shelf-info > :nth-child(4){animation-delay:.15s}
+.shelf-info > :nth-child(5){animation-delay:.2s}
 .shelf-info h3{font-family:var(--display); font-weight:400; font-size:2.4rem; line-height:1.1}
 .shelf-author{color:var(--muted); font-size:1.02rem}
 .shelf-info p{font-size:1.08rem; max-width:40ch; margin-top:6px}
 .shelf-hint{margin-top:18px; opacity:.7}
-@keyframes shelf-in{from{opacity:0; transform:translateY(6px)} to{opacity:1; transform:none}}
+@keyframes shelf-in{from{opacity:0; transform:translateY(8px)} to{opacity:1; transform:none}}
+@media (prefers-reduced-motion:reduce){
+  .slot, .book, .book-body, .book-spine, .book-cover, .slot-shadow{transition:none !important}
+  .slot.jostle, .shelf-drop .slot, .shelf-info > *{animation:none !important}
+}
 :root.phone .shelf{grid-template-columns:minmax(0,1fr); margin-top:24px; gap:24px}
 :root.phone .shelf-stage{padding:16px 0 0; min-height:250px}
 :root.phone .shelf-books{gap:2px; padding:0}
-:root.phone .book{height:calc(var(--h) * .82); width:calc(var(--w) * .68)}
-:root.phone .book.open{width:calc(var(--h) * .82 * .56)}
+:root.phone .slot{height:calc(var(--h) * .82); width:calc(var(--w) * .68)}
+:root.phone .slot.open{width:calc(var(--h) * .82 * .56)}
+:root.phone .slot.lean{margin-left:9px}
+:root.phone .book-spine{inset:20px 0}
 :root.phone .spine-title{font-size:.72rem}
 :root.phone .spine-author{font-size:.5rem}
 :root.phone .book-cover{padding:16px 8px 20px; gap:8px}

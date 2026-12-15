@@ -64,6 +64,11 @@ export function DeepMap({ title, w, h, layers, hubs }: { title: string; w: numbe
   const [how, setHow] = useState(false);
   const fly = useRef<{ t0: number; ms: number; at: (t: number) => number[] } | null>(null);
   const glide = useRef<{ vx: number; vy: number } | null>(null);
+  // Smooth zoom (wheel notches, double clicks, keys): the zoom eases towards k around the point px, py.
+  const ease0 = useRef<{ k: number; px: number; py: number } | null>(null);
+  const [coarse, setCoarse] = useState(false);
+  const fullRef = useRef(false);
+  fullRef.current = full;
   const dirty = useRef(true);
   const visible = useRef(false);
   const t0 = useRef(0); // when the map first came into view (the intro)
@@ -178,8 +183,10 @@ export function DeepMap({ title, w, h, layers, hubs }: { title: string; w: numbe
       flyTo((X0 - v.x) / (bb * v.k), (Y0 - v.y) / (bb * v.k), k);
       return;
     }
-    fly.current = null;
-    setView({ k, x: X0 - (X0 - v.x) * s, y: Y0 - (Y0 - v.y) * s });
+    fly.current = null; glide.current = null;
+    if (reduce.current) { setView({ k, x: X0 - (X0 - v.x) * s, y: Y0 - (Y0 - v.y) * s }); return; }
+    ease0.current = { k: clamp((ease0.current?.k ?? v.k) * f, kMin, MAX_K), px: X0, py: Y0 };
+    dirty.current = true;
   };
 
   // The active chip scrolls into view.
@@ -240,6 +247,11 @@ export function DeepMap({ title, w, h, layers, hubs }: { title: string; w: numbe
         view.current = fix({ k, x: bw / 2 - cx * bb * k, y: bh / 2 - cy * bb * k });
         if (t >= 1) { fly.current = null; setView(view.current); }
         dirty.current = true;
+      } else if (ease0.current) {
+        const z = ease0.current, v = view.current;
+        const k = Math.abs(z.k / v.k - 1) < 0.003 ? z.k : v.k * Math.pow(z.k / v.k, 0.22), s = k / v.k;
+        setView({ k, x: z.px - (z.px - v.x) * s, y: z.py - (z.py - v.y) * s });
+        if (k === z.k) ease0.current = null;
       } else if (glide.current) {
         const g = glide.current, dt = Math.min(48, now - (last || now));
         const v = view.current;
@@ -486,8 +498,12 @@ export function DeepMap({ title, w, h, layers, hubs }: { title: string; w: numbe
     const r = box.current!.getBoundingClientRect();
     return { x: (e.clientX - r.left) * (sizeRef.current.bw / r.width), y: (e.clientY - r.top) * (sizeRef.current.bh / r.height) };
   };
+  const tap = useRef<{ x: number; y: number; t: number } | null>(null);
   const down = (e: React.PointerEvent) => {
     if ((e.target as HTMLElement).closest("button, a, .dm-card")) return;
+    // On a phone the map on the page is a preview, so the page keeps scrolling: a tap opens it full screen.
+    if (e.pointerType !== "mouse" && coarse && !fullRef.current) { tap.current = { x: e.clientX, y: e.clientY, t: performance.now() }; return; }
+    ease0.current = null;
     box.current!.setPointerCapture(e.pointerId);
     fly.current = null; glide.current = null;
     const p = local(e);
@@ -520,6 +536,9 @@ export function DeepMap({ title, w, h, layers, hubs }: { title: string; w: numbe
     }
   };
   const up = (e: React.PointerEvent) => {
+    const tp = tap.current;
+    tap.current = null;
+    if (tp && e.type === "pointerup" && Math.hypot(e.clientX - tp.x, e.clientY - tp.y) < 10 && performance.now() - tp.t < 500) { setFull(true); return; }
     pts.current.delete(e.pointerId);
     if (pts.current.size < 2) pinch.current = null;
     if (pts.current.size === 0 && !reduce.current) {
@@ -534,14 +553,19 @@ export function DeepMap({ title, w, h, layers, hubs }: { title: string; w: numbe
   useEffect(() => {
     const el = box.current!;
     let t: ReturnType<typeof setTimeout>;
+    // In full screen a plain wheel zooms too. A mouse wheel notch eases in; a trackpad pinch follows the fingers.
     const wheel = (e: WheelEvent) => {
-      if (!(e.ctrlKey || e.metaKey)) { setHint(true); clearTimeout(t); t = setTimeout(() => setHint(false), 1300); return; }
+      if (!(e.ctrlKey || e.metaKey || fullRef.current)) { setHint(true); clearTimeout(t); t = setTimeout(() => setHint(false), 1600); return; }
       e.preventDefault();
-      fly.current = null;
+      fly.current = null; glide.current = null;
       const r = el.getBoundingClientRect();
       const px = (e.clientX - r.left) * (sizeRef.current.bw / r.width), py = (e.clientY - r.top) * (sizeRef.current.bh / r.height);
+      const notch = e.deltaMode !== 0 || (Math.abs(e.deltaY) >= 50 && Number.isInteger(e.deltaY) && !e.ctrlKey);
+      const f = Math.exp(-e.deltaY * (e.deltaMode ? 0.05 : notch ? 0.0035 : 0.0028));
+      if (notch && !reduce.current) { ease0.current = { k: clamp((ease0.current?.k ?? view.current.k) * f, 1, MAX_K), px, py }; dirty.current = true; return; }
+      ease0.current = null;
       const v = view.current;
-      const k = clamp(v.k * Math.exp(-e.deltaY * (e.deltaMode ? 0.05 : 0.0022)), 1, MAX_K), s = k / v.k;
+      const k = clamp(v.k * f, 1, MAX_K), s = k / v.k;
       setView({ k, x: px - (px - v.x) * s, y: py - (py - v.y) * s });
     };
     el.addEventListener("wheel", wheel, { passive: false });
@@ -550,18 +574,30 @@ export function DeepMap({ title, w, h, layers, hubs }: { title: string; w: numbe
   // Full screen (a fixed layer, which also works on phones), Esc to leave.
   useEffect(() => {
     if (!full) return;
-    const key = (e: KeyboardEvent) => { if (e.key === "Escape") setFull(false); };
+    const key = (e: KeyboardEvent) => {
+      const { bw, bh } = sizeRef.current, v = view.current, n = 120;
+      if (e.key === "Escape") setFull(false);
+      else if (e.key === "+" || e.key === "=") zoomBy(1.6, bw / 2, bh / 2);
+      else if (e.key === "-") zoomBy(1 / 1.6, bw / 2, bh / 2);
+      else if (e.key === "0") whole();
+      else if (e.key.startsWith("Arrow")) {
+        e.preventDefault(); glide.current = null; ease0.current = null;
+        setView({ ...v, x: v.x + (e.key === "ArrowLeft" ? n : e.key === "ArrowRight" ? -n : 0), y: v.y + (e.key === "ArrowUp" ? n : e.key === "ArrowDown" ? -n : 0) });
+      }
+    };
     window.addEventListener("keydown", key);
     document.documentElement.classList.add("dm-locked");
     return () => { window.removeEventListener("keydown", key); document.documentElement.classList.remove("dm-locked"); };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [full]);
+  useEffect(() => { setCoarse(window.matchMedia("(pointer: coarse)").matches); }, []);
 
   const card = sel ? (sel.node != null ? { kicker: hubs[sel.hub].name, ...hubs[sel.hub].nodes[sel.node] } : { kicker: hubs[sel.hub].country, ...hubs[sel.hub] }) : null;
   const countries = new Set(hubs.map((p) => p.country)).size;
   const points = hubs.reduce((n, p) => n + p.nodes.length, 0);
 
   return (
-    <div className={`dm${full ? " full" : ""}`}>
+    <div className={`dm${full ? " full" : ""}${coarse ? " touch" : ""}`}>
       <div className="dm-head">
         <h2 className="title">{title}</h2>
         <span className="label">{hubs.length} places · {points} points · {countries} countries</span>
@@ -603,7 +639,9 @@ export function DeepMap({ title, w, h, layers, hubs }: { title: string; w: numbe
         </div>
         <div className="dm-top">
           {away && <button type="button" className="dm-btn" onClick={whole} aria-label="Back to the whole map" title="Whole map">↺</button>}
-          <button type="button" className="dm-btn" onClick={() => setFull((f) => !f)} aria-label={full ? "Leave full screen" : "Full screen"} title={full ? "Close" : "Full screen"}>{full ? "✕" : "⤢"}</button>
+          <button type="button" className="dm-full" onClick={() => setFull((f) => !f)} aria-label={full ? "Leave full screen" : "Open the map in full screen"}>
+            {full ? <>✕<span> Close</span></> : <>⤢<span> Full screen</span></>}
+          </button>
         </div>
 
         <div className={`dm-card${card ? " show" : ""}`} key={sel ? `${sel.hub}-${sel.node}` : "none"}>
@@ -637,7 +675,8 @@ export function DeepMap({ title, w, h, layers, hubs }: { title: string; w: numbe
             <button type="button" className="dm-btn" onClick={() => zoomBy(1 / 2.4)} aria-label="Zoom out">−</button>
           </div>
         </div>
-        <div className={`dm-hint${hint ? " show" : ""}`} aria-hidden="true">Hold Ctrl or ⌘ and scroll to zoom</div>
+        <div className={`dm-hint${hint ? " show" : ""}`} aria-hidden="true">Ctrl or ⌘ + scroll to zoom · or open full screen</div>
+        {coarse && !full && <span className="dm-tap" aria-hidden="true">Tap to explore</span>}
       </div>
       <div className="dm-foot">
         <span>Streets © OpenStreetMap contributors via Overture Maps · coasts and city lights Natural Earth</span>

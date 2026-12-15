@@ -7,7 +7,8 @@ import { useEffect, useRef, useState } from "react";
 // from its outline and wrapped in top and bottom renders from KiCad; the GLB then only carries the parts.
 export type Board3D = { outline: string; top: string; bottom: string; thickness: number };
 
-export function Model3D({ src, poster, alt, board }: { src: string; poster?: string | null; alt: string; board?: Board3D | null }) {
+// distance: camera distance as a multiple of the default framing (above 1 shows the model smaller, for long flat parts).
+export function Model3D({ src, poster, alt, board, distance = 1 }: { src: string; poster?: string | null; alt: string; board?: Board3D | null; distance?: number }) {
   const box = useRef<HTMLDivElement>(null);
   const [ready, setReady] = useState(false);
 
@@ -87,9 +88,9 @@ export function Model3D({ src, poster, alt, board }: { src: string; poster?: str
       model.position.sub(bounds.getCenter(new THREE.Vector3()));
       scene.add(model);
       const span = Math.max(size.x, size.y, size.z);
-      camera.position.set(-span * 0.3, span * 0.75, span * 1.15);
+      camera.position.set(-span * 0.3 * distance, span * 0.75 * distance, span * 1.15 * distance);
       controls.minDistance = span * 0.25;
-      controls.maxDistance = span * 2.5;
+      controls.maxDistance = span * 2.5 * distance;
       controls.update();
 
       const resize = () => {
@@ -110,7 +111,7 @@ export function Model3D({ src, poster, alt, board }: { src: string; poster?: str
     const io = new IntersectionObserver((e) => { if (e.some((x) => x.isIntersecting)) { io.disconnect(); start(); } }, { rootMargin: "200px" });
     io.observe(el);
     return () => { io.disconnect(); stop(); };
-  }, [src, board]);
+  }, [src, board, distance]);
 
   return (
     <div className="model3d" ref={box} role="img" aria-label={alt}>

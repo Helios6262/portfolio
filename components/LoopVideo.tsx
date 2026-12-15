@@ -4,13 +4,14 @@
 // so scrolling stays smooth.
 import { useEffect, useRef } from "react";
 
-type Props = { src: string; poster?: string; className?: string; label?: string };
+type Props = { src: string; poster?: string; className?: string; label?: string; paused?: boolean };
 
-export function LoopVideo({ src, poster, className, label }: Props) {
+export function LoopVideo({ src, poster, className, label, paused = false }: Props) {
   const ref = useRef<HTMLVideoElement>(null);
   useEffect(() => {
     const v = ref.current;
     if (!v) return;
+    if (paused) { v.pause(); return; }
     const io = new IntersectionObserver(
       ([e]) => {
         if (e.isIntersecting) {
@@ -22,6 +23,6 @@ export function LoopVideo({ src, poster, className, label }: Props) {
     );
     io.observe(v);
     return () => io.disconnect();
-  }, []);
+  }, [paused]);
   return <video ref={ref} className={className} src={src} poster={poster} aria-label={label} muted loop playsInline preload="none" />;
 }

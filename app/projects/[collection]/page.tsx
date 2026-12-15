@@ -4,6 +4,7 @@ import type { Metadata } from "next";
 import { collections, getCollection } from "@/content/projects";
 import { ProjectGrid } from "@/components/ProjectGrid";
 import { Rich } from "@/components/Rich";
+import { NextUp } from "@/components/NextUp";
 
 export function generateStaticParams() {
   return collections.map((c) => ({ collection: c.slug }));
@@ -29,6 +30,11 @@ export default async function CollectionPage({ params }: { params: Promise<{ col
         {collection.note && (
           <p className="label col-note"><Rich text={collection.note} /></p>
         )}
+        {(() => {
+          const i = collections.indexOf(collection);
+          const n = collections[i + 1];
+          return <NextUp next={n ? { href: `/projects/${n.slug}/`, label: n.title } : { href: "/away/", label: "Away from the desk" }} />;
+        })()}
       </div>
     </main>
   );

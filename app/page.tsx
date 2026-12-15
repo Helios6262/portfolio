@@ -7,6 +7,7 @@ import { ContactForm } from "@/components/ContactForm";
 import { Bookshelf } from "@/components/Bookshelf";
 import { AwayStrip } from "@/components/AwayStrip";
 import { LoopVideo } from "@/components/LoopVideo";
+import { PlacesMap } from "@/components/PlacesMap";
 
 export default function Home() {
   const { hero, about, experience, education, results, shelf, away, contact } = site;
@@ -64,6 +65,12 @@ export default function Home() {
               <Photo src={about.image} hint={about.imageHint} alt="" />
             </div>
           </div>
+        </div>
+      </section>
+
+      <section className="row" id="map">
+        <div className="wrap">
+          <PlacesMap title={site.places.title} items={site.places.items} />
         </div>
       </section>
 
@@ -182,7 +189,7 @@ export default function Home() {
 
       <section className="row" id="away">
         <div className="wrap">
-          <AwayStrip tags={away.tags} tiles={away.tiles} />
+          <AwayStrip tags={away.tags} groups={away.groups} />
         </div>
       </section>
 

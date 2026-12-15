@@ -4,9 +4,11 @@ import { collections } from "@/content/projects";
 import { Photo } from "@/components/Photo";
 import { Rich } from "@/components/Rich";
 import { ContactForm } from "@/components/ContactForm";
+import { Bookshelf } from "@/components/Bookshelf";
+import { AwayStrip } from "@/components/AwayStrip";
 
 export default function Home() {
-  const { hero, about, experience, education, results, outside, contact } = site;
+  const { hero, about, experience, education, results, shelf, away, contact } = site;
   return (
     <main>
       <section className="row hero">
@@ -44,7 +46,7 @@ export default function Home() {
         </div>
       </section>
 
-      <section className="row">
+      <section className="row" id="about">
         <div className="wrap">
           <div className="about-card">
             <div className="about-text">
@@ -64,7 +66,7 @@ export default function Home() {
         </div>
       </section>
 
-      <section className="row">
+      <section className="row" id="experience">
         <div className="wrap">
           <div className="side">
             <div>
@@ -170,17 +172,16 @@ export default function Home() {
         </section>
       )}
 
-      <section className="row">
+      <section className="row" id="shelf">
         <div className="wrap">
-          <h2 className="center">Outside of engineering</h2>
-          <div className="trio">
-            {outside.map((o) => (
-              <figure key={o.caption}>
-                <Photo src={o.image} hint={o.hint} alt={o.caption} />
-                <figcaption className="label"><Rich text={o.caption} /></figcaption>
-              </figure>
-            ))}
-          </div>
+          <h2 className="mid">On my shelf</h2>
+          <Bookshelf books={shelf} />
+        </div>
+      </section>
+
+      <section className="row" id="away">
+        <div className="wrap">
+          <AwayStrip tags={away.tags} tiles={away.tiles} />
         </div>
       </section>
 

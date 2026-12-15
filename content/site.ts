@@ -142,11 +142,31 @@ export const site = {
     sourceChecked: "checked 20 Nov 2026",
   },
 
-  outside: [
-    { image: null as string | null, hint: "Tall photo: sailing", caption: "Sailing for 6 years, 3 of them with the University of Navarra Sailing Team" },
-    { image: null as string | null, hint: "Tall photo: football, rugby or a hike", caption: "American football (4 years), rugby (1 year), outdoor camping" },
-    { image: null as string | null, hint: "Tall photo: a bonsai, or a glass", caption: "Wine tasting (apprentice) and bonsai care" },
-  ],
+  // "On my shelf": click a book to pull it out. Books and titles as Helios gave them (English titles).
+  // line is optional: his own one-line thought on the book, in his words. Empty lines are hidden.
+  // spine is an optional shorter title for the narrow spine. year = first published.
+  shelf: [
+    { title: "The Three-Body Problem trilogy", spine: "Three-Body Problem", author: "Cixin Liu", year: "2008–2010", line: "My favourite.", color: "#13222e" },
+    { title: "Sapiens", author: "Yuval Noah Harari", year: "2011", line: "", color: "#2f6f73" },
+    { title: "1984", author: "George Orwell", year: "1949", line: "", color: "#9b3b2f" },
+    { title: "The Unbearable Lightness of Being", spine: "Unbearable Lightness", author: "Milan Kundera", year: "1984", line: "", color: "#566772" },
+    { title: "Man's Search for Meaning", author: "Viktor E. Frankl", year: "1946", line: "", color: "#8a5300" },
+    { title: "The Goal", author: "Eliyahu M. Goldratt", year: "1984", line: "", color: "#1d4f91" },
+    { title: "Slaughterhouse-Five", author: "Kurt Vonnegut", year: "1969", line: "", color: "#6b4a6e" },
+  ] as { title: string; spine?: string; author: string; year: string | null; line: string; color: string }[],
+
+  // "Away from the desk": tags on the left, photo and video tiles on the right.
+  // Tiles: image = photo (or the poster of the video), video = muted looping mp4 in public/videos/away/.
+  away: {
+    tags: ["Sailing", "Salsa", "Running", "American football", "Rugby", "Surf", "Camping", "Wine tasting", "Bonsai"],
+    tiles: [
+      { caption: "Salsa with my mom", hint: "Video: salsa with your mom", image: null, video: null },
+      { caption: "Sailing for 6 years, 3 with the University of Navarra Sailing Team", hint: "Photo or video: sailing", image: null, video: null },
+      { caption: "Running at La Concha", hint: "Photo: running at La Concha", image: null, video: null },
+      { caption: "American football, 4 years in a youth league in Guadalajara", hint: "Old video: American football", image: null, video: null },
+      { caption: "Surf", hint: "Photo or video: surf", image: null, video: null },
+    ] as { caption: string; hint: string; image: string | null; video: string | null }[],
+  },
 
   contact: {
     text: "Reach out about any opportunities or just to connect!",

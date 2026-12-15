@@ -1,16 +1,17 @@
-// The map of places. The dot field is drawn at build time into public/map/dots.svg (scripts/make-map-dots.mjs);
-// here only the pins are projected into the same frame (lib/map-frame.json), so the page loads no map library.
-import { geoNaturalEarth1 } from "d3-geo";
-import f from "@/lib/map-frame.json";
+// The map of places. Every picture of it (the world at night down to the glowing street web around each place)
+// is drawn once by scripts/map/render.mjs into public/map/deep/; here the points are only projected into the
+// same Mercator frame (lib/merc.ts), so the page loads no map library and no map service.
+import { X, Y, frame } from "@/lib/merc";
+import layers from "@/lib/map-layers.json";
 import type { PlaceHub } from "@/content/site";
-import { MapView, type MapHub } from "./MapView";
+import { DeepMap, type DHub, type DLayer } from "./DeepMap";
 
 export function PlacesMap({ title, items }: { title: string; items: PlaceHub[] }) {
-  const proj = geoNaturalEarth1().fitExtent([[f.pad, f.pad], [f.W - f.pad, f.H - f.pad]], { type: "MultiPoint", coordinates: f.frame });
-  const at = (lon: number, lat: number) => { const [x, y] = proj([lon, lat])!; return { x: +x.toFixed(2), y: +y.toFixed(2) }; };
-  const hubs: MapHub[] = items.map((h) => ({
-    id: h.id, name: h.name, country: h.country, line: h.line, route: h.route !== false, heart: !!h.heart, side: h.side ?? "", ...at(h.lon, h.lat),
-    nodes: h.nodes.map((n) => ({ name: n.name, line: n.line, photo: n.photo, ...(n.lat != null && n.lon != null ? at(n.lon, n.lat) : {}) })),
+  const at = (lon: number, lat: number) => ({ x: +X(lon).toFixed(5), y: +Y(lat).toFixed(5), lat, lon });
+  const hubs: DHub[] = items.map((h) => ({
+    id: h.id, name: h.name, country: h.country, line: h.line, tz: h.tz, route: h.route !== false, heart: !!h.heart, side: h.side ?? "",
+    ...at(h.lon, h.lat),
+    nodes: h.nodes.map((n) => ({ name: n.name, line: n.line, photo: n.photo, ...at(n.lon, n.lat) })),
   }));
-  return <MapView title={title} w={f.W} h={f.H} dotsUrl="/map/dots.svg" hubs={hubs} />;
+  return <DeepMap title={title} w={frame.W} h={frame.H} layers={layers as DLayer[]} hubs={hubs} />;
 }

@@ -1,0 +1,32 @@
+{
+  "_note": "Areas drawn as glowing street webs for the deep-zoom map. r = half-width in km. level: region (big roads), metro (all streets), detail (every street and path). Run scripts/map/fetch.py then scripts/map/render.mjs.",
+  "spots": [
+    { "id": "gdl-region", "lon": -103.4, "lat": 20.7, "r": 110, "level": "region" },
+    { "id": "gdl-metro", "lon": -103.39, "lat": 20.68, "r": 16, "level": "metro" },
+    { "id": "gdl-city", "lon": -103.355, "lat": 20.67, "r": 3.2, "level": "detail" },
+    { "id": "gdl-lycee", "lon": -103.452, "lat": 20.7099, "r": 2.2, "level": "detail" },
+
+    { "id": "vic-region", "lon": -124.35, "lat": 49.0, "r": 150, "level": "region" },
+    { "id": "vic-metro", "lon": -123.35, "lat": 48.45, "r": 9, "level": "metro" },
+    { "id": "vic-city", "lon": -123.33, "lat": 48.44, "r": 3.6, "level": "detail" },
+    { "id": "vic-tofino", "boost": 2.2, "lon": -125.905, "lat": 49.145, "r": 4, "level": "detail" },
+    { "id": "vic-elma", "boost": 2.2, "lon": -125.29, "lat": 49.73, "r": 7, "level": "detail" },
+
+    { "id": "ss-region", "lon": -2.2, "lat": 43.1, "r": 110, "level": "region" },
+    { "id": "ss-metro", "lon": -1.98, "lat": 43.3, "r": 11, "level": "metro" },
+    { "id": "ss-city", "lon": -1.995, "lat": 43.312, "r": 2.8, "level": "detail" },
+
+    { "id": "bz-region", "lon": -6.6, "lat": 42.6, "r": 60, "level": "region" },
+    { "id": "bz-metro", "boost": 1.6, "lon": -6.75, "lat": 42.6, "r": 9, "level": "metro" },
+    { "id": "bz-village", "boost": 2.2, "lon": -6.7645, "lat": 42.5955, "r": 1.4, "level": "detail" },
+
+    { "id": "de-region", "lon": 8.9, "lat": 49.6, "r": 110, "level": "region" },
+    { "id": "de-metro", "lon": 8.62, "lat": 49.37, "r": 13, "level": "metro" },
+    { "id": "de-abb", "lon": 8.66, "lat": 49.405, "r": 2.8, "level": "detail" },
+    { "id": "de-ring", "lon": 8.567, "lat": 49.329, "r": 2.4, "level": "detail" },
+
+    { "id": "most-region", "lon": 13.8, "lat": 50.5, "r": 80, "level": "region" },
+    { "id": "most-metro", "lon": 13.63, "lat": 50.51, "r": 9, "level": "metro" },
+    { "id": "most-ring", "lon": 13.612, "lat": 50.516, "r": 2.4, "level": "detail" }
+  ]
+}

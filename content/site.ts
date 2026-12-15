@@ -2,6 +2,9 @@
 // Text inside [brackets] is still to confirm.
 // To add a picture: put the file in public/images/ and set the image field, e.g. "/images/portrait.jpg".
 
+export type AwayItem = { kind: "photo" | "clip"; src: string; poster?: string; caption?: string; sound?: boolean };
+export type AwayGroup = { id: string; title: string; caption: string; tags: string[]; wanted: string[]; items: AwayItem[] };
+
 export const site = {
   name: "Helios Estevez Orozco",
   shortName: "Helios Estevez",
@@ -157,16 +160,37 @@ export const site = {
   ] as { title: string; spine?: string; author: string; year: string | null; line: string; color: string; cover?: string }[],
 
   // "Away from the desk": tags on the left, photo and video tiles on the right.
-  // Tiles: image = photo (or the poster of the video), video = muted looping mp4 in public/videos/away/.
+  // The map on the front page: places in the order the line joins them. Facts from the context brief only.
+  places: {
+    title: "Where I've lived and worked",
+    items: [
+      { id: "gdl", name: "Guadalajara", country: "Mexico", lat: 20.67, lon: -103.35, line: "Home. The French school, Grades 1–10" },
+      { id: "vic", name: "Victoria", country: "Canada", lat: 48.43, lon: -123.37, line: "St. Michaels University School, Grades 11–12" },
+      { id: "ss", name: "San Sebastián", country: "Spain", lat: 43.32, lon: -1.98, line: "Tecnun, Tecnun eRacing, ATECE" },
+      { id: "hd", name: "Heidelberg and Hockenheim", country: "Germany", lat: 49.37, lon: 8.62, line: "ABB internship, 2024. Formula Student Germany, 2025 and 2026" },
+      { id: "most", name: "Most", country: "Czech Republic", lat: 50.52, lon: 13.64, line: "Formula Student Czech Republic, 2026" },
+    ],
+  },
+
+  // "Away from the desk": the strip on the front page, and the /away/ page you step into from it.
+  // Each group is one hobby. Put files in public/images/away/ and public/videos/away/ and list them in `items`:
+  //   { kind: "photo", src: "/images/away/x.jpg", caption: "..." }
+  //   { kind: "clip",  src: "/videos/away/x.mp4", poster: "/videos/away/x.jpg", caption: "...", sound: true }
+  // The first item is the group's cover on the front page. Empty groups show hatched boxes saying what goes there.
   away: {
     tags: ["Sailing", "Salsa", "Running", "American football", "Rugby", "Surf", "Camping", "Wine tasting", "Bonsai"],
-    tiles: [
-      { caption: "Salsa with my mom", hint: "Video: salsa with your mom", image: null, video: null },
-      { caption: "Sailing for 6 years, 3 with the University of Navarra Sailing Team", hint: "Photo or video: sailing", image: null, video: null },
-      { caption: "Running at La Concha", hint: "Photo: running at La Concha", image: null, video: null },
-      { caption: "American football, 4 years in a youth league in Guadalajara", hint: "Old video: American football", image: null, video: null },
-      { caption: "Surf", hint: "Photo or video: surf", image: null, video: null },
-    ] as { caption: string; hint: string; image: string | null; video: string | null }[],
+    groups: [
+      { id: "salsa", title: "Salsa", caption: "Salsa with my mom", tags: ["With my mom"],
+        wanted: ["Video: dancing salsa with your mom", "Photo: the two of you dancing", "Clip: a turn or a move you are proud of"], items: [] },
+      { id: "sailing", title: "Sailing", caption: "Sailing for 6 years, 3 with the University of Navarra Sailing Team", tags: ["6 years", "University of Navarra team"],
+        wanted: ["Photo or video: on the boat", "Photo: the team", "Clip: a regatta start or a tack"], items: [] },
+      { id: "running", title: "Running", caption: "Running at La Concha", tags: ["La Concha"],
+        wanted: ["Photo: running at La Concha", "Photo: a race bib or finish line", "Clip: the bay at sunrise"], items: [] },
+      { id: "football", title: "American football", caption: "American football, 4 years in a youth league in Guadalajara", tags: ["4 years", "Youth league, Guadalajara"],
+        wanted: ["Old video: a play", "Photo: in uniform", "Photo: the team"], items: [] },
+      { id: "surf", title: "Surf", caption: "Surf", tags: ["Now and then"],
+        wanted: ["Photo or video: in the water", "Photo: with the board"], items: [] },
+    ] as AwayGroup[],
   },
 
   contact: {

@@ -16,19 +16,19 @@ const items = [
 export function Nav() {
   const pathname = usePathname();
   const onHome = pathname === "/";
-  const [active, setActive] = useState(onHome ? "top" : pathname.startsWith("/projects") ? "projects" : "");
+  const [active, setActive] = useState(onHome ? "top" : pathname.startsWith("/projects") ? "projects" : pathname.startsWith("/away") ? "shelf" : "");
   const bar = useRef<HTMLElement>(null);
   const [pill, setPill] = useState<{ left: number; width: number } | null>(null);
 
   // On the front page, follow the scroll: the last section whose top has passed the menu wins.
   useEffect(() => {
     if (!onHome) {
-      setActive(pathname.startsWith("/projects") ? "projects" : "");
+      setActive(pathname.startsWith("/projects") ? "projects" : pathname.startsWith("/away") ? "shelf" : "");
       return;
     }
     // Sections in page order, and the menu item each one lights up.
     const sections: [string, string][] = [
-      ["projects", "projects"], ["about", "about"], ["experience", "experience"], ["shelf", "shelf"], ["away", "shelf"], ["contact", ""],
+      ["projects", "projects"], ["about", "about"], ["map", "about"], ["experience", "experience"], ["shelf", "shelf"], ["away", "shelf"], ["contact", ""],
     ];
     // Read positions at most once per frame.
     let queued = 0;

@@ -1,4 +1,5 @@
-// Makes one technical PDF per project into public/pdf/, from the same content as the site.
+// Optional: makes one technical PDF per project into public/pdf/, from the same content as the site.
+// The site does not link to these at the moment (Helios preferred everything on the page, Dec 2026).
 // Run `npm run pdfs` after changing content/projects.ts, then commit the PDFs.
 // Needs Playwright with Chromium on the machine that runs it (the site itself does not).
 // Anything still in [brackets] is left out of the PDFs.

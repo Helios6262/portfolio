@@ -1,5 +1,3 @@
-import fs from "node:fs";
-import path from "node:path";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
@@ -7,6 +5,7 @@ import { collections, getCollection } from "@/content/projects";
 import { Photo } from "@/components/Photo";
 import { Rich } from "@/components/Rich";
 import { Model3D } from "@/components/Model3D";
+import { Steps } from "@/components/Steps";
 
 type Params = Promise<{ collection: string; slug: string }>;
 
@@ -20,8 +19,8 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
   return { title: p?.title, description: p?.summary };
 }
 
-// A project page is one short screen: what it is, one picture, the numbers.
-// The full technical detail lives in a PDF made by scripts/make-pdfs.mjs (run `npm run pdfs`).
+// A project page explains itself on one page: what it is, one picture, goal / what I did / result,
+// the numbers, and (when a project has them) how it works and the story in numbered steps.
 export default async function ProjectPage({ params }: { params: Params }) {
   const { collection: cSlug, slug } = await params;
   const collection = getCollection(cSlug);
@@ -32,21 +31,17 @@ export default async function ProjectPage({ params }: { params: Params }) {
   const prev = collection.projects[(index - 1 + count) % count];
   const next = collection.projects[(index + 1) % count];
 
-  // The download button only shows when the PDF file exists.
-  const pdf = `/pdf/${collection.slug}-${p.slug}.pdf`;
-  const hasPdf = fs.existsSync(path.join(process.cwd(), "public", pdf));
-
-  // Up to four small boxes under the numbers. A project can choose them with pageMedia;
-  // otherwise: lab clips first, then extra pictures. The rest is in the PDF.
-  const chosen = p.pageMedia?.map((m) =>
+  // Up to four small boxes at the end. A project can choose them with pageMedia; otherwise its gallery.
+  const media = (p.pageMedia ?? p.gallery.map((src) => ({ src, caption: "" }))).slice(0, 4).map((m) =>
     m.src.endsWith(".mp4")
       ? { video: m.src, poster: m.src.replace(/\.mp4$/, ".jpg"), image: null, caption: m.caption ?? "" }
       : { video: null, poster: null, image: m.src, caption: m.caption ?? "" },
   );
-  const media = (chosen ?? [
-    ...(p.chapters ?? []).filter((c) => c.video).map((c) => ({ video: c.video!, poster: c.poster ?? null, image: null as string | null, caption: c.caption ?? c.title })),
-    ...p.gallery.map((src) => ({ video: null as string | null, poster: null as string | null, image: src, caption: "" })),
-  ]).slice(0, 4);
+  const story = [
+    { h: "Goal", t: p.goal },
+    { h: "What I did", t: p.brief ?? p.did },
+    { h: "Result", t: p.result },
+  ].filter((x) => x.t);
 
   return (
     // The "bp" class gives project pages their faint drawing-paper grid (see globals.css).
@@ -59,6 +54,10 @@ export default async function ProjectPage({ params }: { params: Params }) {
               <span className="label"><Rich text={`${collection.title} · ${p.group} · ${p.when}`} /></span>
               <h1>{p.title}</h1>
               <p><Rich text={p.summary} /></p>
+              <dl className="meta-line">
+                <div><dt>Role</dt><dd><Rich text={p.role} /></dd></div>
+                <div><dt>Tools</dt><dd>{p.tags.join(" · ")}</dd></div>
+              </dl>
             </header>
 
             <div className="view-grid">
@@ -70,14 +69,12 @@ export default async function ProjectPage({ params }: { params: Params }) {
                 <Photo className="main-photo" src={p.image} hint="Main photo or render" alt={p.title} />
               )}
               <div className="brief">
-                {(p.brief ?? p.did) && <p><Rich text={(p.brief ?? p.did)!} /></p>}
-                <dl className="mini">
-                  <div><dt>Role</dt><dd><Rich text={p.role} /></dd></div>
-                  <div><dt>Tools</dt><dd>{p.tags.join(" · ")}</dd></div>
-                </dl>
-                {hasPdf && (
-                  <a className="btn solid" href={pdf} download>Technical PDF ↓</a>
-                )}
+                {story.map((x) => (
+                  <section key={x.h}>
+                    <h3 className="label">{x.h}</h3>
+                    <p><Rich text={x.t!} /></p>
+                  </section>
+                ))}
               </div>
             </div>
 
@@ -90,6 +87,24 @@ export default async function ProjectPage({ params }: { params: Params }) {
                   </div>
                 ))}
               </div>
+            )}
+
+            {p.chain && p.chain.length > 0 && (
+              <section className="part">
+                <h2 className="part-title">How it works</h2>
+                <ol className="chain">
+                  {p.chain.map((c) => (
+                    <li key={c.label}><b><Rich text={c.label} /></b><span><Rich text={c.note} /></span></li>
+                  ))}
+                </ol>
+              </section>
+            )}
+
+            {p.chapters && p.chapters.length > 0 && (
+              <section className="part">
+                <h2 className="part-title">How I built it, in {p.chapters.length} steps</h2>
+                <Steps steps={p.chapters} />
+              </section>
             )}
 
             {media.length > 0 && (

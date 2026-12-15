@@ -443,3 +443,49 @@ a.pdf{display:grid; place-items:center; text-decoration:none}
 :root.phone .away-arrows{display:none}
 :root.phone .away-track{padding:20px 20px 22px}
 :root.phone .away-tile{width:164px}
+
+/* ---- Self-explaining project pages: goal / did / result beside the picture, how it works, numbered steps ---- */
+.meta-line{margin:6px 0 0; display:flex; flex-wrap:wrap; gap:8px 36px}
+.meta-line div{display:flex; gap:10px; align-items:baseline; min-width:0}
+.meta-line dt{font:500 .72rem/1.6 var(--mono); letter-spacing:.09em; text-transform:uppercase; color:var(--muted)}
+.meta-line dd{margin:0; font-size:.92rem}
+.brief{gap:18px}
+.brief section{display:flex; flex-direction:column; gap:5px; padding-top:12px; border-top:1px solid var(--line)}
+.brief section:first-child{padding-top:0; border-top:0}
+.brief h3.label{margin:0; color:var(--accent)}
+.brief section p{font-size:.98rem; line-height:1.55}
+.part{display:flex; flex-direction:column; gap:18px}
+.part-title{font-family:var(--display); font-weight:500; font-size:1.35rem; margin:0}
+.chain{list-style:none; margin:0; padding:0; display:grid; grid-auto-flow:column; grid-auto-columns:minmax(0,1fr); gap:26px}
+.chain li{position:relative; border:1px solid var(--fg); background:var(--bg); padding:12px; display:flex; flex-direction:column; gap:6px; min-width:0}
+.chain li + li::before{content:"→"; position:absolute; left:-21px; top:11px; font:400 1rem/1 var(--mono)}
+.chain b{font:500 .76rem/1.3 var(--mono); letter-spacing:.07em; text-transform:uppercase}
+.chain span{font-size:.84rem; line-height:1.45; color:var(--muted)}
+.steps{display:flex; flex-direction:column; gap:22px}
+.steps-rail{display:grid; position:relative}
+.steps-rail::before{content:""; position:absolute; left:17px; right:17px; top:17px; border-top:1px solid var(--line)}
+.step-tab{all:unset; box-sizing:border-box; cursor:pointer; position:relative; display:flex; flex-direction:column; gap:10px; padding-right:14px; min-width:0}
+.step-n{width:35px; height:35px; border-radius:50%; border:1px solid var(--fg); background:var(--bg); display:grid; place-items:center; font:500 .9rem/1 var(--mono)}
+.step-t{font-family:var(--display); font-size:.98rem; line-height:1.3; color:var(--muted)}
+.step-tab.done .step-n{background:var(--line)}
+.step-tab[aria-selected="true"] .step-n{background:var(--fg); color:var(--bg)}
+.step-tab[aria-selected="true"] .step-t{color:var(--fg); font-weight:500}
+.step-tab:hover .step-t{color:var(--fg)}
+.step-tab:focus-visible .step-n{outline:2px solid var(--accent); outline-offset:3px}
+.steps-panel{display:grid; grid-template-columns:400px minmax(0,1fr); gap:32px; border:1px solid var(--line); background:var(--panel); height:322px}
+.steps-media{margin:0; height:320px; min-width:0}
+.steps-media video{display:block; width:100%; height:100%; object-fit:contain; background:#13222e}
+.steps-media .photo, .steps-media .ph-box{height:100%; border:0}
+.steps-text{display:flex; flex-direction:column; gap:10px; padding:26px 30px 22px 0; min-width:0}
+.steps-text h4{margin:0; font-family:var(--display); font-weight:500; font-size:1.3rem; line-height:1.25}
+.steps-text p{font-size:.98rem; line-height:1.55}
+.steps-nav{margin-top:auto; display:flex; gap:10px}
+.steps-nav .btn:disabled{opacity:.35; cursor:default; pointer-events:none}
+:root.phone .meta-line{flex-direction:column}
+:root.phone .chain{grid-auto-flow:row; gap:24px}
+:root.phone .chain li + li::before{content:"↓"; left:12px; top:-21px}
+:root.phone .step-t{display:none}
+:root.phone .step-tab{padding-right:0}
+:root.phone .steps-panel{grid-template-columns:minmax(0,1fr); height:auto; gap:0}
+:root.phone .steps-media{height:240px}
+:root.phone .steps-text{padding:18px 16px; min-height:290px}

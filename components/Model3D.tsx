@@ -4,6 +4,7 @@
 // Full screen: drag to turn, scroll / pinch / + and − to zoom towards what you point at, two fingers or right-drag to move it,
 // double click or double tap to zoom in there, ↺ to go back to the start; Esc or ✕ to leave.
 import { useEffect, useRef, useState } from "react";
+import { isScrolling } from "@/lib/scrolling";
 
 // Optional textured board: KiCad's own GLB board surface tessellates with holes, so the board is rebuilt
 // from its outline and wrapped in top and bottom renders from KiCad; the GLB then only carries the parts.
@@ -20,7 +21,7 @@ export function Model3D({ src, poster, alt, board, distance = 1 }: { src: string
   const [full, setFull] = useState(false);
   const [coarse, setCoarse] = useState(false);
   const [moved, setMoved] = useState(false); // turned or zoomed away from the start: shows ↺
-  const api = useRef<{ zoom: (f: number) => void; reset: () => void; mode: (full: boolean) => void }>({ zoom: () => {}, reset: () => {}, mode: () => {} });
+  const api = useRef<{ zoom: (f: number) => void; reset: () => void; mode: (full: boolean, first?: boolean) => void }>({ zoom: () => {}, reset: () => {}, mode: () => {} });
   const fullRef = useRef(false);
   const movedRef = useRef(false);
   movedRef.current = moved;
@@ -40,7 +41,10 @@ export function Model3D({ src, poster, alt, board, distance = 1 }: { src: string
       const { RoomEnvironment } = await import("three/examples/jsm/environments/RoomEnvironment.js");
 
       const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
+      // Phones draw the small page view at a lower resolution (and full screen sharper); see quality() below.
+      const touchDev = window.matchMedia("(pointer: coarse)").matches;
+      const quality = (isFull: boolean) => renderer.setPixelRatio(Math.min(window.devicePixelRatio, isFull ? 2 : touchDev ? 1.25 : 1.5));
+      quality(fullRef.current);
       renderer.toneMapping = THREE.ACESFilmicToneMapping;
       renderer.toneMappingExposure = 0.9;
       const canvas = renderer.domElement;
@@ -184,14 +188,28 @@ export function Model3D({ src, poster, alt, board, distance = 1 }: { src: string
       api.current.reset = () => { dolly = null; intro = 1; back = { t0: performance.now(), p0: camera.position.clone(), q0: controls.target.clone() }; controls.autoRotate = false; idleSince = performance.now(); setMoved(false); };
       // Page vs full screen: on a phone the page view does not take touches, so the page scrolls past it.
       const touch = window.matchMedia("(pointer: coarse)").matches;
-      api.current.mode = (isFull) => {
+      // Full screen frames the whole model in the window whatever its shape: the bounding sphere fits the narrower field of view.
+      const radius = size.length() / 2;
+      const fullFit = (aspect: number) => {
+        const v = THREE.MathUtils.degToRad(camera.fov), hz = 2 * Math.atan(Math.tan(v / 2) * aspect);
+        return (radius / Math.sin(Math.min(v, hz) / 2)) * 0.92;
+      };
+      const homeFor = (w: number, h: number) => {
+        const dir = startAt(1).normalize();
+        return fullRef.current ? dir.multiplyScalar(fullFit(w / h)).add(home.target) : startAt(fitFor(w / h)).add(home.target);
+      };
+      let reframe = () => {};
+      api.current.mode = (isFull, first = false) => {
         controls.enabled = isFull || !touch;
         controls.enableZoom = isFull; // on the page a plain wheel keeps scrolling the page
         controls.enablePan = isFull;
         canvas.style.touchAction = isFull ? "none" : touch ? "pan-y" : "pan-y pinch-zoom";
+        quality(isFull);
         if (isFull) { controls.autoRotate = false; idleSince = -1; } else { idleSince = performance.now(); }
+        // Opening or leaving full screen always starts from the whole model, once the new size is laid out.
+        if (!first) requestAnimationFrame(() => requestAnimationFrame(() => reframe()));
       };
-      api.current.mode(fullRef.current);
+      api.current.mode(fullRef.current, true);
       // Double click (or double tap in full screen): zoom in on the spot under the pointer.
       const ray = new THREE.Raycaster();
       let lastTap = 0;
@@ -216,20 +234,33 @@ export function Model3D({ src, poster, alt, board, distance = 1 }: { src: string
         camera.updateProjectionMatrix();
         // Going full screen (or turning the phone) re-frames the model, unless you have already moved it yourself.
         if (h > 0) {
-          home.pos.copy(startAt(fitFor(w / h))).add(home.target);
+          home.pos.copy(homeFor(w, h));
           controls.maxDistance = Math.max(controls.maxDistance, home.pos.distanceTo(home.target) * 2.2);
           if (!movedRef.current && intro >= 1 && !dir) { back = { t0: performance.now(), p0: camera.position.clone(), q0: controls.target.clone() }; }
         }
+      };
+      reframe = () => {
+        resize();
+        if (dir) return; // the press is opening or closing: leave the camera to it
+        intro = 1; dolly = null;
+        back = { t0: performance.now(), p0: camera.position.clone(), q0: controls.target.clone() };
+        setMoved(false);
       };
       resize();
       const ro = new ResizeObserver(resize);
       ro.observe(el);
       // Draw only while the viewer is on screen, so scrolling the rest of the page is never shared with it.
       let raf = 0, visible = true;
+      // On the page, a phone turns the model at 30 frames a second and pauses while you scroll; full screen runs at full rate.
+      let lastDraw = 0;
       const loop = (now = performance.now()) => {
+        raf = visible ? requestAnimationFrame(loop) : 0;
+        if (!fullRef.current && (isScrolling() || (touchDev && now - lastDraw < 30))) return;
+        const dt = lastDraw ? Math.min(0.1, (now - lastDraw) / 1000) : 1 / 60;
+        lastDraw = now;
         introStep(now);
         if (idleSince > 0 && now - idleSince > 2500) { controls.autoRotate = true; spin = Math.min(1, spin + 0.012); controls.autoRotateSpeed = 0.8 * spin; }
-        step(now); dollyStep(now); controls.update(); renderer.render(scene, camera); raf = visible ? requestAnimationFrame(loop) : 0; };
+        step(now); dollyStep(now); controls.update(dt); renderer.render(scene, camera); };
       loop();
       const seen = new IntersectionObserver(([e]) => {
         visible = e.isIntersecting;

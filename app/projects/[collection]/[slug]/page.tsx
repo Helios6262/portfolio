@@ -6,6 +6,7 @@ import type { Metadata } from "next";
 import { collections, getCollection } from "@/content/projects";
 import { Photo } from "@/components/Photo";
 import { Rich } from "@/components/Rich";
+import { Model3D } from "@/components/Model3D";
 
 type Params = Promise<{ collection: string; slug: string }>;
 
@@ -61,7 +62,13 @@ export default async function ProjectPage({ params }: { params: Params }) {
             </header>
 
             <div className="view-grid">
-              <Photo className="main-photo" src={p.image} hint="Main photo or render" alt={p.title} />
+              {p.model3d ? (
+                <figure className="drawing">
+                  <Model3D src={p.model3d} board={p.model3dBoard} poster={p.image} alt={`3D model of the ${p.title}`} />
+                </figure>
+              ) : (
+                <Photo className="main-photo" src={p.image} hint="Main photo or render" alt={p.title} />
+              )}
               <div className="brief">
                 {(p.brief ?? p.did) && <p><Rich text={(p.brief ?? p.did)!} /></p>}
                 <dl className="mini">

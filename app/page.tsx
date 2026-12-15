@@ -99,7 +99,7 @@ export default function Home() {
                         <div className="entry-media">
                           {e.media.map((m) =>
                             "sound" in m && m.sound ? (
-                              <video key={m.src} className="wide" src={m.src} poster={m.poster} aria-label={m.alt} controls playsInline preload="none" />
+                              <video key={m.src} className="wide" src={m.src} poster={m.poster} aria-label={m.alt} autoPlay muted loop controls playsInline preload="none" />
                             ) : "poster" in m && m.poster ? (
                               <video key={m.src} src={m.src} poster={m.poster} aria-label={m.alt} muted loop autoPlay playsInline preload="none" />
                             ) : (

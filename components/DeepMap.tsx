@@ -57,7 +57,9 @@ function zoomPath(p0: number[], p1: number[], rho = 1.35) {
   };
 }
 
-export function DeepMap({ title, w, h, layers, hubs, sponsors }: { title: string; w: number; h: number; layers: DLayer[]; hubs: DHub[]; sponsors?: DSponsors }) {
+// w: the width (frame units) of the first view, Americas to Europe, which fits the box at zoom 1. wAll: the whole picture,
+// which reaches on to East Asia; zooming out below 1 shows it.
+export function DeepMap({ title, w, wAll = w, h, layers, hubs, sponsors }: { title: string; w: number; wAll?: number; h: number; layers: DLayer[]; hubs: DHub[]; sponsors?: DSponsors }) {
   const box = useRef<HTMLDivElement>(null);
   const cv = useRef<HTMLCanvasElement>(null);
   const hud = useRef<{ exp: HTMLElement | null; bar: HTMLElement | null; dist: HTMLElement | null; place: HTMLElement | null; where: HTMLElement | null }>({ exp: null, bar: null, dist: null, place: null, where: null });
@@ -137,14 +139,14 @@ export function DeepMap({ title, w, h, layers, hubs, sponsors }: { title: string
   }, []);
 
   const b = size.bw / w; // layout px per frame unit at k = 1
-  const kMin = 1; // the whole world fits the width; on a phone it sits in its tall box with night above and below
+  const kMin = w / wAll; // zoomed all the way out, the whole picture fits the width; on a phone it sits in its tall box with night above and below
   const fix = useCallback((v: View): View => {
     const { bw, bh } = sizeRef.current, bb = bw / w;
-    const k = clamp(v.k, 1, MAX_K), s = bb * k;
-    const x = w * s >= bw ? clamp(v.x, bw - w * s, 0) : (bw - w * s) / 2;
+    const k = clamp(v.k, w / wAll, MAX_K), s = bb * k;
+    const x = wAll * s >= bw ? clamp(v.x, bw - wAll * s, 0) : (bw - wAll * s) / 2;
     const y = h * s >= bh ? clamp(v.y, bh - h * s, 0) : (bh - h * s) / 2;
     return { x, y, k };
-  }, [w, h]);
+  }, [w, wAll, h]);
   // Whole map: centred on the route between the places.
   const home = useCallback((): View => {
     const { bw, bh } = sizeRef.current, bb = bw / w;
@@ -247,12 +249,22 @@ export function DeepMap({ title, w, h, layers, hubs, sponsors }: { title: string
     if (!q) return;
     setGlobeOn(false); setSel(null); setSpSel(i);
     const { bw, bh } = sizeRef.current, bb = bw / w;
-    flyTo(q.x, q.y, clamp(Math.min(bw, bh) / (2500 * perKm(q.lat) * bb), 1, MAX_K));
+    const k = clamp(Math.min(bw, bh) / (2500 * perKm(q.lat) * bb), kMin, MAX_K);
+    // on a narrow box the card covers the lower half: keep the pin in the upper part
+    flyTo(q.x, q.y + (bw < 520 ? (bh * 0.2) / (bb * k) : 0), k);
   };
   const toggleSponsors = () => {
     const on = !spOnRef.current;
     setSpOn(on); setSpSel(null); setSel(null);
-    if (on && (awayRef.current || globeRef.current.on)) whole();
+    if (on) {
+      // zoom out far enough to show every sponsor (Melasta is in Shenzhen) with the places
+      setGlobeOn(false);
+      const { bw, bh } = sizeRef.current, bb = bw / w;
+      const xs = [...spList.map((q) => q.x), ...hubs.map((p) => p.x)], ys = [...spList.map((q) => q.y), ...hubs.map((p) => p.y)];
+      const x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
+      const k = clamp(Math.min((bw * 0.86) / ((x1 - x0) * bb), (bh * 0.6) / ((y1 - y0) * bb)), kMin, 1);
+      flyTo((x0 + x1) / 2, (y0 + y1) / 2, k);
+    } else if (awayRef.current || globeRef.current.on) whole();
     dirty.current = true;
   };
   const whole = () => { setGlobeOn(false); setSel(null); setSpSel(null); const v = home(); const { bw, bh } = sizeRef.current, bb = bw / w; flyTo((bw / 2 - v.x) / (bb * v.k), (bh / 2 - v.y) / (bb * v.k), v.k); };
@@ -1059,10 +1071,10 @@ export function DeepMap({ title, w, h, layers, hubs, sponsors }: { title: string
       const px = (e.clientX - r.left) * (sizeRef.current.bw / r.width), py = (e.clientY - r.top) * (sizeRef.current.bh / r.height);
       const notch = e.deltaMode !== 0 || (Math.abs(e.deltaY) >= 50 && Number.isInteger(e.deltaY) && !e.ctrlKey);
       const f = Math.exp(-e.deltaY * (e.deltaMode ? 0.05 : notch ? 0.0035 : 0.0028));
-      if (notch && !reduce.current) { ease0.current = { k: clamp((ease0.current?.k ?? view.current.k) * f, 1, MAX_K), px, py }; dirty.current = true; return; }
+      if (notch && !reduce.current) { ease0.current = { k: clamp((ease0.current?.k ?? view.current.k) * f, kMin, MAX_K), px, py }; dirty.current = true; return; }
       ease0.current = null;
       const v = view.current;
-      const k = clamp(v.k * f, 1, MAX_K), s = k / v.k;
+      const k = clamp(v.k * f, kMin, MAX_K), s = k / v.k;
       setView({ k, x: px - (px - v.x) * s, y: py - (py - v.y) * s });
     };
     el.addEventListener("wheel", wheel, { passive: false });

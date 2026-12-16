@@ -431,7 +431,7 @@ export function DeepMap({ title, w, h, layers, hubs, sponsors }: { title: string
       // On the page (not full screen): no drawing while the page scrolls, and a phone breathes at 30 frames a second.
       const G = globeRef.current;
       if (!fullRef.current && !fly.current && !glide.current && !ease0.current && !G.aim && !(G.t > 0 && G.t < 1)) {
-        if (isScrolling()) return;
+        if (isScrolling() && !pts.current.size) return; // a finger on the map is not a page scroll
         if (coarseRef.current && !dirty.current && now - lastPaint < 30) return;
       }
       lastPaint = now;
@@ -1005,6 +1005,20 @@ export function DeepMap({ title, w, h, layers, hubs, sponsors }: { title: string
         else { mode = "page"; pts.current.clear(); pinch.current = null; click.current = null; return; }
       }
       if (e.cancelable) e.preventDefault();
+      // Two fingers on the flat map: one step from both fingers at once (zoom about where they were, follow where they go)
+      const two = Array.from(e.touches).filter((t) => pts.current.has(1e4 + t.identifier)).slice(0, 2);
+      if (two.length === 2 && !globeRef.current.on) {
+        const [A, B] = two.map((t) => ({ id: 1e4 + t.identifier, was: pts.current.get(1e4 + t.identifier)!, now: local(t) }));
+        for (const q of [A, B]) pts.current.set(q.id, q.now);
+        const d0 = Math.hypot(A.was.x - B.was.x, A.was.y - B.was.y), d1 = Math.hypot(A.now.x - B.now.x, A.now.y - B.now.y);
+        if (d0 < 1) return;
+        const m0x = (A.was.x + B.was.x) / 2, m0y = (A.was.y + B.was.y) / 2, m1x = (A.now.x + B.now.x) / 2, m1y = (A.now.y + B.now.y) / 2;
+        const v = view.current, k = clamp(v.k * d1 / d0, kMin, MAX_K), sc = k / v.k;
+        fly.current = null; glide.current = null; ease0.current = null;
+        setView({ k, x: m1x - (m0x - v.x) * sc, y: m1y - (m0y - v.y) * sc });
+        if (pinch.current) pinch.current.d = d1;
+        return;
+      }
       for (const t of Array.from(e.changedTouches)) touchFns.current.move(as(t, "pointermove", e.target), true);
     };
     const end = (e: TouchEvent) => {

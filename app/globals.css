@@ -1119,6 +1119,7 @@ span.dm-crumb{cursor:default}
 .dm-pin.sp.on span{color:#fff}
 .dm-spr .dm-chip{background:rgba(118,228,214,.12); border-color:rgba(118,228,214,.3); color:#d4f7f1}
 .dm-spr .dm-chip.on{background:#76e4d6; color:#03201c; border-color:#76e4d6}
+.dm-sptotal{flex:none; align-self:center; padding:0 6px 0 2px; font:500 .66rem/1 var(--mono); letter-spacing:.05em; text-transform:uppercase; color:#9fe9df; white-space:nowrap}
 .dm-crumb.sp.here{background:#76e4d6; border-color:#76e4d6; color:#03201c}
 .dm-card.sp{border-color:rgba(118,228,214,.35)}
 :root.phone .dm-spb span{display:none}

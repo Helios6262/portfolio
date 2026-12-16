@@ -17,7 +17,7 @@ type View = { x: number; y: number; k: number };
 type Sel = { hub: number; node: number | null } | null;
 // A sponsor: shown only while the "Sponsors" layer is on.
 export type DSponsor = { name: string; line: string; where: string; x: number; y: number; lat: number; lon: number };
-export type DSponsors = { title: string; kicker: string; items: DSponsor[] };
+export type DSponsors = { title: string; kicker: string; total?: string; items: DSponsor[] };
 // A picture and its smaller copies (@2 half, @4 quarter, @16 tiny preview, from scripts/map/mips.py).
 // Every tiny preview loads at once, so a place always shows something; sharper copies blend in over it as they arrive.
 type Slot = { img: HTMLImageElement; ok: boolean; t: number };
@@ -1243,6 +1243,7 @@ export function DeepMap({ title, w, wAll = w, h, layers, hubs, sponsors }: { tit
           <div className="dm-rows">
             {spOn && (
               <div className="dm-chips dm-sub dm-spr" key="sp">
+                {sponsors?.total && <span className="dm-sptotal">{sponsors.total}</span>}
                 {spList.map((q, i) => (
                   <button key={i} type="button" className={`dm-chip${spSel === i ? " on" : ""}`} style={{ "--j": i } as React.CSSProperties} onClick={() => goSponsor(i)}>
                     <i style={{ background: `rgb(${TEAL})` }} />{q.name}

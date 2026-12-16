@@ -213,19 +213,17 @@ export default function Home() {
           <div className="wrap">
             <div className="bubble">
               <h2 className="mid">Competition results</h2>
-              <div className="rtiles">
-                {results.rows.map((r) => {
-                  const [pl, of] = r.place.split(" of ");
-                  return (
-                    <div className={`rtile${"hot" in r && r.hot ? " hot" : ""}`} key={r.event}>
-                      <span className="label">{r.event}</span>
-                      {"badge" in r && r.badge && <span className="rbadge">{"hot" in r && r.hot ? "★ " : ""}{r.badge}</span>}
-                      <b>{pl}{of && <small> / {of}</small>}</b>
-                      {"entry" in r && r.entry && <span className="rentry">{r.entry}</span>}
-                      <p><Rich text={r.note} /></p>
-                    </div>
-                  );
-                })}
+              {results.summary && <p className="rk-sum">{results.summary}</p>}
+              <div className="rk">
+                {results.rows.map((r) => (
+                  <div className={`rk-tile${"feature" in r && r.feature ? " feature" : ""}`} key={r.event + r.year}>
+                    <span className="rk-ev">{r.event} <i>{r.year}</i></span>
+                    <b className={/^\d/.test(r.big) ? "rk-big n" : "rk-big w"}>{"feature" in r && r.feature && <span className="rk-star" aria-hidden>★</span>}<span className={/^\d/.test(r.big) ? "rk-num" : ""}>{r.big.split("/")[0]}</span>{r.big.includes("/") && <small>/{r.big.split("/")[1]}</small>}</b>
+                    <span className="rk-what">{r.what}</span>
+                    {"entry" in r && r.entry && <span className="rk-entry">{r.entry}</span>}
+                    <span className="rk-line"><span className="rk-ov">Overall</span><em className="rk-num">{r.line.split(" of ")[0]}</em><small> / {r.line.split(" of ")[1]}</small>{"extra" in r && r.extra && <span className="rk-extra">{r.extra}</span>}</span>
+                  </div>
+                ))}
               </div>
               <p className="label source-line">
                 Source: <a href={results.sourceUrl}>{results.sourceLabel}</a>, {results.sourceChecked}. {results.entryNote}

@@ -147,12 +147,15 @@ export const site = {
   // Set show to false to hide this section (Colin's site has no equivalent).
   results: {
     show: true,
+    summary: "5 international Formula Student competitions in 2 seasons.",
+    // A different focus (Helios, 16 Dec): lead with the achievement, keep the overall rank as a small line.
+    // big = the headline (a place or a short phrase), what = what it was for, line = overall rank ("29th of 52"), extra = an optional note beside it, entry = how hard it was to get in.
     rows: [
-      { event: "FS Germany 2026", badge: "Endurance finished", entry: "80 places, 239 electric teams sat the entry quiz", place: "44th of 80", note: "Endurance finished (27th), Efficiency 23rd. **I defended the powertrain** at the Design 3 station." },
-      { event: "FS Czech Republic 2026", badge: "Best Spanish team", hot: true, entry: "73 electric teams got in, 112 more waitlisted", place: "29th of 52", note: "Best of four Spanish teams. Cost 17th, Design 35th; endurance not finished." },
-      { event: "FS Germany 2025", badge: "Efficiency 14th", place: "40th of 84", note: "Endurance 27th, Efficiency 14th; second of four Spanish teams." },
-      { event: "FS Spain 2025", badge: "3rd · Cost & Manufacturing", hot: true, place: "9th of 37", note: "Cost & Manufacturing 3rd. Team result." },
-      { event: "FS Austria 2025", badge: "4th · Business Plan", place: "27th of 40", note: "Business Plan 4th. Team result." },
+      { event: "FS Czech Republic", year: "2026", feature: true, big: "Best Spanish team", what: "1st of the 4 Spanish teams", line: "29th of 52", entry: "73 electric teams got in, 112 more were waitlisted" },
+      { event: "FS Germany", year: "2026", big: "80/239", what: "We got one of 80 places", entry: "239 electric teams sat the entry quiz", line: "44th of 80", extra: "Endurance finished" },
+      { event: "FS Spain", year: "2025", big: "3rd", what: "Cost & Manufacturing", line: "9th of 37" },
+      { event: "FS Austria", year: "2025", big: "4th", what: "Business Plan", line: "27th of 40" },
+      { event: "FS Germany", year: "2025", big: "14th", what: "Efficiency", line: "40th of 84" },
     ],
     sourceLabel: "FS World Ranking",
     sourceUrl: "https://www.formulastudent.de/teams/fse/details/tid/391",

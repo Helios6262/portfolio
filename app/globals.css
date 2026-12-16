@@ -1188,10 +1188,41 @@ input, textarea{border-radius:12px}
 :root.phone .rtiles{grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px}
 :root.phone .rtile:first-child{grid-column:1 / -1}
 :root.phone .rtile b{font-size:1.7rem}
-/* Competition highlights: a quiet line per event, no pills. The standout ones get a small warm star. */
-.rbadge{align-self:flex-start; font:500 .8rem/1.3 var(--display); letter-spacing:.01em; color:var(--fg)}
-.rtile.hot .rbadge{color:var(--note)}
-.rentry{font:400 .76rem/1.4 var(--body); color:var(--muted); padding-left:9px; border-left:1px solid var(--line)}
+/* Competition results, achievement first: one dark feature tile, then four open columns split by hairlines. */
+.rk{display:grid; grid-template-columns:1.7fr repeat(4,minmax(0,1fr)); margin-top:26px; align-items:stretch}
+.rk-tile{display:flex; flex-direction:column; gap:6px; padding:6px 22px 4px; border-left:1px solid var(--line); min-width:0}
+.rk-tile:nth-child(2){border-left:0}
+.rk-ev{font:500 .66rem/1.3 var(--mono); letter-spacing:.14em; text-transform:uppercase; color:var(--muted)}
+.rk-ev i{display:block; font-style:normal; opacity:.7}
+.rk-tile b{font-weight:400; color:var(--fg); margin-top:16px}
+.rk-tile b small{font-size:.42em; letter-spacing:0; color:var(--muted); margin-left:2px}
+.rk-big.n{font:300 3.1rem/1 var(--display); letter-spacing:-.02em; font-variant-numeric:tabular-nums}
+.rk-big.w{font:400 1.9rem/1.05 var(--display); letter-spacing:-.01em}
+.rk-what{font:500 .92rem/1.3 var(--display); color:var(--fg)}
+.rk-line{display:flex; flex-wrap:wrap; align-items:baseline; column-gap:4px; font:400 .76rem/1.4 var(--body); color:var(--muted); padding-top:10px; margin-top:auto; border-top:1px solid var(--line)}
+.rk-entry{font:400 .78rem/1.45 var(--body); color:var(--muted); padding-bottom:10px}
+.rk-tile.feature{background:var(--fg); border:0; border-radius:18px; padding:24px 26px; gap:8px; margin-right:12px}
+.rk-tile.feature .rk-ev{color:color-mix(in srgb, var(--bg) 62%, transparent)}
+.rk-tile.feature b{color:var(--bg)}
+.rk-tile.feature .rk-big.w{font-size:2.15rem; max-width:11ch}
+.rk-tile.feature .rk-what{color:var(--bg)}
+.rk-tile.feature .rk-entry{color:color-mix(in srgb, var(--bg) 70%, transparent)}
+.rk-tile.feature .rk-line{color:color-mix(in srgb, var(--bg) 62%, transparent); border-top-color:color-mix(in srgb, var(--bg) 18%, transparent)}
+.rk-star{display:block; font-size:.9rem; color:var(--gold); margin-bottom:10px}
+:root.phone .rk{grid-template-columns:repeat(2,minmax(0,1fr)); row-gap:22px; margin-top:18px}
+:root.phone .rk-tile{padding:2px 14px}
+:root.phone .rk-tile.feature{grid-column:1 / -1; margin:0 0 4px; padding:22px 22px}
+:root.phone .rk-tile:nth-child(2), :root.phone .rk-tile:nth-child(4){border-left:0; padding-left:0}
+:root.phone .rk-big.n{font-size:2.6rem}
+:root.phone .rk-tile.feature .rk-big.w{font-size:2.1rem}
+
+.rk-ov{font:500 .6rem/1 var(--mono); letter-spacing:.14em; text-transform:uppercase; flex-basis:100%; margin-bottom:6px}
+.rk-line em{font:400 1.45rem/1 var(--display); font-style:normal; color:var(--fg)}
+.rk-line small{font:400 .85rem/1 var(--display)}
+.rk-extra{flex-basis:100%; margin-top:4px}
+.rk-tile.feature .rk-line em{color:var(--bg)}
+
+.rk-sum{margin:6px 0 0; font:400 1rem/1.5 var(--body); color:var(--muted)}
 
 /* Quiet emphasis: **words** in the content. A touch bolder, with a hairline underline in the page's own ink. */
 strong.hi{font-weight:600; color:var(--fg); text-decoration:underline; text-decoration-thickness:1px; text-underline-offset:.22em;

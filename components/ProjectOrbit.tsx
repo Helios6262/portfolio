@@ -11,7 +11,8 @@ export type OrbitWin = {
   title: string;
   summary: string;
   tag: string | null;     // car or kind (TeR27, System ...)
-  image: string | null;
+  cut: string | null;     // the thing alone on a transparent background: it floats in front of the glass
+  photo: string | null;   // a photograph: it fills the window
   fig: string | null;     // the project's first key number, and what it measures
   figLabel: string | null;
   model: boolean;         // has a 3D model on its page
@@ -38,7 +39,7 @@ function pose(i: number, a: number, n: number) {
   const show = n <= SLOTS ? 1 : Math.max(0, Math.min(1, (SLOTS / 2 - Math.abs(d)) / 0.5));
   const t = (Math.max(-slots / 2, Math.min(slots / 2, d)) / slots) * Math.PI * 2;
   const near = (Math.cos(t) + 1) / 2; // 1 in front, 0 at the back
-  return { x: Math.sin(t) * RADIUS, y: -(1 - near) * LIFT, z: -(1 - near) * DEPTH, turn: Math.sin(t) * TURN, near, show };
+  return { x: Math.sin(t) * RADIUS, y: -(1 - near) * LIFT, z: -(1 - near) * DEPTH, turn: Math.sin(t) * TURN, side: Math.sin(t), near, show };
 }
 
 function styleOf(i: number, a: number, n: number) {
@@ -48,11 +49,13 @@ function styleOf(i: number, a: number, n: number) {
     opacity: p.show.toFixed(3),
     zIndex: String(Math.round(p.near * 100)),
     far: (1 - p.near).toFixed(3),
+    side: p.side.toFixed(3), // -1 at the left of the ring, 1 at the right: what floats in front of the glass leans that way
     visibility: p.show === 0 ? "hidden" : "visible",
   };
 }
 
 // A group's projects as windows on a slowly turning ring: the one in front is large and named underneath.
+// A window shows the project's render floating in front of its glass, or its photograph, or its key number.
 // A window at the side comes forward when chosen; the one in front opens its project.
 // start: the window in front at first. delay: ms before the first turn, so several rings do not move as one.
 export function ProjectOrbit({ wins, label, start = 0, delay = 0 }: { wins: OrbitWin[]; label: string; start?: number; delay?: number }) {
@@ -84,6 +87,7 @@ export function ProjectOrbit({ wins, label, start = 0, delay = 0 }: { wins: Orbi
       el.style.zIndex = s.zIndex;
       el.style.visibility = s.visibility;
       el.style.setProperty("--far", s.far);
+      el.style.setProperty("--sx", s.side);
     });
     const f = mod(Math.round(a), n);
     if (f !== frontRef.current) { frontRef.current = f; setFront(f); }
@@ -197,8 +201,8 @@ export function ProjectOrbit({ wins, label, start = 0, delay = 0 }: { wins: Orbi
             <Link
               key={w.href} href={w.href} draggable={false}
               ref={(el) => { cards.current[i] = el; }}
-              className={`ow${w.image ? " pic" : w.fig ? "" : " plain"}`}
-              style={{ transform: s.transform, opacity: s.opacity, zIndex: s.zIndex, visibility: s.visibility as "hidden" | "visible", ["--far" as string]: s.far, ["--i" as string]: i }}
+              className={`ow${w.cut ? " obj" : w.photo ? " pic" : w.fig ? "" : " plain"}`}
+              style={{ transform: s.transform, opacity: s.opacity, zIndex: s.zIndex, visibility: s.visibility as "hidden" | "visible", ["--far" as string]: s.far, ["--sx" as string]: s.side, ["--i" as string]: i }}
               onClick={(e) => {
                 if (performance.now() - dragEnd.current < 400) { e.preventDefault(); return; }
                 if (i !== frontRef.current || pos.current !== Math.round(pos.current)) { e.preventDefault(); bring(i); }
@@ -207,15 +211,17 @@ export function ProjectOrbit({ wins, label, start = 0, delay = 0 }: { wins: Orbi
             >
               <span className="ow-in">
                 <span className="ow-face">
-                  {w.image && <img className="ow-pic" src={w.image} alt="" loading="lazy" draggable={false} />}
+                  {w.photo && !w.cut && <img className="ow-pic" src={w.photo} alt="" loading="lazy" draggable={false} />}
+                  {w.cut && <span className="ow-light" aria-hidden="true" />}
                   <span className="ow-top"><span>{w.n}{w.tag ? ` · ${w.tag}` : ""}</span>{w.model && <span>3D</span>}</span>
                   <span className="ow-mid">
                     <b className="ow-no" aria-hidden="true">{w.n}</b>
-                    {!w.image && w.fig && <span className="ow-fig"><b>{w.fig}</b><small>{w.figLabel}</small></span>}
+                    {!w.cut && !w.photo && w.fig && <span className="ow-fig"><b>{w.fig}</b><small>{w.figLabel}</small></span>}
                   </span>
                   <span className="ow-title"><Rich text={w.title} /></span>
                 </span>
                 <span className="ow-veil" aria-hidden="true" />
+                {w.cut && <span className="ow-obj" aria-hidden="true"><img src={w.cut} alt="" loading="lazy" draggable={false} /></span>}
               </span>
             </Link>
           );

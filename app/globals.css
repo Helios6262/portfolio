@@ -1379,6 +1379,17 @@ main.home .row.ix > .wrap{padding-block:34px}
 .ow-pic{position:absolute; inset:0; z-index:0; width:100%; height:100%; object-fit:cover}
 .ow.pic .ow-face::before{background:linear-gradient(180deg, rgba(10,21,29,.5) 0%, rgba(10,21,29,0) 22%, rgba(10,21,29,0) 48%, rgba(10,21,29,.95) 86%),
   linear-gradient(90deg, rgba(3,9,14,.5) 0%, rgba(3,9,14,.12) 13%, rgba(3,9,14,0) 30%, rgba(3,9,14,0) 70%, rgba(3,9,14,.12) 87%, rgba(3,9,14,.5) 100%)}
+/* A render floats in front of the glass: a light behind it, its shadow on the pane, and a slow hover of its own.
+   In front it reaches past the edges of its window; further round the ring it draws back inside. */
+.ow-light{position:absolute; left:4%; right:4%; top:13%; height:50%; z-index:0; border-radius:50%; pointer-events:none;
+  background:radial-gradient(closest-side, rgba(110,165,235,.5), rgba(110,165,235,.16) 55%, rgba(110,165,235,0))}
+.ow-light::after{content:""; position:absolute; left:14%; right:14%; bottom:-22%; height:20%; border-radius:50%; background:radial-gradient(closest-side, rgba(2,7,11,.62), rgba(2,7,11,0))}
+.ow-obj{position:absolute; left:-8%; right:-8%; top:3%; height:66%; display:block; pointer-events:none; will-change:transform, opacity;
+  transform:translateX(calc(var(--sx) * var(--cw) * .05)) scale(calc(1 - var(--far) * .34)); opacity:clamp(0, calc(2 - var(--far) * 2.6), 1)}
+.ow-obj img{display:block; width:100%; height:100%; object-fit:contain; will-change:transform;
+  animation:ow-hover 6s ease-in-out infinite; animation-delay:calc(var(--i) * -1.3s); animation-play-state:paused}
+.orbit.live .ow-obj img{animation-play-state:running}
+@keyframes ow-hover{50%{transform:translateY(calc(var(--cw) * -.03))}}
 .ow-top, .ow-mid, .ow-title{position:relative; z-index:2}
 .ow-top{display:flex; justify-content:space-between; gap:8px; font:500 calc(var(--cw) * .056) / 1.2 var(--mono); letter-spacing:.09em; text-transform:uppercase; color:#b4c4d2}
 /* The middle of a window holds two things in one place: what the project has to show (its key number), and
@@ -1396,12 +1407,12 @@ main.home .row.ix > .wrap{padding-block:34px}
 /* the rule over the title bows with the pane */
 .ow-title::before{content:""; position:absolute; left:0; right:0; top:0; height:calc(var(--cw) * .045); border-bottom:1px solid rgba(255,255,255,.24); border-radius:0 0 50% 50% / 0 0 100% 100%}
 /* A window with a picture: the picture has the upper part to itself, and the small print sits with the title. */
-.ow.pic .ow-top{order:1; margin-bottom:calc(var(--cw) * .04)}
-.ow.pic .ow-title{order:2; margin-top:0; padding-top:0}
-.ow.pic .ow-title::before{content:none}
+.ow.pic .ow-top, .ow.obj .ow-top{order:1; margin-bottom:calc(var(--cw) * .04)}
+.ow.pic .ow-title, .ow.obj .ow-title{order:2; margin-top:0; padding-top:0}
+.ow.pic .ow-title::before, .ow.obj .ow-title::before{content:none}
 /* Depth: a window further round the ring sinks into the light of the page, and its words give way to its
-   number, so no half words show between the windows in front. What moves on its own (the pane's float, the veil)
-   has its own layer, so a turning ring redraws next to nothing. */
+   number, so no half words show between the windows in front. What moves on its own (the pane's float, the veil,
+   the render) has its own layer, so a turning ring redraws next to nothing. */
 .ow-veil{position:absolute; inset:0; border-radius:var(--bend); background:var(--panel); opacity:calc(var(--far) * var(--far) * .72); pointer-events:none; will-change:opacity}
 .ow-top, .ow-title, .ow-fig{opacity:clamp(0, calc((.72 - var(--far)) * 5), 1)}
 @media (hover:hover){ .ow:hover .ow-face{box-shadow:inset 0 1px 0 rgba(255,255,255,.5), inset 0 0 0 1px rgba(255,255,255,.4)} }
@@ -1420,7 +1431,7 @@ main.home .row.ix > .wrap{padding-block:34px}
   .orbit-now:hover b{text-decoration:underline; text-underline-offset:4px; text-decoration-thickness:1px}
   .orbit-arrows button:hover{background:var(--fg); color:var(--bg); box-shadow:none}
 }
-@media (prefers-reduced-motion:reduce){ .ow-in, .orbit-now{animation:none} }
+@media (prefers-reduced-motion:reduce){ .ow-in, .ow-obj img, .orbit-now{animation:none} }
 
 :root.phone .ogroups{grid-template-columns:minmax(0,1fr); gap:14px}
 :root.phone .bubble.ogroup{padding:18px 18px 16px}

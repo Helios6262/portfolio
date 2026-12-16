@@ -32,13 +32,17 @@ export default function ProjectsPage() {
               title: p.title,
               summary: p.summary,
               tag: c.filterByGroup ? p.group : null,
-              image: p.image,
+              cut: p.cutout ?? null,
+              photo: p.cardPhoto ?? p.image,
               fig: p.metrics[0]?.value ?? null,
               figLabel: p.metrics[0]?.label ?? null,
               model: !!p.model3d,
             }));
-            // a picture in front at first, where the group has one
-            const start = Math.max(0, c.projects.findIndex((p) => p.image));
+            // In front at first: a window with a picture, and the one with most pictures beside it.
+            const shown: number[] = c.projects.map((p) => (p.cutout || p.cardPhoto || p.image ? 1 : 0));
+            const len = shown.length;
+            const score = (k: number) => (shown[k] ? 2 + shown[(k + 1) % len] + shown[(k + len - 1) % len] : 0);
+            const start = shown.reduce((best, _, k) => (score(k) > score(best) ? k : best), 0);
             const count = `${c.projects.length} ${c.projects.length === 1 ? "project" : "projects"}`;
             return (
               <section className="bubble ogroup" id={c.slug} key={c.slug}>

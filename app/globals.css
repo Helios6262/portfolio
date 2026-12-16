@@ -1096,3 +1096,95 @@ span.dm-crumb{cursor:default}
 .dm-top{z-index:3}
 :root.phone .dm-trail{right:150px}
 .dm-3d{gap:5px}
+
+/* Map: the sponsors layer (hidden until the "Sponsors" button is pressed) */
+.dm-spb{gap:5px}
+.dm-spb em{font:500 .62rem/1 var(--mono); font-style:normal; opacity:.6; margin-left:3px}
+.dm-spb.on{background:#76e4d6; color:#03201c}
+.dm-pin.sp span{color:#c9fbf3}
+.dm-pin.sp.on span{color:#fff}
+.dm-spr .dm-chip{background:rgba(118,228,214,.12); border-color:rgba(118,228,214,.3); color:#d4f7f1}
+.dm-spr .dm-chip.on{background:#76e4d6; color:#03201c; border-color:#76e4d6}
+.dm-crumb.sp.here{background:#76e4d6; border-color:#76e4d6; color:#03201c}
+.dm-card.sp{border-color:rgba(118,228,214,.35)}
+:root.phone .dm-spb span{display:none}
+.dm.has-sp .dm-trail{right:370px}
+:root.phone .dm.has-sp .dm-trail{right:222px}
+:root.phone .dm-spb em{display:none}
+:root.phone .dm-spb{padding:0 12px}
+
+/* ===== One look for the whole front page (16 Dec): every section is a rounded bubble, every button a pill,
+   gold (the map's light) is the one accent. ===== */
+:root{--r:22px; --gold:#f2b450; --gold-ink:#8f5800; --bubble-shadow:0 1px 0 rgba(19,34,46,.04), 0 18px 40px -28px rgba(19,34,46,.35)}
+.btn{border-radius:999px; transition:background-color .2s, color .2s, border-color .2s, transform .25s var(--spring), box-shadow .3s}
+.btn:hover{transform:translateY(-2px); box-shadow:0 10px 22px -12px rgba(19,34,46,.55), 0 0 0 3px color-mix(in srgb, var(--gold) 45%, transparent)}
+.btn:active{transform:scale(.96)}
+.btn.solid:hover{background:var(--fg); border-color:var(--fg); color:var(--bg)}
+.btn.go i{font-style:normal; color:var(--gold); margin-left:8px; transition:transform .25s var(--spring)}
+.btn.go:hover i{transform:translateX(4px)}
+.progress{background:linear-gradient(90deg, var(--gold), #ffd58c) !important}
+.row.ln::before{background:var(--gold)}
+
+main.home .row{border-top:0}
+main.home .row > .wrap{padding-block:30px}
+main.home .row.hero{border-bottom:1px solid var(--line)}
+main.home .row.hero > .wrap{padding-block:72px}
+main.home #projects > .wrap{padding-top:56px}
+.bubble{background:var(--panel); border-radius:var(--r); box-shadow:var(--bubble-shadow), 0 0 0 1px var(--line); padding:44px 48px; overflow:hidden}
+.about-card.bubble{padding:0}
+.about-text{padding:48px}
+.side.bubble.solo{display:block}
+.side.bubble .rows{margin-top:20px}
+.bubble .rows{border-bottom:0}
+.bubble .fold:first-child{border-top:0}
+.contact.bubble{padding:0}
+.contact .panel-dark{padding:52px 48px}
+.contact form{padding:52px 48px 52px 44px}
+input, textarea{border-radius:12px}
+.contact form .btn, .contact form button{border-radius:999px}
+.pdf{border-radius:12px}
+.bubble .shelf{margin-top:12px}
+.pcard{border-radius:var(--r)}
+.away{border-radius:var(--r); box-shadow:var(--bubble-shadow), 0 0 0 1px var(--line); border:0}
+.dm{border-radius:var(--r)}
+
+/* Experience: 3 roles, then "Show all" */
+.more-roles > summary{list-style:none; cursor:pointer; padding:18px 0 4px}
+.more-roles > summary::-webkit-details-marker{display:none}
+.more-roles[open] > summary{display:none}
+.more-roles[open] .fold{animation:shelf-in .45s var(--ease-out) backwards}
+.more-roles .fold:first-of-type{border-top:1px solid var(--line)}
+
+/* Competition results: one bubble, 5 tiles */
+.rtiles{display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:12px; margin-top:24px}
+.rtile{display:flex; flex-direction:column; gap:8px; padding:18px 16px; border-radius:16px; background:var(--bg); box-shadow:0 0 0 1px var(--line);
+  transition:transform .3s var(--spring), box-shadow .3s}
+.rtile:hover{transform:translateY(-3px); box-shadow:0 0 0 1px var(--gold), 0 14px 26px -18px rgba(19,34,46,.5)}
+.rtile b{font:400 2.1rem/1 var(--display); color:var(--fg)}
+.rtile b small{font-size:.9rem; color:var(--muted)}
+.rtile p{font-size:.84rem; line-height:1.45; color:var(--muted); margin:0}
+.rtile .label{font-size:.66rem}
+
+/* The dot rail (computers with room beside the layout) */
+.rail{position:fixed; right:22px; top:50%; transform:translateY(-50%); z-index:40; display:flex; flex-direction:column; gap:4px}
+.rail a{position:relative; display:block; width:22px; height:22px; text-decoration:none}
+.rail a::before{content:""; position:absolute; left:50%; top:50%; width:7px; height:7px; margin:-3.5px 0 0 -3.5px; border-radius:50%;
+  background:color-mix(in srgb, var(--fg) 28%, transparent); transition:transform .35s var(--spring), background-color .25s}
+.rail a:hover::before{transform:scale(1.5); background:var(--fg)}
+.rail a.on::before{transform:scale(1.7); background:var(--gold); box-shadow:0 0 0 3px color-mix(in srgb, var(--gold) 30%, transparent)}
+.rail span{position:absolute; right:26px; top:50%; transform:translate(6px,-50%); white-space:nowrap; padding:5px 10px; border-radius:999px;
+  background:var(--fg); color:var(--bg); font:500 .74rem/1 var(--display); opacity:0; pointer-events:none; transition:opacity .2s, transform .25s var(--spring)}
+.rail a:hover span, .rail a:focus-visible span{opacity:1; transform:translate(0,-50%)}
+@media (max-width:1180px){ .rail{display:none} }
+:root.phone .rail, :root.tablet .rail{display:none}
+
+:root.phone .bubble{padding:26px 20px; border-radius:18px}
+:root.phone .about-card.bubble, :root.phone .contact.bubble{padding:0}
+:root.phone .about-text{padding:28px 20px}
+:root.phone .contact .panel-dark{padding:32px 22px}
+:root.phone .contact form{padding:26px 20px 30px}
+:root.phone main.home .row > .wrap{padding-block:14px}
+:root.phone main.home .row.hero > .wrap{padding-block:20px}
+:root.phone .rtiles{grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px}
+:root.phone .rtile:first-child{grid-column:1 / -1}
+:root.phone .rtile b{font-size:1.7rem}

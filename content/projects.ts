@@ -420,9 +420,25 @@ export const collections: Collection[] = [
         "brief": "Designed it with Miguel Ozuba, then the team's electrical Technical Director and one of my mentors. Three hard-wired circuits on one aluminium board, each sized against the Formula Student rules for the worst case.",
         "did": "Designed it with Miguel Ozuba, then the team's electrical Technical Director and one of my mentors. Three hard-wired circuits on one aluminium board: the discharge circuit, a voltage indicator and the measuring points. Each one was sized against the Formula Student rules for the worst case.",
         "result": "It didn't work for the car: the voltage indicator, which the car needs, fell short (step 2). Instead of shelving it, we adapted it to the hand cart. The hand cart has no TSAL red state, so it only needs the discharge circuit and the measuring points, and those work perfectly. It has been in there ever since: problem solving, and a little luck, turned it into a board we use every time we charge.",
-        "metrics": [],
+        "metrics": [
+          {
+            "value": "0.40 s",
+            "label": "To below 60 V (5 s allowed)"
+          },
+          {
+            "value": "68 J",
+            "label": "Drained per discharge"
+          },
+          {
+            "value": "61 × 64 mm",
+            "label": "Board size"
+          }
+        ],
         "image": "/images/discharge-board/discharge-board-angled.jpg",
-        "gallery": [],
+        "gallery": [
+          "/images/discharge-board/discharge-board-signature.jpg",
+          "/images/discharge-board/discharge-board-schematic.png"
+        ],
         "model3d": "/models/ter25-discharge-board.glb",
         "model3dBoard": {
           "outline": "/models/ter25-discharge-board-outline.json",

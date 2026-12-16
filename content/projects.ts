@@ -372,15 +372,15 @@ export const collections: Collection[] = [
           "Cell voltage sensing",
           "Fuse protection"
         ],
-        "summary": "My own PCB in the TeR26 accumulator: the high-current path between the cells, plus fused voltage taps and temperature sensing for the BMS.",
+        "summary": "My own PCB in the TeR26 accumulator: the high-current path between the cells, with a fused voltage line from every cell tab and temperature sensing for the BMS.",
         "goal": "Carry the current between the cells of the TeR26 accumulator and give the BMS a fused voltage reading of every cell, plus temperature readings.",
-        "brief": "Designed the whole board in KiCad, from schematic to layout. Each of its 25 cell-voltage taps runs through its own fuse, and eight thermistors report temperature to the BMS.",
-        "did": "A redesign of the BMS auxiliary board I made for the TeR25. Designed the whole board in KiCad, from schematic to layout; my name is on the silkscreen. Each of its 25 cell-voltage taps (C0 to C24) runs through its own 1206 fuse to two 18-pin Molex voltage connectors. Eight NTC thermistors report temperature through two 6-pin Molex connectors, and jumpers can disconnect the voltage and temperature lines.",
+        "brief": "Designed the whole board in KiCad, from schematic to layout. Each of its 25 cell tabs has its own fused voltage line, and eight thermistors report temperature to the BMS.",
+        "did": "A redesign of the BMS auxiliary board I made for the TeR25. Designed the whole board in KiCad, from schematic to layout; my name is on the silkscreen. Each of its 25 cell tabs (C0 to C24) has its own voltage line through a 1206 fuse to two 18-pin Molex voltage connectors. Eight NTC thermistors report temperature through two 6-pin Molex connectors, and jumpers can disconnect the voltage and temperature lines.",
         "result": "It ran in the TeR26 accumulator. [Photos of the boards mounted in the battery modules to add.]",
         "metrics": [
           {
             "value": "25",
-            "label": "Fused cell-voltage taps"
+            "label": "Cell tabs, each with a fused voltage line"
           },
           {
             "value": "8",
@@ -396,6 +396,12 @@ export const collections: Collection[] = [
           "/images/ter26-cells-board/cells-board-signature.jpg",
           "/images/ter26-cells-board/cells-board-schematic.png"
         ],
+        "pageMedia": [
+          { "src": "/images/ter26-cells-board/cells-board-connector.jpg", "caption": "Connector end: jumpers, fuses and the first tabs" },
+          { "src": "/images/ter26-cells-board/cells-board-signature.jpg", "caption": "My name on the silkscreen" },
+          { "src": "/images/ter26-cells-board/cells-board-top.jpg", "caption": "Top view" },
+          { "src": "/images/ter26-cells-board/cells-board-schematic.png", "caption": "KiCad schematic" }
+        ],
         "model3d": "/models/ter26-cells-board.glb",
         "model3dBoard": {
           "outline": "/models/ter26-cells-board-outline.json",
@@ -409,7 +415,7 @@ export const collections: Collection[] = [
         "title": "Discharge board",
         "group": "TeR26",
         "when": "2025–26 season",
-        "role": "Head of High Voltage, co-designed with Miguel Ozuba, then the team's electrical Technical Director",
+        "role": "Head of High Voltage, co-designed with Miguel Oroz, then the team's electrical Technical Director",
         "tags": [
           "KiCad",
                     "Aluminium-core PCB",
@@ -417,8 +423,8 @@ export const collections: Collection[] = [
         ],
         "summary": "A hard-wired safety board, no software: it drains the high voltage the moment the car shuts down, flags when it is still dangerous and makes it safe to measure. It didn't make it into the car, so we adapted it to the hand cart, where it still works today.",
         "goal": "Make the high-voltage system safe the moment the shutdown circuit opens: below 60 V within the 5 s the rules allow, a signal while it is still above 60 V, and measuring points nobody can get hurt on.",
-        "brief": "Designed it with Miguel Ozuba, then the team's electrical Technical Director and one of my mentors. Three hard-wired circuits on one aluminium board, each sized against the Formula Student rules for the worst case.",
-        "did": "Designed it with Miguel Ozuba, then the team's electrical Technical Director and one of my mentors. Three hard-wired circuits on one aluminium board: the discharge circuit, a voltage indicator and the measuring points. Each one was sized against the Formula Student rules for the worst case.",
+        "brief": "Designed it with Miguel Oroz, then the team's electrical Technical Director and one of my mentors. Three hard-wired circuits on one aluminium board, each sized against the Formula Student rules for the worst case.",
+        "did": "Designed it with Miguel Oroz, then the team's electrical Technical Director and one of my mentors. Three hard-wired circuits on one aluminium board: the discharge circuit, a voltage indicator and the measuring points. Each one was sized against the Formula Student rules for the worst case.",
         "result": "It didn't work for the car: the voltage indicator, which the car needs, fell short (step 2). Instead of shelving it, we adapted it to the hand cart. The hand cart has no TSAL red state, so it only needs the discharge circuit and the measuring points, and those work perfectly. It has been in there ever since: problem solving, and a little luck, turned it into a board we use every time we charge.",
         "metrics": [
           {
@@ -438,6 +444,12 @@ export const collections: Collection[] = [
         "gallery": [
           "/images/discharge-board/discharge-board-signature.jpg",
           "/images/discharge-board/discharge-board-schematic.png"
+        ],
+        "pageMedia": [
+          { "src": "/images/discharge-board/discharge-board-connector.jpg" },
+          { "src": "/images/discharge-board/discharge-board-signature.jpg" },
+          { "src": "/images/discharge-board/discharge-board-top.jpg" },
+          { "src": "/images/discharge-board/discharge-board-schematic.png" }
         ],
         "model3d": "/models/ter26-discharge-board.glb",
         "model3dBoard": null,

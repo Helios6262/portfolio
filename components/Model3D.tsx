@@ -64,20 +64,22 @@ export function Model3D({ src, poster, alt, board, distance = 1, active = true, 
       sun.position.set(-1, 2, 1.5);
       scene.add(sun, new THREE.HemisphereLight(0xffffff, 0x223344, 0.4));
 
-      const camera = new THREE.PerspectiveCamera(30, 1, 0.001, 100);
+      const camera = new THREE.PerspectiveCamera(30, 1, 0.001, 100); // near/far are set from the model size below (depth precision)
       const controls = new OrbitControls(camera, canvas);
       controls.enableDamping = true;
       controls.enablePan = false;
-      controls.zoomToCursor = true;
-      controls.zoomSpeed = 1.2;
+      // Zoom is our own (see zoomGoal below): OrbitControls' wheel steps are jumpy and zoom-to-cursor makes the pivot wander.
+      controls.enableZoom = false;
       controls.autoRotate = true;
       controls.autoRotateSpeed = 0.8;
       // After you let go, it waits a moment and then eases back into turning on its own.
       let idleSince = -1, spin = 1;
-      controls.addEventListener("start", () => { controls.autoRotate = false; idleSince = -1; intro = 1; dolly = null; setMoved(true); });
+      controls.addEventListener("start", () => { controls.autoRotate = false; idleSince = -1; intro = 1; setMoved(true); });
       controls.addEventListener("end", () => { idleSince = fullRef.current ? -1 : performance.now(); spin = 0; });
-      // Smooth zoom for the + / − buttons and double clicks: the camera eases towards a new distance (and point).
-      let dolly: { from: number; to: number; t0: number; aim?: InstanceType<typeof THREE.Vector3>; aim0?: InstanceType<typeof THREE.Vector3> } | null = null;
+      // Smooth zoom: wheel, pinch, + / − and double clicks only move a goal; every frame the camera glides a share of the
+      // way there (and, for a double click, the point it turns around glides to what you clicked).
+      let zoomGoal: number | null = null;
+      let aimGoal: InstanceType<typeof THREE.Vector3> | null = null;
 
       const gltf = await new GLTFLoader().loadAsync(src);
       const model = gltf.scene;
@@ -104,11 +106,13 @@ export function Model3D({ src, poster, alt, board, distance = 1, active = true, 
         const [texTop, texBot] = await Promise.all([tl.loadAsync(board.top), tl.loadAsync(board.bottom)]);
         for (const tx of [texTop, texBot]) { tx.colorSpace = THREE.SRGBColorSpace; tx.anisotropy = renderer.capabilities.getMaxAnisotropy(); }
         const group = new THREE.Group();
-        group.add(new THREE.Mesh(body, new THREE.MeshStandardMaterial({ color: board.edge ?? "#1c3d2a", roughness: 0.7 })));
+        // Only the sides of the extrusion are drawn (group 0 is its caps): the textured faces are the board's top and bottom,
+        // so nothing sits a hair above another surface and fights it for depth (that was the flicker on the tabs).
+        group.add(new THREE.Mesh(body, [new THREE.MeshBasicMaterial({ visible: false }), new THREE.MeshStandardMaterial({ color: board.edge ?? "#1c3d2a", roughness: 0.7 })]));
         const topMesh = new THREE.Mesh(top, new THREE.MeshStandardMaterial({ map: texTop, roughness: 0.55 }));
-        topMesh.position.z = t + 0.00002;
+        topMesh.position.z = t;
         const botMesh = new THREE.Mesh(bot, new THREE.MeshStandardMaterial({ map: texBot, roughness: 0.55, side: THREE.BackSide }));
-        botMesh.position.z = -0.00002;
+        botMesh.position.z = 0;
         group.add(topMesh, botMesh);
         // Board coordinates are Z-up with the board's top at z = t; the GLB is Y-up, so turn it to match.
         group.rotation.x = -Math.PI / 2;
@@ -141,12 +145,13 @@ export function Model3D({ src, poster, alt, board, distance = 1, active = true, 
       model.position.sub(bounds.getCenter(new THREE.Vector3()));
       scene.add(model);
       const span = Math.max(size.x, size.y, size.z);
+      camera.near = span * 0.02; camera.far = span * 40; camera.updateProjectionMatrix();
       // The framing was tuned on a 16:10 box; a narrower box (portrait slot, phone held upright) steps back so it all fits.
       const fitFor = (aspect: number) => distance * Math.max(1, 1.6 / Math.max(0.3, aspect));
       const dd = fitFor(el.clientWidth / Math.max(1, el.clientHeight));
       const startAt = (d: number) => new THREE.Vector3(-span * 0.3 * d, span * 0.75 * d, span * 1.15 * d);
       camera.position.copy(startAt(dd));
-      controls.minDistance = span * 0.25;
+      controls.minDistance = span * 0.15;
       controls.maxDistance = span * 2.5 * dd;
       controls.update();
       // Entrance: the camera glides in from a little further away and a little to the side.
@@ -170,12 +175,14 @@ export function Model3D({ src, poster, alt, board, distance = 1, active = true, 
       const home = { pos: finalPos.clone(), target: controls.target.clone() };
       let back: { t0: number; p0: InstanceType<typeof THREE.Vector3>; q0: InstanceType<typeof THREE.Vector3> } | null = null;
       const dist = () => camera.position.distanceTo(controls.target);
+      const clampD = (d: number) => Math.min(controls.maxDistance, Math.max(controls.minDistance, d));
       const zoomTo = (to: number, aim?: InstanceType<typeof THREE.Vector3>) => {
         intro = 1; back = null; controls.autoRotate = false; idleSince = fullRef.current ? -1 : performance.now(); spin = 0;
-        dolly = { from: dist(), to: Math.min(controls.maxDistance, Math.max(controls.minDistance, to)), t0: performance.now(), aim, aim0: controls.target.clone() };
+        zoomGoal = clampD(to);
+        if (aim) aimGoal = aim;
         setMoved(true);
       };
-      const dollyStep = (now: number) => {
+      const dollyStep = (now: number, dt: number) => {
         if (back) {
           const k = Math.min(1, (now - back.t0) / 700), e = 1 - Math.pow(1 - k, 3);
           camera.position.lerpVectors(back.p0, home.pos, e);
@@ -183,16 +190,43 @@ export function Model3D({ src, poster, alt, board, distance = 1, active = true, 
           if (k >= 1) back = null;
           return;
         }
-        if (!dolly) return;
-        const k = Math.min(1, (now - dolly.t0) / 450), e = 1 - Math.pow(1 - k, 3);
-        if (dolly.aim && dolly.aim0) controls.target.lerpVectors(dolly.aim0, dolly.aim, e);
-        const d = dolly.from + (dolly.to - dolly.from) * e;
-        const dir = camera.position.clone().sub(controls.target).normalize();
-        camera.position.copy(controls.target).addScaledVector(dir, d);
-        if (k >= 1) dolly = null;
+        if (zoomGoal === null && !aimGoal) return;
+        const a = 1 - Math.exp(-dt * 9); // glide: about 90 % of the way in a quarter of a second, whatever the frame rate
+        const off = camera.position.clone().sub(controls.target);
+        if (aimGoal) { controls.target.lerp(aimGoal, a); if (controls.target.distanceTo(aimGoal) < span * 1e-4) aimGoal = null; }
+        let d = off.length();
+        if (zoomGoal !== null) { d += (zoomGoal - d) * a; if (Math.abs(zoomGoal - d) < span * 1e-4) { d = zoomGoal; zoomGoal = null; } }
+        camera.position.copy(controls.target).addScaledVector(off.normalize(), d);
       };
-      api.current.zoom = (f) => zoomTo((dolly ? dolly.to : dist()) / f);
-      api.current.reset = () => { dolly = null; intro = 1; back = { t0: performance.now(), p0: camera.position.clone(), q0: controls.target.clone() }; controls.autoRotate = false; idleSince = performance.now(); setMoved(false); };
+      // Wheel and pinch (full screen, or the page on a computer only while the pointer is held): both feed the same goal.
+      canvas.addEventListener("wheel", (e) => {
+        if (!fullRef.current) return; // on the page a plain wheel keeps scrolling the page
+        e.preventDefault();
+        const px = e.deltaMode === 1 ? e.deltaY * 16 : e.deltaMode === 2 ? e.deltaY * 400 : e.deltaY;
+        zoomTo((zoomGoal ?? dist()) * Math.exp(Math.max(-60, Math.min(60, px)) * 0.0022));
+      }, { passive: false });
+      const touches = new Map<number, { x: number; y: number }>();
+      let pinch: { sep: number; d: number } | null = null;
+      // The current touch gesture, so a double tap is only ever two quick single-finger taps (not lifting two fingers after a pinch).
+      let gesture = { multi: false, x: 0, y: 0, t: 0 };
+      const sep = () => { const [p, q] = [...touches.values()]; return Math.hypot(p.x - q.x, p.y - q.y); };
+      canvas.addEventListener("pointerdown", (e) => {
+        if (e.pointerType !== "touch") return;
+        touches.set(e.pointerId, { x: e.clientX, y: e.clientY });
+        if (touches.size === 1) gesture = { multi: false, x: e.clientX, y: e.clientY, t: performance.now() };
+        else gesture.multi = true;
+        if (touches.size === 2 && fullRef.current) pinch = { sep: sep(), d: zoomGoal ?? dist() };
+      });
+      canvas.addEventListener("pointermove", (e) => {
+        if (!touches.has(e.pointerId)) return;
+        touches.set(e.pointerId, { x: e.clientX, y: e.clientY });
+        if (pinch && touches.size === 2) { const s2 = sep(); if (s2 > 10) zoomTo(pinch.d * (pinch.sep / s2)); }
+      });
+      const lift = (e: PointerEvent) => { touches.delete(e.pointerId); if (touches.size < 2) pinch = null; };
+      canvas.addEventListener("pointerup", lift);
+      canvas.addEventListener("pointercancel", lift);
+      api.current.zoom = (f) => zoomTo((zoomGoal ?? dist()) / f);
+      api.current.reset = () => { zoomGoal = null; aimGoal = null; intro = 1; back = { t0: performance.now(), p0: camera.position.clone(), q0: controls.target.clone() }; controls.autoRotate = false; idleSince = performance.now(); setMoved(false); };
       // Page vs full screen: on a phone the page view does not take touches, so the page scrolls past it.
       const touch = window.matchMedia("(pointer: coarse)").matches;
       // Full screen frames the whole model in the window whatever its shape: the bounding sphere fits the narrower field of view.
@@ -208,7 +242,6 @@ export function Model3D({ src, poster, alt, board, distance = 1, active = true, 
       let reframe = () => {};
       api.current.mode = (isFull, first = false) => {
         controls.enabled = isFull || !touch;
-        controls.enableZoom = isFull; // on the page a plain wheel keeps scrolling the page
         controls.enablePan = isFull;
         canvas.style.touchAction = isFull ? "none" : touch ? "pan-y" : "pan-y pinch-zoom";
         quality(isFull);
@@ -230,8 +263,9 @@ export function Model3D({ src, poster, alt, board, distance = 1, active = true, 
       canvas.addEventListener("pointerup", (e) => {
         if (e.pointerType === "mouse" || !fullRef.current) return;
         const now = performance.now();
-        if (now - lastTap < 300) zoomAt(e.clientX, e.clientY);
-        lastTap = now;
+        const tap = !gesture.multi && now - gesture.t < 300 && Math.hypot(e.clientX - gesture.x, e.clientY - gesture.y) < 12;
+        if (!tap) { lastTap = 0; return; }
+        if (now - lastTap < 320) { zoomAt(e.clientX, e.clientY); lastTap = 0; } else lastTap = now;
       });
 
       const resize = () => {
@@ -249,7 +283,7 @@ export function Model3D({ src, poster, alt, board, distance = 1, active = true, 
       reframe = () => {
         resize();
         if (dir) return; // the press is opening or closing: leave the camera to it
-        intro = 1; dolly = null;
+        intro = 1; zoomGoal = null; aimGoal = null;
         back = { t0: performance.now(), p0: camera.position.clone(), q0: controls.target.clone() };
         setMoved(false);
       };
@@ -273,7 +307,7 @@ export function Model3D({ src, poster, alt, board, distance = 1, active = true, 
         lastDraw = now;
         introStep(now);
         if (idleSince > 0 && now - idleSince > 2500) { controls.autoRotate = true; spin = Math.min(1, spin + 0.012); controls.autoRotateSpeed = 0.8 * spin; }
-        step(now); dollyStep(now); controls.update(dt); renderer.render(scene, camera); };
+        step(now); dollyStep(now, dt); controls.update(dt); renderer.render(scene, camera); };
       loop();
       const seen = new IntersectionObserver(([e]) => {
         visible = e.isIntersecting;

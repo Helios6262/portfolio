@@ -6,9 +6,13 @@ import { useRouter } from "next/navigation";
 // Blocks that used to sit on the front page and now live on their own page:
 // an old link such as /#map still lands on the block it was pointing at.
 const MOVED: Record<string, string> = {
+  "#projects": "/projects/",
+  "#experience": "/experience/",
+  "#results": "/experience/#results",
+  "#about": "/about/",
   "#map": "/about/#map",
   "#education": "/about/#education",
-  "#results": "/experience/#results",
+  "#shelf": "/about/#shelf",
 };
 
 export default function MovedAnchors() {

@@ -955,46 +955,9 @@ html.dm-locked, html.dm-locked body{overflow:hidden}
 :root.phone .dm-how-text{padding:0 4px}
 @media (prefers-reduced-motion:reduce){ .dm-card.show, .dm-btn, .dm-full, .dm-guide b, .dm-how-text, .model3d-hint.tap, .m3d-btn{animation:none} }
 
-/* ---- More engaging front page (Dec 2026): cards that look like you can open them, no empty boxes ---- */
-.pcards{display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:28px; margin-top:44px}
-.pcard{display:flex; flex-direction:column; text-decoration:none; color:inherit; border-radius:16px; overflow:hidden; background:var(--panel);
-  box-shadow:0 0 0 1px var(--line); transition:transform .45s var(--spring), box-shadow .35s var(--ease-out)}
-.pcard-cover{position:relative; aspect-ratio:4/3; overflow:hidden; background:var(--fg)}
-.pcard-cover img{position:absolute; inset:0; width:100%; height:100%; object-fit:cover; transition:transform .8s var(--ease-out)}
-.pcard.list .pcard-cover{background:linear-gradient(160deg, #18303f 0%, var(--fg) 70%)}
-.pcard-cover ol{position:absolute; inset:0; margin:0; padding:64px 32px 28px; list-style:none; display:flex; flex-direction:column; justify-content:flex-end; gap:10px; counter-reset:p}
-.pcard-cover li{counter-increment:p; display:flex; gap:14px; align-items:baseline; color:#e9eef2; font:400 1.15rem/1.25 var(--display);
-  padding-bottom:10px; border-bottom:1px solid rgba(255,255,255,.14); transition:transform .45s var(--ease-out), color .3s}
-.pcard-cover li::before{content:counter(p, decimal-leading-zero); font:500 .66rem/1 var(--mono); color:#8ea2b0; letter-spacing:.06em}
-.pcard-cover li.more-n{color:#8ea2b0; font-size:.9rem; border:0; padding:0}
-.pcard-cover li.more-n::before{content:""}
+/* ---- More engaging front page (Dec 2026) ---- */
 .pcard-n{position:absolute; left:18px; top:16px; font:500 .7rem/1 var(--mono); letter-spacing:.08em; color:#fff; padding:6px 9px; border-radius:999px;
   background:rgba(10,15,20,.55); backdrop-filter:blur(6px)}
-.pcard-body{display:grid; grid-template-columns:minmax(0,1fr) auto; grid-template-rows:auto auto; column-gap:16px; align-items:center; padding:20px 24px 22px}
-.pcard-body h3{font-size:1.75rem; line-height:1.15}
-.pcard-body .label{grid-row:2; color:var(--muted)}
-.pcard-go{grid-row:1 / span 2; grid-column:2; display:flex; align-items:center; gap:8px; height:42px; padding:0 18px; border-radius:999px;
-  background:var(--fg); color:var(--bg); font:500 .9rem/1 var(--display); transition:background-color .25s, gap .35s var(--spring)}
-.pcard-go i{font-style:normal; display:inline-block; transition:transform .35s var(--spring)}
-@media (hover:hover){
-  .pcard:hover{transform:translateY(-6px); box-shadow:0 0 0 1px var(--fg), 0 28px 40px -26px rgba(19,34,46,.55)}
-  .pcard:hover .pcard-cover img{transform:scale(1.05)}
-  .pcard:hover .pcard-go{background:var(--accent); gap:12px}
-  .pcard:hover .pcard-go i{transform:translateX(3px)}
-  .pcard:hover .pcard-cover li{color:#fff}
-  .pcard:hover .pcard-cover li:nth-child(1){transform:translateX(4px)}
-  .pcard:hover .pcard-cover li:nth-child(2){transform:translateX(8px)}
-  .pcard:hover .pcard-cover li:nth-child(3){transform:translateX(12px)}
-  .pcard:hover .pcard-cover li:nth-child(4){transform:translateX(16px)}
-}
-.pcard:active{transform:scale(.985)}
-:root.phone .pcards{grid-template-columns:minmax(0,1fr); gap:18px; margin-top:26px}
-:root.phone .pcard-body{padding:16px 16px 18px}
-:root.phone .pcard-body h3{font-size:1.4rem}
-:root.phone .pcard-go{height:38px; padding:0 14px}
-:root.phone .pcard-cover ol{padding:52px 20px 18px; gap:8px}
-:root.phone .pcard-cover li{font-size:1rem; padding-bottom:8px}
-
 /* First screen: the 3D board stands in for the portrait until it arrives. */
 .hero-model{margin:0; display:flex; flex-direction:column; gap:12px}
 .hero-model .model3d{aspect-ratio:4/5}
@@ -1157,7 +1120,6 @@ input, textarea{border-radius:12px}
 .contact form .btn, .contact form button{border-radius:999px}
 .pdf{border-radius:12px}
 .bubble .shelf{margin-top:12px}
-.pcard{border-radius:var(--r)}
 .away{border-radius:var(--r); box-shadow:var(--bubble-shadow), 0 0 0 1px var(--line); border:0}
 .dm{border-radius:var(--r)}
 
@@ -1286,76 +1248,43 @@ strong.hi{font-weight:600; color:var(--fg); text-decoration:underline; text-deco
 .sec-stack{display:flex; flex-direction:column; gap:30px}
 .about-text h2.mid{font-size:2.4rem; margin-bottom:8px}
 
-/* Front page: one numbered block per section. */
+/* Front page: the rows under the first screen sit closer together. */
 main.home .row.ix > .wrap{padding-block:34px}
-.ix-head{display:flex; align-items:center; gap:16px; margin-bottom:22px}
-.ix-head h2{font-size:2.4rem}
-.ix-head h2 a{text-decoration:none}
-.ix-all{margin-left:auto}
-.ix .pcards{margin-top:0}
-.ix-two{display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:28px}
-.ix-more{margin-top:28px}
 
-/* Doors: cards on the front page that open a section's page. They lift like the project cards. */
-.dcard{display:flex; flex-direction:column; text-decoration:none; color:inherit;
-  transition:transform .45s var(--spring), box-shadow .35s var(--ease-out), opacity .6s var(--ease-out)}
-.dcard:active{transform:scale(.985)}
-.dgo{display:inline-flex; align-items:center; gap:8px; align-self:flex-start; height:42px; padding:0 18px; border-radius:999px; white-space:nowrap;
-  background:var(--fg); color:var(--bg); font:500 .9rem/1 var(--display); transition:background-color .25s, gap .35s var(--spring)}
-.dgo i, .xp-go i, .xrow > i, .plist a > i{font-style:normal; display:inline-block; transition:transform .35s var(--spring)}
-@media (hover:hover){
-  .dcard:hover{transform:translateY(-6px); box-shadow:0 0 0 1px var(--fg), 0 28px 40px -26px rgba(19,34,46,.55)}
-  .dcard:hover .dgo{background:var(--accent); gap:12px}
-  .dcard:hover .dgo i{transform:translateX(3px)}
-}
-.about-door{padding:40px 40px 34px; gap:22px}
-.door-say{font:400 1.55rem/1.3 var(--display); max-width:none; text-wrap:balance}
-.door-say strong.hi{font-weight:500}
-.door-facts{margin:0; display:flex; flex-direction:column}
-.door-facts div{display:grid; grid-template-columns:6.5em minmax(0,1fr); gap:12px; padding:10px 0; border-top:1px solid var(--line)}
-.door-facts dt{font:500 .7rem/1.6 var(--mono); letter-spacing:.09em; text-transform:uppercase; color:var(--muted)}
-.door-facts dd{margin:0; font-size:.95rem}
-.about-door .dgo{margin-top:auto}
-
-/* The map door: the world at night as a still, a light on each place, the route between them. */
-.mapdoor{border-radius:var(--r); overflow:hidden; background:#0a0f14; color:#e9eef2; box-shadow:var(--bubble-shadow)}
-.mapdoor-pic{position:relative; width:100%; overflow:hidden; background:#06090d url(/map/deep/world@4.webp) no-repeat}
-.mapdoor-pic::after{content:""; position:absolute; inset:0; pointer-events:none; background:linear-gradient(transparent 70%, #0a0f14)}
-.mapdoor-pic svg{position:absolute; inset:0; width:100%; height:100%}
-.mapdoor-pic path{fill:none; stroke:rgba(255,196,110,.5); stroke-width:1; vector-effect:non-scaling-stroke}
-.mapdoor-pic i{position:absolute; z-index:1; width:6px; height:6px; margin:-3px 0 0 -3px; border-radius:50%; background:#ffe2b4; box-shadow:0 0 9px 2px rgba(255,196,110,.75)}
-.mapdoor-pic i::after{content:""; position:absolute; inset:-8px; border-radius:50%; border:1px solid rgba(255,214,150,.75); opacity:0;
-  animation:mapdoor-ring 4.2s ease-out infinite; animation-delay:inherit}
-@keyframes mapdoor-ring{0%{opacity:.85; transform:scale(.35)} 55%,100%{opacity:0; transform:scale(1.5)}}
-.mapdoor-cap{display:flex; flex-direction:column; gap:6px; padding:6px 40px 34px; margin-top:auto}
-.mapdoor-t{font:400 1.55rem/1.15 var(--display); color:#f6f2ea}
-.mapdoor-cap .label{color:#93a3ad}
-.mapdoor .dgo{background:#f4f0e8; color:#0b1015; margin-top:14px}
-@media (hover:hover){ .mapdoor:hover{box-shadow:0 0 0 1px #0a0f14, 0 28px 40px -26px rgba(19,34,46,.7)} .mapdoor:hover .dgo{background:#ffc46e} }
-@media (prefers-reduced-motion:reduce){ .mapdoor-pic i::after{animation:none} }
-
-/* Experience on the front page: the three latest roles as rows, beside the best result. */
-.xp-door{display:grid; grid-template-columns:minmax(0,1fr) 300px; gap:26px; padding:20px 20px 20px 30px; align-items:stretch}
-.xrows{display:flex; flex-direction:column; justify-content:center}
-.xrow, .plist a{display:grid; align-items:center; text-decoration:none; border-radius:10px; transition:background-color .25s}
-.xrow{position:relative; grid-template-columns:150px minmax(0,1fr) 30px; gap:20px; padding:17px 10px}
-.xrow + .xrow::before{content:""; position:absolute; left:0; right:0; top:0; border-top:1px solid var(--line)}
-.plist li + li{border-top:1px solid var(--line)}
-.xrow > i, .plist a > i{justify-self:end; width:30px; height:30px; border-radius:50%; display:grid; place-items:center; box-shadow:inset 0 0 0 1px var(--line);
+/* Front page (short): one square per section of the menu. The name opens the page, a row opens a part of it. */
+.squares{display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:24px}
+.bubble.square{padding:0; display:flex; flex-direction:column; transition:transform .45s var(--spring), box-shadow .35s var(--ease-out), opacity .6s var(--ease-out)}
+.square-head{display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:end; row-gap:18px; padding:30px 26px 22px 30px; text-decoration:none}
+.square-head .ix-k{grid-column:1 / -1}
+.square-t{font:400 2.3rem/1 var(--display); letter-spacing:-.01em}
+.square-head > i{font-style:normal; width:38px; height:38px; border-radius:50%; display:grid; place-items:center; box-shadow:inset 0 0 0 1px var(--line);
   transition:background-color .25s, color .25s, box-shadow .25s, transform .35s var(--spring)}
-.xrow .row-main, .plist-main{transition:transform .35s var(--ease-out)}
+.square-rows{list-style:none; margin:0; padding:0 30px 14px}
+.square-rows li{border-top:1px solid var(--line)}
+.square-rows a{display:grid; grid-template-columns:minmax(0,1fr) auto 16px; align-items:center; gap:10px; margin:0 -14px; padding:12px 12px 12px 14px; border-radius:10px;
+  text-decoration:none; font-size:.98rem; transition:background-color .25s}
+.square-rows a > span{transition:transform .35s var(--ease-out)}
+.square-rows em{font:500 .72rem/1 var(--mono); font-style:normal; letter-spacing:.06em; color:var(--muted)}
+.square-rows i{grid-column:3; font-style:normal; justify-self:end; color:color-mix(in srgb, var(--muted) 70%, transparent); transition:transform .35s var(--spring), color .25s}
 @media (hover:hover){
-  .xrow:hover, .plist a:hover{background:color-mix(in srgb, var(--fg) 4%, transparent)}
-  .xrow:hover > i, .plist a:hover > i{background:var(--fg); color:var(--bg); box-shadow:none; transform:translateX(3px)}
-  .xrow:hover .row-main, .plist a:hover .plist-main{transform:translateX(6px)}
-  .xrow:hover b, .plist a:hover b{text-decoration:underline; text-underline-offset:4px}
+  .bubble.square:hover{transform:translateY(-4px); box-shadow:0 0 0 1px var(--line), 0 26px 40px -28px rgba(19,34,46,.5)}
+  .square-head:hover > i{background:var(--fg); color:var(--bg); box-shadow:none; transform:translateX(3px)}
+  .square-rows a:hover{background:color-mix(in srgb, var(--fg) 5%, transparent)}
+  .square-rows a:hover > span{transform:translateX(4px)}
+  .square-rows a:hover i{transform:translateX(3px); color:var(--fg)}
 }
-a.rk-tile.xp-feat{margin:0; text-decoration:none; transition:transform .45s var(--spring), box-shadow .35s var(--ease-out)}
-.xp-feat .rk-line{display:block; font-size:.8rem}
-.xp-go{display:inline-flex; gap:8px; align-items:center; margin-top:12px; font:500 .9rem/1 var(--display); color:var(--bg)}
+
+/* Rows of the project lists: the arrow at the end, the lift under the pointer. */
+.plist a{display:grid; align-items:center; text-decoration:none; border-radius:10px; transition:background-color .25s}
+.plist li + li{border-top:1px solid var(--line)}
+.plist a > i{font-style:normal; justify-self:end; width:30px; height:30px; border-radius:50%; display:grid; place-items:center; box-shadow:inset 0 0 0 1px var(--line);
+  transition:background-color .25s, color .25s, box-shadow .25s, transform .35s var(--spring)}
+.plist-main{transition:transform .35s var(--ease-out)}
 @media (hover:hover){
-  a.rk-tile.xp-feat:hover{transform:translateY(-4px); box-shadow:0 22px 34px -22px rgba(19,34,46,.7)}
-  .xp-feat:hover .xp-go i{transform:translateX(4px)}
+  .plist a:hover{background:color-mix(in srgb, var(--fg) 4%, transparent)}
+  .plist a:hover > i{background:var(--fg); color:var(--bg); box-shadow:none; transform:translateX(3px)}
+  .plist a:hover .plist-main{transform:translateX(6px)}
+  .plist a:hover b{text-decoration:underline; text-underline-offset:4px}
 }
 
 /* Projects page: one bubble per group. Its picture, name and intro stay beside the list while the list scrolls. */
@@ -1411,22 +1340,15 @@ a.rk-tile.xp-feat{margin:0; text-decoration:none; transition:transform .45s var(
 :root.phone .sec-stack{gap:18px}
 :root.phone .about-text h2.mid{font-size:1.75rem}
 :root.phone main.home .row.ix > .wrap{padding-block:20px}
-:root.phone .ix-head{gap:12px; margin-bottom:14px}
-:root.phone .ix-head h2{font-size:1.9rem}
-:root.phone .ix-all{width:38px; min-height:38px; padding:0}
-:root.phone .ix-all span{display:none}
-:root.phone .ix-all i{margin-left:0}
-:root.phone .ix-two{grid-template-columns:minmax(0,1fr); gap:18px}
-:root.phone .ix-more{margin-top:18px}
-:root.phone .about-door{padding:26px 20px 22px; gap:18px}
-:root.phone .door-say{font-size:1.3rem}
-:root.phone .mapdoor-cap{padding:4px 20px 22px}
-:root.phone .mapdoor-t{font-size:1.3rem}
-:root.phone .mapdoor-cap .label{letter-spacing:.05em}
-:root.phone .mapdoor .dgo{margin-top:10px}
-:root.phone .xp-door{grid-template-columns:minmax(0,1fr); gap:14px; padding:10px 12px 14px}
-:root.phone .xrow{grid-template-columns:minmax(0,1fr) 30px; gap:4px 12px; padding:14px 6px}
-:root.phone .xrow .label{grid-column:1 / -1}
+/* Phone: the squares stack. Symbol, number and name share one line; the rows stay full width, easy to tap. */
+:root.phone .squares{grid-template-columns:minmax(0,1fr); gap:14px}
+:root.phone .bubble.square{padding:0}
+:root.phone .square-head{grid-template-columns:auto minmax(0,1fr) auto; align-items:center; column-gap:12px; padding:16px 16px 14px 20px}
+:root.phone .square-head .ix-k{grid-column:auto}
+:root.phone .square-t{font-size:1.6rem}
+:root.phone .square-head > i{width:32px; height:32px}
+:root.phone .square-rows{padding:0 20px 8px}
+:root.phone .square-rows a{margin:0 -10px; padding:11px 8px 11px 10px}
 :root.phone .bubble.pgroup{grid-template-columns:minmax(0,1fr); gap:16px; padding:18px 16px 12px}
 :root.phone .pgroup-side{position:static}
 :root.phone .pgroup-side h2{font-size:1.6rem}

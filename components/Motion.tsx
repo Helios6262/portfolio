@@ -11,9 +11,9 @@ import { usePathname } from "next/navigation";
 import { useEffect } from "react";
 
 const TARGETS = [
-  ".ix-head", ".row h2", ".col-head", ".tile", ".pcard", ".card", ".about-card", ".rows", ".side > :last-child", ".shelf .shelf-info", ".away",
+  ".row h2", ".col-head", ".tile", ".card", ".about-card", ".rows", ".side > :last-child", ".shelf .shelf-info", ".away",
   ".sheet-head", ".view-grid > *", ".metrics", ".media figure", ".contact", ".part", ".own",
-  ".dcard", ".xp-door", ".pgroup-side", ".plist", ".svc-body", ".svc-media",
+  ".square", ".pgroup-side", ".plist", ".svc-body", ".svc-media",
 ].join(",");
 const PICTURES = "main img";
 const NUMBERS = ".metric .val, .rk-num, .svc-nums dt";

@@ -881,11 +881,26 @@ a.away-tile{text-decoration:none; color:inherit; cursor:pointer}
 .dm-full:hover{background:#fff; transform:translateY(-1px) scale(1.04)}
 .dm-full:active{transform:scale(.94)}
 .dm-full:focus-visible{outline:2px solid #ffc46e; outline-offset:2px}
-.dm-tap{position:absolute; left:50%; bottom:62px; translate:-50% 0; padding:10px 16px; border-radius:999px; pointer-events:none;
-  background:rgba(244,240,232,.95); color:#0b1015; font:500 .85rem/1 var(--display); box-shadow:0 10px 24px -10px #000;
-  animation:dm-tap 2.6s var(--ease-out) 1.5s infinite}
-@keyframes dm-tap{0%,70%,100%{transform:none} 80%{transform:scale(1.06)} 90%{transform:none}}
-.dm.touch:not(.full) .dm-stage{cursor:pointer}
+/* The quiet guide: one line, fades in once, fades out at the first touch. A small two-dot glyph drifts (drag) or breathes (pinch). */
+.dm-guide{position:absolute; left:0; right:0; margin:0 auto; width:max-content; bottom:58px; display:flex; align-items:center; gap:10px; padding:9px 15px 9px 12px;
+  border-radius:999px; pointer-events:none; white-space:nowrap; background:rgba(10,14,19,.55); border:1px solid rgba(255,255,255,.07);
+  -webkit-backdrop-filter:blur(10px); backdrop-filter:blur(10px); color:rgba(236,232,224,.86); font:400 .8rem/1 var(--display); letter-spacing:.01em;
+  opacity:0; transform:translateY(6px); transition:opacity 1.2s var(--ease-out), transform 1.2s var(--ease-out)}
+.dm-guide.lit{opacity:1; transform:none}
+.dm-stage.two .dm-guide{bottom:96px}
+:root.phone .dm-guide{font-size:.74rem; padding:8px 13px 8px 10px; gap:8px}
+.dm-guide i{position:relative; width:22px; height:14px; flex:none}
+.dm-guide b{position:absolute; top:4px; left:4px; width:6px; height:6px; border-radius:50%; background:rgba(255,236,200,.85);
+  box-shadow:0 0 0 3px rgba(255,214,150,.14); animation:dm-drag 2.8s ease-in-out infinite}
+.dm-guide b + b{display:none}
+.dm-guide i.pinch b + b{display:block}
+.dm-guide i.pinch b{left:8px; animation:dm-pinch-a 2.8s ease-in-out infinite}
+.dm-guide i.pinch b + b{animation-name:dm-pinch-b}
+@keyframes dm-drag{0%,100%{transform:translateX(0)} 50%{transform:translateX(10px)}}
+@keyframes dm-pinch-a{0%,100%{transform:translateX(-1px)} 50%{transform:translateX(-7px)}}
+@keyframes dm-pinch-b{0%,100%{transform:translateX(1px)} 50%{transform:translateX(7px)}}
+.dm-pin span{transition:opacity .3s var(--ease-out), transform .3s var(--ease-out), color .9s, text-shadow .9s}
+.dm-pin.look span{color:#fff; text-shadow:0 0 8px #000, 0 0 3px #000, 0 0 14px rgba(255,214,150,.6)}
 :root .dm.full .dm-top{right:16px; top:16px}
 :root .dm.full .dm-btn{width:44px; height:44px; font-size:1.25rem}
 :root .dm.full .dm-bottom{left:14px; right:14px; bottom:14px}
@@ -938,7 +953,7 @@ html.dm-locked, html.dm-locked body{overflow:hidden}
 :root.phone .dm-pin.hub span{font-size:.8rem}
 :root.phone .dm-foot{flex-direction:column; gap:6px; padding:0 4px}
 :root.phone .dm-how-text{padding:0 4px}
-@media (prefers-reduced-motion:reduce){ .dm-card.show, .dm-btn, .dm-full, .dm-tap, .dm-how-text, .model3d-hint.tap, .m3d-btn{animation:none} }
+@media (prefers-reduced-motion:reduce){ .dm-card.show, .dm-btn, .dm-full, .dm-guide b, .dm-how-text, .model3d-hint.tap, .m3d-btn{animation:none} }
 
 /* ---- More engaging front page (Dec 2026): cards that look like you can open them, no empty boxes ---- */
 .pcards{display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:28px; margin-top:44px}
@@ -1079,7 +1094,6 @@ span.dm-crumb{cursor:default}
 .dm-crumb{flex:none}
 :root.phone .dm-trail{right:104px; -webkit-mask-image:linear-gradient(90deg,#000 85%,transparent); mask-image:linear-gradient(90deg,#000 85%,transparent)}
 :root.phone .dm-where{display:none}
-:root.phone .dm-tap{bottom:auto; top:44%}
 
 /* 3D globe and the cursor line (map round 2) */
 .dm-globe, .dm-over{pointer-events:none}

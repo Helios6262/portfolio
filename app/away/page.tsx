@@ -11,13 +11,13 @@ export default function AwayPage() {
   return (
     <main className="row page darkroom">
       <div className="wrap">
-        <Link className="back" href="/#away">← Back to portfolio</Link>
+        <Link className="back" href="/interests/">← Interests</Link>
         <div className="dr-head">
           <h1 className="page-title">Away from the desk</h1>
           <p>What I do when I am not building batteries. Pick one and step in.</p>
         </div>
         <AwayGallery groups={site.away.groups} />
-        <NextUp next={{ href: "/#contact", label: "Get in touch", kicker: "Say hello" }} />
+        <NextUp back={{ href: "/interests/", label: "Interests", kicker: "Back · 04" }} next={{ href: "/#contact", label: "Get in touch", kicker: "Say hello" }} />
       </div>
     </main>
   );

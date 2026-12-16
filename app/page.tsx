@@ -5,14 +5,11 @@ import { Photo } from "@/components/Photo";
 import { Rich } from "@/components/Rich";
 import { Bookshelf } from "@/components/Bookshelf";
 import { AwayStrip } from "@/components/AwayStrip";
-import { PlacesMap } from "@/components/PlacesMap";
 import { Showcase, type Slide } from "@/components/Showcase";
 import { SectionRail } from "@/components/SectionRail";
 import { ProjectCards } from "@/components/ProjectCards";
-import { AboutCard } from "@/components/AboutCard";
-import { RoleRow } from "@/components/Roles";
-import { Education } from "@/components/Education";
-import { Results } from "@/components/Results";
+import { IndexHead } from "@/components/IndexHead";
+import { MapDoor } from "@/components/MapDoor";
 import { ContactPanel } from "@/components/ContactPanel";
 
 // The first screen: a slideshow of what I have designed, live in 3D, in the order of site.showcase.
@@ -22,13 +19,18 @@ const slides: Slide[] = site.showcase.flatMap((sc) => {
   return [];
 });
 
+const RAIL: [string, string][] = [["top", "Top"], ...site.sections.map((s) => [s.id, s.title] as [string, string]), ["contact", "Contact"]];
+
+// The front page is the index of the site: the first screen, then one numbered block per section of the menu.
+// Each block shows the best of its section and opens the section's own page.
 export default function Home() {
-  const { hero, experience, results, shelf, away } = site;
-  // The 3 latest roles show; the rest open under "Show all", so the page stays short.
-  const top = experience.entries.slice(0, 3), rest = experience.entries.slice(3);
+  const { hero, about, experience, results, shelf, away } = site;
+  const sec = (id: string) => site.sections.find((s) => s.id === id)!;
+  const total = collections.reduce((n, c) => n + c.projects.length, 0);
+  const feature = results.rows.find((r) => "feature" in r && r.feature);
   return (
     <main className="home">
-      <SectionRail />
+      <SectionRail sections={RAIL} />
       <section className="row hero">
         <div className="wrap">
           <div className="hero-grid">
@@ -41,7 +43,7 @@ export default function Home() {
                 <Rich text={hero.intro} />
               </p>
               <div className="actions">
-                <Link className="btn solid go" href="/#projects">View projects <i aria-hidden="true">→</i></Link>
+                <Link className="btn solid go" href="/projects/">View projects <i aria-hidden="true">→</i></Link>
                 <Link className="btn" href="/#contact">Get in touch</Link>
               </div>
             </div>
@@ -49,77 +51,69 @@ export default function Home() {
         </div>
       </section>
 
-      <section className="row" id="projects">
+      <section className="row ix" id="projects">
         <div className="wrap">
-          <h2 className="center mid">My projects</h2>
+          <IndexHead {...sec("projects")} all={`All ${total} projects`} />
           <ProjectCards />
         </div>
       </section>
 
-      <section className="row" id="map">
+      <section className="row ix" id="about">
         <div className="wrap">
-          <PlacesMap title={site.places.title} items={site.places.items} sponsors={site.sponsors} />
+          <IndexHead {...sec("about")} all="More about me" />
+          <div className="ix-two">
+            <Link className="bubble dcard about-door" href="/about/">
+              <p className="door-say"><Rich text={sec("about").say} /></p>
+              <dl className="door-facts">
+                {about.facts.map((f) => <div key={f.k}><dt>{f.k}</dt><dd>{f.v}</dd></div>)}
+                <div><dt>Languages</dt><dd>{about.languages.map((l) => l.name).join(" · ")}</dd></div>
+              </dl>
+              <span className="dgo" aria-hidden="true">About me <i>→</i></span>
+            </Link>
+            <MapDoor title={site.places.title} items={site.places.items} />
+          </div>
         </div>
       </section>
 
-      <section className="row" id="about">
+      <section className="row ix" id="experience">
         <div className="wrap">
-          <AboutCard />
-        </div>
-      </section>
-
-      <section className="row" id="experience">
-        <div className="wrap">
-          <div className={`side bubble${experience.images.some((im) => im.image) ? "" : " solo"}`}>
-            <div>
-              <h2 className="mid">Work experience</h2>
-              <div className="rows">
-                {top.map((e) => <RoleRow e={e} key={e.title + e.dates} />)}
-                {rest.length > 0 && (
-                  <details className="more-roles">
-                    <summary><span className="btn small">Show all {experience.entries.length} roles</span></summary>
-                    {rest.map((e) => <RoleRow e={e} key={e.title + e.dates} />)}
-                  </details>
-                )}
-              </div>
+          <IndexHead {...sec("experience")} all="All roles and results" />
+          <div className="bubble xp-door">
+            <div className="xrows">
+              {experience.entries.slice(0, 3).map((e) => (
+                <Link className="xrow" href={`/experience/#${e.id}`} key={e.id}>
+                  <span className="label"><Rich text={e.dates} /></span>
+                  <span className="row-main">
+                    <b><Rich text={e.title} /></b>
+                    <span><Rich text={e.org} /></span>
+                  </span>
+                  <i aria-hidden="true">→</i>
+                </Link>
+              ))}
             </div>
-            {experience.images.some((im) => im.image) && (
-              <div className="photos">
-                {experience.images.filter((im) => im.image).slice(0, 1).map((im, i) => (
-                  <Photo key={i} className="tall" src={im.image} hint={im.hint} alt="" />
-                ))}
-              </div>
+            {results.show && feature && (
+              <Link className="rk-tile feature xp-feat" href="/experience/#results">
+                <span className="rk-ev">{feature.event} <i>{feature.year}</i></span>
+                <b className="rk-big w"><span className="rk-star" aria-hidden>★</span>{feature.big}</b>
+                <span className="rk-what">{feature.what}</span>
+                <span className="rk-line">{results.summary}</span>
+                <span className="xp-go" aria-hidden="true">All results <i>→</i></span>
+              </Link>
             )}
           </div>
         </div>
       </section>
 
-      <section className="row" id="education">
+      <section className="row ix" id="interests">
         <div className="wrap">
-          <Education />
-        </div>
-      </section>
-
-      {results.show && (
-        <section className="row" id="results">
-          <div className="wrap">
-            <Results />
+          <IndexHead {...sec("interests")} all="Interests page" />
+          <div className="sec-stack">
+            <div className="bubble">
+              <h2 className="mid">On my shelf</h2>
+              <Bookshelf books={shelf} />
+            </div>
+            <AwayStrip tags={away.tags} groups={away.groups} />
           </div>
-        </section>
-      )}
-
-      <section className="row" id="shelf">
-        <div className="wrap">
-          <div className="bubble">
-            <h2 className="mid">On my shelf</h2>
-            <Bookshelf books={shelf} />
-          </div>
-        </div>
-      </section>
-
-      <section className="row" id="away">
-        <div className="wrap">
-          <AwayStrip tags={away.tags} groups={away.groups} />
         </div>
       </section>
 

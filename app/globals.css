@@ -1265,3 +1265,197 @@ strong.hi{font-weight:600; color:var(--fg); text-decoration:underline; text-deco
 :root.phone .langs li:last-child{padding-bottom:0}
 :root.phone .langs b{font-size:1.25rem}
 :root.phone .langs small{grid-column:1 / -1; margin-top:2px}
+
+/* ===== Sections (16 Dec): the front page is a numbered index, and each menu item has its own page ===== */
+
+/* Menu: the page you are on shows its symbol. The names glide when the symbol makes room (components/Nav.tsx). */
+.menu a .menu-t{display:inline-block; transition:transform .45s cubic-bezier(.3,1.25,.5,1)}
+.menu-ic{display:inline-flex; animation:ic-in .5s var(--spring) backwards}
+@keyframes ic-in{from{opacity:0; transform:scale(.3) rotate(-30deg)}}
+@media (prefers-reduced-motion:reduce){ .menu-ic{animation:none} .menu a .menu-t{transition:none} }
+
+/* A section page: symbol and number, a big title, one large line, then its blocks one under the other. */
+.sec > .wrap{padding-block:56px 72px}
+.phead{display:flex; flex-direction:column; gap:16px; margin-bottom:46px}
+.phead-k, .ix-k{display:inline-flex; align-items:center; gap:9px; font:500 .78rem/1 var(--mono); letter-spacing:.14em; color:var(--muted)}
+.phead-k .sec-ic, .ix-k .sec-ic{color:var(--fg)}
+.phead h1{font-size:4.6rem; line-height:1; letter-spacing:-.015em}
+.phead-say{font:400 1.9rem/1.25 var(--display); color:var(--muted); max-width:780px; text-wrap:balance}
+.phead-say strong.hi{font-weight:400}
+.phead > *{animation:rise-in .9s var(--ease-out) backwards}
+.phead > :nth-child(2){animation-delay:.08s}
+.phead > :nth-child(3){animation-delay:.18s}
+.sec-stack{display:flex; flex-direction:column; gap:30px}
+.about-text h2.mid{font-size:2.4rem; margin-bottom:8px}
+
+/* Front page: one numbered block per section. */
+main.home .row.ix > .wrap{padding-block:34px}
+.ix-head{display:flex; align-items:center; gap:16px; margin-bottom:22px}
+.ix-head h2{font-size:2.4rem}
+.ix-head h2 a{text-decoration:none}
+.ix-all{margin-left:auto}
+.ix .pcards{margin-top:0}
+.ix-two{display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:28px}
+
+/* Doors: cards on the front page that open a section's page. They lift like the project cards. */
+.dcard{display:flex; flex-direction:column; text-decoration:none; color:inherit;
+  transition:transform .45s var(--spring), box-shadow .35s var(--ease-out), opacity .6s var(--ease-out)}
+.dcard:active{transform:scale(.985)}
+.dgo{display:inline-flex; align-items:center; gap:8px; align-self:flex-start; height:42px; padding:0 18px; border-radius:999px; white-space:nowrap;
+  background:var(--fg); color:var(--bg); font:500 .9rem/1 var(--display); transition:background-color .25s, gap .35s var(--spring)}
+.dgo i, .xp-go i, .xrow > i, .plist a > i{font-style:normal; display:inline-block; transition:transform .35s var(--spring)}
+@media (hover:hover){
+  .dcard:hover{transform:translateY(-6px); box-shadow:0 0 0 1px var(--fg), 0 28px 40px -26px rgba(19,34,46,.55)}
+  .dcard:hover .dgo{background:var(--accent); gap:12px}
+  .dcard:hover .dgo i{transform:translateX(3px)}
+}
+.about-door{padding:40px 40px 34px; gap:22px}
+.door-say{font:400 1.55rem/1.3 var(--display); max-width:none; text-wrap:balance}
+.door-say strong.hi{font-weight:500}
+.door-facts{margin:0; display:flex; flex-direction:column}
+.door-facts div{display:grid; grid-template-columns:6.5em minmax(0,1fr); gap:12px; padding:10px 0; border-top:1px solid var(--line)}
+.door-facts dt{font:500 .7rem/1.6 var(--mono); letter-spacing:.09em; text-transform:uppercase; color:var(--muted)}
+.door-facts dd{margin:0; font-size:.95rem}
+.about-door .dgo{margin-top:auto}
+
+/* The map door: the world at night as a still, a light on each place, the route between them. */
+.mapdoor{border-radius:var(--r); overflow:hidden; background:#0a0f14; color:#e9eef2; box-shadow:var(--bubble-shadow)}
+.mapdoor-pic{position:relative; width:100%; overflow:hidden; background:#06090d url(/map/deep/world@4.webp) no-repeat}
+.mapdoor-pic::after{content:""; position:absolute; inset:0; pointer-events:none; background:linear-gradient(transparent 70%, #0a0f14)}
+.mapdoor-pic svg{position:absolute; inset:0; width:100%; height:100%}
+.mapdoor-pic path{fill:none; stroke:rgba(255,196,110,.5); stroke-width:1; vector-effect:non-scaling-stroke}
+.mapdoor-pic i{position:absolute; z-index:1; width:6px; height:6px; margin:-3px 0 0 -3px; border-radius:50%; background:#ffe2b4; box-shadow:0 0 9px 2px rgba(255,196,110,.75)}
+.mapdoor-pic i::after{content:""; position:absolute; inset:-8px; border-radius:50%; border:1px solid rgba(255,214,150,.75); opacity:0;
+  animation:mapdoor-ring 4.2s ease-out infinite; animation-delay:inherit}
+@keyframes mapdoor-ring{0%{opacity:.85; transform:scale(.35)} 55%,100%{opacity:0; transform:scale(1.5)}}
+.mapdoor-cap{display:flex; flex-direction:column; gap:6px; padding:6px 40px 34px; margin-top:auto}
+.mapdoor-t{font:400 1.55rem/1.15 var(--display); color:#f6f2ea}
+.mapdoor-cap .label{color:#93a3ad}
+.mapdoor .dgo{background:#f4f0e8; color:#0b1015; margin-top:14px}
+@media (hover:hover){ .mapdoor:hover{box-shadow:0 0 0 1px #0a0f14, 0 28px 40px -26px rgba(19,34,46,.7)} .mapdoor:hover .dgo{background:#ffc46e} }
+@media (prefers-reduced-motion:reduce){ .mapdoor-pic i::after{animation:none} }
+
+/* Experience on the front page: the three latest roles as rows, beside the best result. */
+.xp-door{display:grid; grid-template-columns:minmax(0,1fr) 300px; gap:26px; padding:20px 20px 20px 30px; align-items:stretch}
+.xrows{display:flex; flex-direction:column; justify-content:center}
+.xrow, .plist a{display:grid; align-items:center; text-decoration:none; border-radius:10px; transition:background-color .25s}
+.xrow{position:relative; grid-template-columns:150px minmax(0,1fr) 30px; gap:20px; padding:17px 10px}
+.xrow + .xrow::before{content:""; position:absolute; left:0; right:0; top:0; border-top:1px solid var(--line)}
+.plist li + li{border-top:1px solid var(--line)}
+.xrow > i, .plist a > i{justify-self:end; width:30px; height:30px; border-radius:50%; display:grid; place-items:center; box-shadow:inset 0 0 0 1px var(--line);
+  transition:background-color .25s, color .25s, box-shadow .25s, transform .35s var(--spring)}
+.xrow .row-main, .plist-main{transition:transform .35s var(--ease-out)}
+@media (hover:hover){
+  .xrow:hover, .plist a:hover{background:color-mix(in srgb, var(--fg) 4%, transparent)}
+  .xrow:hover > i, .plist a:hover > i{background:var(--fg); color:var(--bg); box-shadow:none; transform:translateX(3px)}
+  .xrow:hover .row-main, .plist a:hover .plist-main{transform:translateX(6px)}
+  .xrow:hover b, .plist a:hover b{text-decoration:underline; text-underline-offset:4px}
+}
+a.rk-tile.xp-feat{margin:0; text-decoration:none; transition:transform .45s var(--spring), box-shadow .35s var(--ease-out)}
+.xp-feat .rk-line{display:block; font-size:.8rem}
+.xp-go{display:inline-flex; gap:8px; align-items:center; margin-top:12px; font:500 .9rem/1 var(--display); color:var(--bg)}
+@media (hover:hover){
+  a.rk-tile.xp-feat:hover{transform:translateY(-4px); box-shadow:0 22px 34px -22px rgba(19,34,46,.7)}
+  .xp-feat:hover .xp-go i{transform:translateX(4px)}
+}
+
+/* Projects page: one bubble per group. Its picture, name and intro stay beside the list while the list scrolls. */
+.bubble.pgroup{display:grid; grid-template-columns:270px minmax(0,1fr); gap:44px; padding:34px 36px 30px; align-items:start; overflow:visible}
+.pgroup-side{position:sticky; top:92px; display:flex; flex-direction:column; gap:8px; align-items:flex-start}
+.pgroup-cover{position:relative; display:block; width:100%; aspect-ratio:4/3; border-radius:16px; overflow:hidden; background:var(--fg); margin-bottom:12px; text-decoration:none}
+.pgroup-cover img{position:absolute; inset:0; width:100%; height:100%; object-fit:cover; transition:transform .8s var(--ease-out)}
+.pgroup-cover.blank{background:linear-gradient(160deg, #18303f 0%, var(--fg) 70%); display:grid; place-items:end start; padding:14px 22px}
+.pgroup-cover.blank b{font:300 5.6rem/.9 var(--display); color:#e9eef2; letter-spacing:-.03em; transition:transform .6s var(--ease-out)}
+.pgroup-side h2{font-size:1.9rem; line-height:1.1}
+.pgroup-side h2 a{text-decoration:none}
+.pgroup-side p{font-size:.95rem; line-height:1.5; color:var(--muted); margin:6px 0 12px}
+@media (hover:hover){ .pgroup-cover:hover img{transform:scale(1.05)} .pgroup-cover.blank:hover b{transform:translateX(6px)} .pgroup-side h2 a:hover{text-decoration:underline; text-underline-offset:5px; text-decoration-thickness:1px} }
+.plist{list-style:none; margin:0; padding:0}
+.plist a{grid-template-columns:minmax(0,1fr) auto 30px; gap:16px; padding:14px 10px}
+.plist-main{display:flex; flex-direction:column; gap:2px; min-width:0}
+.plist-main b{font:500 1.08rem/1.3 var(--display)}
+.plist-main > span{font-size:.92rem; line-height:1.45; color:var(--muted)}
+.plist .tag{margin-left:10px; vertical-align:middle; font-size:.6rem; padding:3px 6px; font-weight:400; white-space:nowrap}
+.plist a > .label{text-align:right; max-width:11em}
+
+/* Experience page: roles in groups. */
+.roles .role-group{margin-top:26px}
+.roles .role-group > h3{margin:0 0 0 10px; color:var(--muted)}
+.roles .rows{margin-top:8px}
+
+/* Service (About page): what I did in one large line, a few figures, the pictures beside it. */
+.svc-card{display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:44px; margin-top:24px; align-items:start}
+.svc-card + .svc-card{border-top:1px solid var(--line); padding-top:34px; margin-top:34px}
+.svc-body{display:flex; flex-direction:column; gap:6px}
+.svc-body h3{font:400 2.1rem/1.1 var(--display); margin-top:10px}
+.svc-org{color:var(--muted); font-size:.95rem}
+.svc-say{font:400 1.5rem/1.3 var(--display); margin-top:18px; text-wrap:balance}
+.svc-say strong.hi{font-weight:500}
+.svc-nums{display:flex; flex-wrap:wrap; row-gap:14px; margin:26px 0 4px}
+.svc-nums div{padding:2px 24px; border-left:1px solid var(--line); min-width:0}
+.svc-nums div:first-child{padding-left:0; border-left:0}
+.svc-nums dt{font:300 2.3rem/1 var(--display); letter-spacing:-.02em; font-variant-numeric:tabular-nums}
+.svc-nums dd{margin:8px 0 0; font-size:.82rem; line-height:1.35; color:var(--muted)}
+.svc-text{font-size:.95rem; color:var(--muted); margin-top:16px}
+.entry-media.svc-media{margin-top:0}
+.svc-media img, .svc-media video{border:0; border-radius:10px}
+
+/* Footer: the five pages first, the pages inside them smaller. */
+.foot-links.sub{gap:4px 18px; margin-top:-6px}
+.foot-links.sub a{font-size:.86rem}
+
+/* Phone */
+:root.phone .sec > .wrap{padding-block:30px 48px}
+:root.phone .phead{gap:12px; margin-bottom:26px}
+:root.phone .phead h1{font-size:3rem}
+:root.phone .phead-say{font-size:1.4rem}
+:root.phone .sec-stack{gap:18px}
+:root.phone .about-text h2.mid{font-size:1.75rem}
+:root.phone main.home .row.ix > .wrap{padding-block:20px}
+:root.phone .ix-head{gap:12px; margin-bottom:14px}
+:root.phone .ix-head h2{font-size:1.9rem}
+:root.phone .ix-all{width:38px; min-height:38px; padding:0}
+:root.phone .ix-all span{display:none}
+:root.phone .ix-all i{margin-left:0}
+:root.phone .ix-two{grid-template-columns:minmax(0,1fr); gap:18px}
+:root.phone .about-door{padding:26px 20px 22px; gap:18px}
+:root.phone .door-say{font-size:1.3rem}
+:root.phone .mapdoor-cap{padding:4px 20px 22px}
+:root.phone .mapdoor-t{font-size:1.3rem}
+:root.phone .mapdoor-cap .label{letter-spacing:.05em}
+:root.phone .mapdoor .dgo{margin-top:10px}
+:root.phone .xp-door{grid-template-columns:minmax(0,1fr); gap:14px; padding:10px 12px 14px}
+:root.phone .xrow{grid-template-columns:minmax(0,1fr) 30px; gap:4px 12px; padding:14px 6px}
+:root.phone .xrow .label{grid-column:1 / -1}
+:root.phone .bubble.pgroup{grid-template-columns:minmax(0,1fr); gap:16px; padding:18px 16px 12px}
+:root.phone .pgroup-side{position:static}
+:root.phone .pgroup-side h2{font-size:1.6rem}
+:root.phone .plist a{grid-template-columns:minmax(0,1fr) 30px; gap:4px 12px; padding:13px 4px}
+:root.phone .plist a > .label{grid-row:1; grid-column:1; text-align:left; max-width:none}
+:root.phone .plist-main{grid-row:2; grid-column:1}
+:root.phone .plist a > i{grid-row:1 / span 2; grid-column:2}
+:root.phone .roles .role-group > h3{margin-left:6px}
+:root.phone .svc-card{grid-template-columns:minmax(0,1fr); gap:22px; margin-top:16px}
+:root.phone .svc-body h3{font-size:1.7rem}
+:root.phone .svc-say{font-size:1.25rem}
+:root.phone .svc-nums{flex-wrap:nowrap}
+:root.phone .svc-nums div{padding:2px 12px}
+:root.phone .svc-nums dt{font-size:1.6rem}
+:root.phone .svc-nums dd{font-size:.78rem}
+
+/* About card with no portrait yet (computer): the languages stand beside the story instead of leaving that side empty. */
+.about-story{display:flex; flex-direction:column; gap:18px; min-width:0}
+.about-card.solo .about-text{display:grid; grid-template-columns:minmax(0,1fr) 270px; gap:56px; align-items:start}
+.about-card.solo .langs{margin-top:6px; padding:2px 0 2px 34px; border-top:0; border-left:1px solid var(--line)}
+.about-card.solo .langs ul{grid-template-columns:minmax(0,1fr)}
+.about-card.solo .langs li{padding:14px 0; border-left:0; border-top:1px solid var(--line)}
+.about-card.solo .langs li:first-child{border-top:0; padding-top:0}
+.about-card.solo .langs li:last-child{padding-bottom:0}
+:root.phone .about-card.solo .about-text{display:flex; gap:18px; align-items:stretch}
+:root.phone .about-card.solo .langs{margin-top:14px; padding:22px 0 0; border-left:0; border-top:1px solid var(--line)}
+:root.phone .about-card.solo .langs li{padding:12px 0}
+:root.phone .about-card.solo .langs li:first-child{padding-top:0}
+:root.phone .about-card.solo .langs li:last-child{padding-bottom:0}
+
+/* Role and school names read in the page's ink (the text inside them is a span, which had taken the grey of the line under it). */
+.row-main b > span:not(.tag){color:inherit; font-size:inherit}

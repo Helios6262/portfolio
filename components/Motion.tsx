@@ -13,7 +13,7 @@ import { useEffect } from "react";
 const TARGETS = [
   ".row h2", ".col-head", ".tile", ".card", ".about-card", ".rows", ".side > :last-child", ".shelf .shelf-info", ".away",
   ".sheet-head", ".view-grid > *", ".metrics", ".media figure", ".contact", ".part", ".own",
-  ".square", ".pgroup-side", ".plist", ".svc-body", ".svc-media",
+  ".square", ".ogroup", ".svc-body", ".svc-media",
 ].join(",");
 const PICTURES = "main img";
 const NUMBERS = ".metric .val, .rk-num, .svc-nums dt";

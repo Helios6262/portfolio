@@ -1,57 +1,55 @@
 import Link from "next/link";
 import type { Metadata } from "next";
-import { site } from "@/content/site";
 import { collections } from "@/content/projects";
 import { PageHead } from "@/components/PageHead";
 import { NextUp } from "@/components/NextUp";
-import { Rich } from "@/components/Rich";
 import { SectionRail } from "@/components/SectionRail";
+import { ProjectOrbit, type OrbitWin } from "@/components/ProjectOrbit";
 import { doors, section } from "@/lib/sections";
 
 export const metadata: Metadata = { title: "Projects" };
 
 const words = ["no", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine"];
+const two = (i: number) => String(i + 1).padStart(2, "0");
 
-// Every project on one page, under its group. A group's picture and name open the group; a row opens the project.
+// The four groups side by side, so the whole of the work is in view at once. Each group shows its projects
+// as windows on a slowly turning ring: the one in front is named under it, and every window opens its project.
+// The full list of a group is on the group's own page.
 export default function ProjectsPage() {
   const s = section("projects");
   const total = collections.reduce((n, c) => n + c.projects.length, 0);
-  const say = s.say || `**${total} projects** in ${words[collections.length] ?? collections.length} groups. Open a group, or go straight to a project.`;
+  const say = s.say || `**${total} projects** in ${words[collections.length] ?? collections.length} groups. Every window opens one.`;
   return (
     <main className="row page sec">
       <SectionRail sections={[["top", "Top"], ...collections.map((c) => [c.slug, c.title] as [string, string])]} />
       <div className="wrap">
         <PageHead id={s.id} n={s.n} title={s.title} say={say} />
-        <div className="sec-stack">
+        <div className="ogroups">
           {collections.map((c, i) => {
-            const cover = c.tile.image ?? c.projects.find((p) => p.image)?.image ?? null;
-            const n = String(i + 1).padStart(2, "0");
+            const wins: OrbitWin[] = c.projects.map((p, k) => ({
+              href: `/projects/${c.slug}/${p.slug}/`,
+              n: two(k),
+              title: p.title,
+              summary: p.summary,
+              tag: c.filterByGroup ? p.group : null,
+              image: p.image,
+              fig: p.metrics[0]?.value ?? null,
+              figLabel: p.metrics[0]?.label ?? null,
+              model: !!p.model3d,
+            }));
+            // a picture in front at first, where the group has one
+            const start = Math.max(0, c.projects.findIndex((p) => p.image));
+            const count = `${c.projects.length} ${c.projects.length === 1 ? "project" : "projects"}`;
             return (
-              <section className="bubble pgroup" id={c.slug} key={c.slug}>
-                <div className="pgroup-side">
-                  <Link className={`pgroup-cover${cover ? "" : " blank"}`} href={`/projects/${c.slug}/`} aria-label={`Open ${c.title}`}>
-                    {cover ? <img src={cover} alt="" loading="lazy" /> : <b aria-hidden="true">{n}</b>}
-                    {cover && <span className="pcard-n">{n}</span>}
-                  </Link>
+              <section className="bubble ogroup" id={c.slug} key={c.slug}>
+                <header className="ogroup-head">
+                  <span className="ix-k"><span>{two(i)}</span></span>
                   <h2><Link href={`/projects/${c.slug}/`}>{c.title}</Link></h2>
-                  <span className="label">{c.projects.length} {c.projects.length === 1 ? "project" : "projects"}</span>
-                  <p><Rich text={c.intro} /></p>
-                  <Link className="btn small go" href={`/projects/${c.slug}/`}>Open the group <i aria-hidden="true">→</i></Link>
-                </div>
-                <ol className="plist">
-                  {c.projects.map((p) => (
-                    <li key={p.slug}>
-                      <Link href={`/projects/${c.slug}/${p.slug}/`}>
-                        <span className="plist-main">
-                          <b>{p.title}{p.model3d && <span className="tag">3D</span>}</b>
-                          <span><Rich text={p.summary} /></span>
-                        </span>
-                        {c.filterByGroup && <span className="label"><Rich text={p.group} /></span>}
-                        <i aria-hidden="true">→</i>
-                      </Link>
-                    </li>
-                  ))}
-                </ol>
+                  <Link className="btn small go ogroup-all" href={`/projects/${c.slug}/`} aria-label={`${c.title}: all ${count}`}>
+                    <span>All {c.projects.length}</span><i aria-hidden="true">→</i>
+                  </Link>
+                </header>
+                <ProjectOrbit wins={wins} label={`${c.title}: ${count}`} start={start} delay={i * 900} />
               </section>
             );
           })}

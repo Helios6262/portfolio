@@ -8,7 +8,7 @@ import { isScrolling } from "@/lib/scrolling";
 
 // Optional textured board: KiCad's own GLB board surface tessellates with holes, so the board is rebuilt
 // from its outline and wrapped in top and bottom renders from KiCad; the GLB then only carries the parts.
-export type Board3D = { outline: string; top: string; bottom: string; thickness: number };
+export type Board3D = { outline: string; top: string; bottom: string; thickness: number; edge?: string }; // edge: colour of the board's sides
 
 // distance: camera distance as a multiple of the default framing (above 1 shows the model smaller, for long flat parts).
 // active: false pauses drawing (a slideshow keeps hidden slides asleep). autoplay: a model with moving parts opens and
@@ -104,7 +104,7 @@ export function Model3D({ src, poster, alt, board, distance = 1, active = true, 
         const [texTop, texBot] = await Promise.all([tl.loadAsync(board.top), tl.loadAsync(board.bottom)]);
         for (const tx of [texTop, texBot]) { tx.colorSpace = THREE.SRGBColorSpace; tx.anisotropy = renderer.capabilities.getMaxAnisotropy(); }
         const group = new THREE.Group();
-        group.add(new THREE.Mesh(body, new THREE.MeshStandardMaterial({ color: "#1c3d2a", roughness: 0.7 })));
+        group.add(new THREE.Mesh(body, new THREE.MeshStandardMaterial({ color: board.edge ?? "#1c3d2a", roughness: 0.7 })));
         const topMesh = new THREE.Mesh(top, new THREE.MeshStandardMaterial({ map: texTop, roughness: 0.55 }));
         topMesh.position.z = t + 0.00002;
         const botMesh = new THREE.Mesh(bot, new THREE.MeshStandardMaterial({ map: texBot, roughness: 0.55, side: THREE.BackSide }));

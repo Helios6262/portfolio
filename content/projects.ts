@@ -33,7 +33,7 @@ export type Project = {
   gallery: string[];      // extra pictures
   model3d: string | null; // path to a .glb file: shows a drag-to-rotate viewer in the hero slot
   model3dDistance?: number; // camera distance multiplier for the viewer (default 1)
-  model3dBoard?: { outline: string; top: string; bottom: string; thickness: number } | null; // textured PCB for the viewer
+  model3dBoard?: { outline: string; top: string; bottom: string; thickness: number; edge?: string } | null; // textured PCB for the viewer
   brief?: string;         // optional shorter text for the page; when missing, the page shows `did`
   explainer?: string | null; // not shown at the moment
   chapters?: Chapter[];      // optional story in numbered steps, shown one at a time on the page
@@ -407,20 +407,19 @@ export const collections: Collection[] = [
       {
         "slug": "discharge-board",
         "title": "Discharge board",
-        "group": "TeR25",
-        "when": "2024–25 season",
-        "role": "TS&LV member, co-designed with Miguel Ozuba, my head of department",
+        "group": "TeR26",
+        "when": "2025–26 season",
+        "role": "Head of High Voltage, co-designed with Miguel Ozuba, then the team's electrical Technical Director",
         "tags": [
           "KiCad",
-          "LTspice",
-          "Aluminium-core PCB",
+                    "Aluminium-core PCB",
           "FS rules"
         ],
-        "summary": "One of the most important safety boards in the car: it drains the high voltage when the car switches off, signals while it is still dangerous and lets anyone measure it safely. All hard-wired, no software.",
+        "summary": "A hard-wired safety board, no software: it drains the high voltage the moment the car shuts down, flags when it is still dangerous and makes it safe to measure. It didn't make it into the car, so we adapted it to the hand cart, where it still works today.",
         "goal": "Make the high-voltage system safe the moment the shutdown circuit opens: below 60 V within the 5 s the rules allow, a signal while it is still above 60 V, and measuring points nobody can get hurt on.",
-        "brief": "Designed it with Miguel Ozuba, my head of department and one of my mentors. Three hard-wired circuits share one aluminium board, and each one was sized against the Formula Student rules for the worst case.",
-        "did": "Designed it with Miguel Ozuba, my head of department and one of my mentors. Three hard-wired circuits share one aluminium board: the discharge circuit, a voltage indicator and the measuring points. Each one was sized against the Formula Student rules for the worst case.",
-        "result": "Built, and still working in the hand cart today: the discharge circuit and the measuring points do their job every time. The voltage indicator never worked (step 2), and the hand cart doesn't need it, because it has no TSAL. A cheap board that shows how we work: follow the rules, protect people, and adapt.",
+        "brief": "Designed it with Miguel Ozuba, then the team's electrical Technical Director and one of my mentors. Three hard-wired circuits on one white aluminium board, each sized against the Formula Student rules for the worst case.",
+        "did": "Designed it with Miguel Ozuba, then the team's electrical Technical Director and one of my mentors. Three hard-wired circuits on one white aluminium board: the discharge circuit, a voltage indicator and the measuring points. Each one was sized against the Formula Student rules for the worst case.",
+        "result": "It didn't work for the car: the voltage indicator, which the car needs, fell short (step 2). Instead of shelving it, we adapted it to the hand cart. The hand cart has no TSAL red state, so it only needs the discharge circuit and the measuring points, and those work perfectly. It has been in there ever since: problem solving, and a little luck, turned it into a board we use every time we charge.",
         "metrics": [],
         "image": "/images/discharge-board/discharge-board-angled.jpg",
         "gallery": [],
@@ -429,22 +428,23 @@ export const collections: Collection[] = [
           "outline": "/models/ter25-discharge-board-outline.json",
           "top": "/models/ter25-discharge-board-top.jpg",
           "bottom": "/models/ter25-discharge-board-bottom.jpg",
-          "thickness": 0.0016
+          "thickness": 0.0016,
+          "edge": "#b9bdc1"
         },
         "stepsTitle": "Three circuits on one board",
         "chapters": [
           {
             "title": "Discharge: empty the capacitors",
             "label": "Discharge",
-            "short": "While the shutdown circuit is on, an optocoupler holds an 800 V MOSFET off. When it opens, the high voltage itself turns the MOSFET on and the capacitors drain through two PTC thermistors. Worst case, the inverters' DC link (840 µF at 403.2 V): below 60 V in 0.40 s, checked in LTspice, against 5 s allowed. Each PTC takes 34 J of its 35 J limit.",
-            "text": "While the shutdown circuit is on, an optocoupler holds an 800 V MOSFET off. The moment it opens, the high voltage itself pulls the gate up (clamped by a 10 V Zener) and the capacitors drain through two PTC thermistors in parallel. Sized for the most demanding case, the DC link of the inverters: 840 µF at 403.2 V, 68 J. By hand, 0.40 s to fall below 60 V; the PTCs are nonlinear, so it was confirmed in an LTspice simulation at 85 °C. The rules allow 5 s. Each PTC takes 34 J per discharge, within the 35 J the datasheet allows three times in a row at 85 °C, and their resistance rises if they overheat, so they can stand the full voltage permanently.",
+            "short": "While the shutdown circuit is on, an optocoupler holds an 800 V MOSFET off. When it opens, the high voltage itself turns the MOSFET on and the capacitors drain through two PTC thermistors. Worst case, the inverters' DC link (840 µF at 403.2 V): below 60 V in 0.40 s, confirmed by the team's LTspice simulation, against 5 s allowed. Each PTC takes 34 J of its 35 J limit.",
+            "text": "While the shutdown circuit is on, an optocoupler holds an 800 V MOSFET off. The moment it opens, the high voltage itself pulls the gate up (clamped by a 10 V Zener) and the capacitors drain through two PTC thermistors in parallel. Sized for the most demanding case, the DC link of the inverters: 840 µF at 403.2 V, 68 J. By hand, 0.40 s to fall below 60 V; the PTCs are nonlinear, so the team confirmed it with an LTspice simulation at 85 °C. The rules allow 5 s. Each PTC takes 34 J per discharge, within the 35 J the datasheet allows three times in a row at 85 °C, and their resistance rises if they overheat, so they can stand the full voltage permanently.",
             "image": "/images/discharge-board/step-1-discharge.jpg"
           },
           {
             "title": "Voltage indicator: tell the car it is still live",
             "label": "Voltage indicator",
-            "short": "A hard-wired current source, same idea as the accumulator's voltage indicator: it should push a steady 2.8 mA through an optocoupler anywhere from 60 V to 403 V, telling the car it is still dangerous. Perfect on paper, but its 5.1 V Zener only got microamps, far too little to hold its voltage, so it never worked.",
-            "text": "Same idea as the voltage indicator in the accumulator: a hard-wired current source. A 47 V Zener sets the threshold, and a transistor with a 5.1 V Zener on its base should push a steady 2.8 mA through an optocoupler from 60 V up to 403 V, giving the low-voltage side (TSAL and dash) a clean signal that the system is still above 60 V. On paper it was perfect. On the board, the 5.1 V Zener is fed through almost 1 MΩ, so it only gets microamps, far below the current it needs to hold its voltage, and the current source never regulated.",
+            "short": "A hard-wired current source, same idea as the accumulator's voltage indicator: it should push a steady 2.8 mA through an optocoupler anywhere from 60 V to 403 V, telling the car it is still dangerous. Perfect on paper, but its 5.1 V Zener only got microamps, far too little to hold its voltage. That is why it couldn't go in the car.",
+            "text": "Same idea as the voltage indicator in the accumulator: a hard-wired current source. A 47 V Zener sets the threshold, and a transistor with a 5.1 V Zener on its base should push a steady 2.8 mA through an optocoupler from 60 V up to 403 V, giving the low-voltage side (TSAL and dash) a clean signal that the system is still above 60 V. On paper it was perfect. On the board, the 5.1 V Zener is fed through almost 1 MΩ, so it only gets microamps, far below the current it needs to hold its voltage, and the current source never regulated. That is why the board couldn't go in the car.",
             "image": "/images/discharge-board/step-2-indicator.jpg"
           },
           {
@@ -455,10 +455,10 @@ export const collections: Collection[] = [
             "image": "/images/discharge-board/step-3-measuring.jpg"
           },
           {
-            "title": "Built in aluminium, fitted to the hand cart",
-            "label": "Aluminium board",
-            "short": "The PTCs get hot, so the board is single-sided on an aluminium core that spreads the heat. High and low voltage are kept apart by a marked gap of at least 5 mm, crossed only by the two optocouplers. It went into the hand cart and is still there.",
-            "text": "The PTCs get hot, so the board is single-sided on an aluminium core that spreads the heat. High and low voltage are kept apart by a marked gap of at least 5 mm, crossed only by the two optocouplers. It went into the hand cart and is still there.",
+            "title": "White aluminium board, second life in the hand cart",
+            "label": "Second life",
+            "short": "The PTCs get hot, so the board was printed in white on an aluminium core that spreads the heat. High and low voltage are kept apart by a marked gap of at least 5 mm, crossed only by the two optocouplers. When it couldn't go in the car, we gave it a second life in the hand cart, and it's still there.",
+            "text": "The PTCs get hot, so the board was printed in white on an aluminium core that spreads the heat. High and low voltage are kept apart by a marked gap of at least 5 mm, crossed only by the two optocouplers. When it couldn't go in the car, we gave it a second life in the hand cart, and it's still there.",
             "image": "/images/discharge-board/step-4-board.jpg"
           }
         ],

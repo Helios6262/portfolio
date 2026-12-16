@@ -23,13 +23,14 @@ export const site = {
   showcase: [
     { project: "ter26-cells-board", kicker: "Designed by me · TeR26", title: "Cells board", distance: 0.62, moving: false, ms: 8000 },
     { project: "composite-container", kicker: "Designed by me · TeR27", title: "25 mm press tooling", distance: 0.8, moving: true, ms: 10000 },
+    { project: "discharge-board", kicker: "With Miguel Ozuba · TeR26", title: "Discharge board", distance: 1.2, moving: false, ms: 8000 },
   ] as { project: string; kicker: string; title: string; distance?: number; moving?: boolean; ms: number }[],
 
   hero: {
     image: null as string | null,
     imageHint: "Your portrait",
     intro:
-      "I'm a final-year industrial engineering student at TECNUN and Head of High Voltage at Tecnun eRacing, where I lead the 9 people behind the electric powertrain of a Formula Student car. Welcome to my portfolio!",
+      "I'm a final-year industrial engineering student at TECNUN and **Head of High Voltage** at Tecnun eRacing, where I lead the **9 people behind the electric powertrain** of a Formula Student car. Welcome to my portfolio!",
   },
 
   about: {
@@ -38,7 +39,7 @@ export const site = {
     imageHint: "Tall photo: you in the workshop",
     paragraphs: [
       "I'm a final-year industrial engineering student at TECNUN – Universidad de Navarra in San Sebastián, graduating in May 2027. I'm a Spanish citizen, based in Guadalajara (Mexico) and in San Sebastián during the academic year.",
-      "At Tecnun eRacing I went, across three cars, from building boards and harnesses to defending a powertrain before judges and owning a new accumulator from cell selection to manufacturing. I want to grow from engineering into management and people leadership.",
+      "At Tecnun eRacing I went, across three cars, from building boards and harnesses to defending a powertrain before judges and **owning a new accumulator** from cell selection to manufacturing. I want to grow from engineering into management and people leadership.",
     ],
     languages: "Spanish (native) · English (bilingual) · French (full professional, 10 years of French-curriculum schooling)",
   },
@@ -53,13 +54,13 @@ export const site = {
         title: "Head of High Voltage",
         org: "Tecnun eRacing · Formula Student electric, car 114",
         dates: "September 2025 to present",
-        text: "I founded the High Voltage department by merging the Tractive System sub-team with the accumulator mechanics area, and I lead its 9 members within a team of about 70. We design, build and test the electric powertrain for international competitions.",
+        text: "I **founded the High Voltage department** by merging the Tractive System sub-team with the accumulator mechanics area, and I lead its 9 members within a team of about 70. We design, build and test the electric powertrain for international competitions.",
         points: [
-          "Directing the design, manufacture and testing of a 600 V-class, 128-cell, 80 kW powertrain: battery pack, wire harness, power distribution and power electronics, built with additive, composite and metal manufacturing.",
-          "Selected the 2027 battery cell from a catalogue of 63 models, using current profiles from three competition endurance logs.",
-          "Run a €70,000–75,000 department budget within a €300,000+ team budget, and secured about €25,000 of in-kind hardware and materials from partners including Tesla, Melasta, Eaton, ABB, 3M, CIDETEC, JBC and Herga.",
-          "Co-led with team management the TeR26 carry-over strategy (reused cells, inverters and battery container), which freed about €40,000 to pre-fund the 2027 inverters and cells.",
-          "Defended the tractive-system design in English before industry judges at Formula Student Germany and Czech Republic 2026.",
+          "Directing the design, manufacture and testing of a **600 V-class, 128-cell, 80 kW powertrain**: battery pack, wire harness, power distribution and power electronics, built with additive, composite and metal manufacturing.",
+          "Selected the 2027 battery cell from a catalogue of **63 models**, using current profiles from three competition endurance logs.",
+          "Run a €70,000–75,000 department budget within a €300,000+ team budget, and **secured about €25,000** of in-kind hardware and materials from partners including Tesla, Melasta, Eaton, ABB, 3M, CIDETEC, JBC and Herga.",
+          "Co-led with team management the TeR26 carry-over strategy (reused cells, inverters and battery container), which **freed about €40,000** to pre-fund the 2027 inverters and cells.",
+          "**Defended the tractive-system design** in English before industry judges at Formula Student Germany and Czech Republic 2026.",
           "Onboard new members with individual starter projects (GitHub, KiCad, Creo, Ansys, SuperSlicer), and run the department on weekly meetings, a shared task board and a tracker of 20+ suppliers and sponsors.",
         ],
       },
@@ -146,16 +147,21 @@ export const site = {
   // Set show to false to hide this section (Colin's site has no equivalent).
   results: {
     show: true,
+    summary: "5 international Formula Student competitions in 2 seasons.",
+    // A different focus (Helios, 16 Dec): lead with the achievement, keep the overall rank as a small line.
+    // big = the headline (a place or a short phrase), what = what it was for, line = overall rank ("29th of 52"), tags = short extra wins shown above the rank (endurance from the FS World Ranking page), entry = how hard it was to get in.
     rows: [
-      { event: "FS Germany 2026", place: "44th of 80", note: "Endurance finished (27th), Efficiency 23rd. I defended the powertrain at the Design 3 station." },
-      { event: "FS Czech Republic 2026", place: "29th of 52", note: "Best of four Spanish teams. Cost 17th, Design 35th; endurance not finished." },
-      { event: "FS Germany 2025", place: "40th of 84", note: "Endurance 27th, Efficiency 14th; second of four Spanish teams." },
-      { event: "FS Spain 2025", place: "9th of 37", note: "Cost & Manufacturing 3rd. Team result." },
-      { event: "FS Austria 2025", place: "27th of 40", note: "Business Plan 4th. Team result." },
+      { event: "FS Czech Republic", year: "2026", feature: true, big: "Best Spanish team", what: "1st of the 4 Spanish teams", line: "29th of 52", entry: "112 more teams were left on the waitlist" },
+      { event: "FS Germany", year: "2026", big: "80/239", what: "One of 80 places", entry: "239 electric teams sat the entry quiz", tags: ["Endurance finished"], line: "44th of 80" },
+      { event: "FS Spain", year: "2025", big: "3rd", what: "Cost & Manufacturing", line: "9th of 37" },
+      { event: "FS Austria", year: "2025", big: "4th", what: "Business Plan", tags: ["Endurance finished"], line: "27th of 40" },
+      { event: "FS Germany", year: "2025", big: "14th", what: "Efficiency", tags: ["★ 2nd of 4 Spanish teams", "Endurance finished"], line: "40th of 84" },
     ],
     sourceLabel: "FS World Ranking",
     sourceUrl: "https://www.formulastudent.de/teams/fse/details/tid/391",
     sourceChecked: "checked 20 Nov 2026",
+    // Entry figures: FSG26 registration quiz results (formulastudent.de) and FS Czech registered teams 2026 (fsczech.cz), checked 16 Dec 2026.
+    entryNote: "Entry figures: formulastudent.de and fsczech.cz, checked 16 Dec 2026.",
   },
 
   // "On my shelf": click a book to pull it out. Books and titles as Helios gave them (English titles).
@@ -223,14 +229,14 @@ export const site = {
     items: [
       { name: "Melasta", where: "Shenzhen, China", lat: 22.5431, lon: 114.0579, line: "Accumulator cells: a 20 % sponsorship discount (US$2,014.50 off the US$10,072.50 order) plus 3 free spare cells (about US$200), and a 20C / 3 s peak confirmed in writing" },
       { name: "Eaton", where: "[Dublin, Ireland]", lat: 53.3498, lon: -6.2603, line: "Free EVKR25-90 fuse samples for the high-current path" },
-      { name: "CIDETEC", where: "San Sebastián, Spain", lat: 43.2925, lon: -1.9867, line: "Laser welding of the busbars to the cell tabs, mock-up trial in November 2026" },
+      { name: "CIDETEC", where: "Donostia / San Sebastián, Spain", lat: 43.2745, lon: -2.0365, line: "A €15,000 package: 16 hours of specialist advice on pack sizing, E/E and BMS, thermal and mechanical design (€3,000), and 10 days of vibration, shock and electro-thermal testing, still to come (€12,000). Plus a laser-welding trial on our mock-up pack, November 2026" },
       { name: "Herga", where: "[Gipuzkoa, Spain]", lat: 43.2, lon: -2.2, line: "Cu-ETP copper busbars for the accumulator" },
-      { name: "Batemo", where: "Karlsruhe, Germany", lat: 49.0069, lon: 8.4037, line: "[what Batemo gave the team]" },
-      { name: "ABB", where: "[Zürich, Switzerland]", lat: 47.4116, lon: 8.5446, line: "[what ABB gave the team]" },
-      { name: "Tesla", where: "[Austin, United States]", lat: 30.2672, lon: -97.7431, line: "[what Tesla gave the team]" },
+      { name: "Batemo", where: "Karlsruhe, Germany", lat: 49.0069, lon: 8.4037, line: "A battery cell simulation model, its test data and a licence, under a sponsorship agreement signed in June 2026" },
+      { name: "ABB", where: "[Zürich, Switzerland]", lat: 47.4116, lon: 8.5446, line: "€2,000 sponsorship" },
+      { name: "Tesla", where: "United States", lat: 30.2672, lon: -97.7431, line: "A Texas Instruments BMS development kit (BQ796xx battery-monitor ICs) for the 2026 season, through Tesla's Formula Student sponsorship" },
       { name: "3M", where: "Madrid, Spain (3M España)", lat: 40.4505, lon: -3.6466, line: "[what 3M gave the team]" },
       { name: "JBC", where: "Sant Esteve Sesrovires, Spain", lat: 41.4936, lon: 1.8722, line: "[what JBC gave the team]" },
-      { name: "Estévez", where: "Guadalajara, Mexico", lat: 20.6671, lon: -103.3744, line: "[what Estévez gave the team]" },
+      { name: "Estévez", where: "Guadalajara, Mexico", lat: 20.6671, lon: -103.3744, line: "€2,000 sponsorship" },
     ] as Sponsor[],
   },
 

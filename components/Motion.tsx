@@ -15,7 +15,7 @@ const TARGETS = [
   ".sheet-head", ".view-grid > *", ".metrics", ".media figure", ".contact", ".part", ".own",
 ].join(",");
 const PICTURES = "main img";
-const NUMBERS = ".metric .val";
+const NUMBERS = ".metric .val, .rk-num";
 
 const ease = (x: number) => 1 - Math.pow(1 - x, 3);
 

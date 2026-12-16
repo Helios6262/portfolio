@@ -6,6 +6,7 @@ import { PageHead } from "@/components/PageHead";
 import { NextUp } from "@/components/NextUp";
 import { Rich } from "@/components/Rich";
 import { SectionRail } from "@/components/SectionRail";
+import { doors, section } from "@/lib/sections";
 
 export const metadata: Metadata = { title: "Projects" };
 
@@ -13,7 +14,7 @@ const words = ["no", "one", "two", "three", "four", "five", "six", "seven", "eig
 
 // Every project on one page, under its group. A group's picture and name open the group; a row opens the project.
 export default function ProjectsPage() {
-  const s = site.sections.find((x) => x.id === "projects")!;
+  const s = section("projects");
   const total = collections.reduce((n, c) => n + c.projects.length, 0);
   const say = s.say || `**${total} projects** in ${words[collections.length] ?? collections.length} groups. Open a group, or go straight to a project.`;
   return (
@@ -55,7 +56,7 @@ export default function ProjectsPage() {
             );
           })}
         </div>
-        <NextUp next={{ href: "/about/", label: "About", kicker: "Next · 02" }} />
+        <NextUp {...doors("projects")} />
       </div>
     </main>
   );

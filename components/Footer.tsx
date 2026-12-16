@@ -3,7 +3,7 @@ import { site } from "@/content/site";
 import { collections } from "@/content/projects";
 
 // Every page ends with the whole map of the site, so there is always a way on:
-// the five pages of the menu first, then the pages inside them.
+// the pages of the menu first, then the pages inside them.
 export function Footer() {
   return (
     <footer className="row foot">

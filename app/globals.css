@@ -1296,6 +1296,7 @@ main.home .row.ix > .wrap{padding-block:34px}
 .ix-all{margin-left:auto}
 .ix .pcards{margin-top:0}
 .ix-two{display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:28px}
+.ix-more{margin-top:28px}
 
 /* Doors: cards on the front page that open a section's page. They lift like the project cards. */
 .dcard{display:flex; flex-direction:column; text-decoration:none; color:inherit;
@@ -1418,6 +1419,7 @@ a.rk-tile.xp-feat{margin:0; text-decoration:none; transition:transform .45s var(
 :root.phone .ix-all span{display:none}
 :root.phone .ix-all i{margin-left:0}
 :root.phone .ix-two{grid-template-columns:minmax(0,1fr); gap:18px}
+:root.phone .ix-more{margin-top:18px}
 :root.phone .about-door{padding:26px 20px 22px; gap:18px}
 :root.phone .door-say{font-size:1.3rem}
 :root.phone .mapdoor-cap{padding:4px 20px 22px}

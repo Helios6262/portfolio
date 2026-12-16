@@ -12,6 +12,7 @@ import { IndexHead } from "@/components/IndexHead";
 import { MapDoor } from "@/components/MapDoor";
 import { ContactPanel } from "@/components/ContactPanel";
 import MovedAnchors from "@/components/MovedAnchors";
+import { section } from "@/lib/sections";
 
 // The first screen: a slideshow of what I have designed, live in 3D, in the order of site.showcase.
 const slides: Slide[] = site.showcase.flatMap((sc) => {
@@ -22,11 +23,11 @@ const slides: Slide[] = site.showcase.flatMap((sc) => {
 
 const RAIL: [string, string][] = [["top", "Top"], ...site.sections.map((s) => [s.id, s.title] as [string, string]), ["contact", "Contact"]];
 
-// The front page is the index of the site: the first screen, then one numbered block per section of the menu.
-// Each block shows the best of its section and opens the section's own page.
+// The front page is the index of the site: the first screen, then one numbered block per section of the menu,
+// in menu order. Each block shows the best of its section and opens the section's own page. About comes last
+// and closes with the bookshelf and "Away from the desk", shown in full.
 export default function Home() {
   const { hero, about, experience, results, shelf, away } = site;
-  const sec = (id: string) => site.sections.find((s) => s.id === id)!;
   const total = collections.reduce((n, c) => n + c.projects.length, 0);
   const feature = results.rows.find((r) => "feature" in r && r.feature);
   return (
@@ -55,31 +56,14 @@ export default function Home() {
 
       <section className="row ix" id="projects">
         <div className="wrap">
-          <IndexHead {...sec("projects")} all={`All ${total} projects`} />
+          <IndexHead {...section("projects")} all={`All ${total} projects`} />
           <ProjectCards />
-        </div>
-      </section>
-
-      <section className="row ix" id="about">
-        <div className="wrap">
-          <IndexHead {...sec("about")} all="More about me" />
-          <div className="ix-two">
-            <Link className="bubble dcard about-door" href="/about/">
-              <p className="door-say"><Rich text={sec("about").say} /></p>
-              <dl className="door-facts">
-                {about.facts.map((f) => <div key={f.k}><dt>{f.k}</dt><dd>{f.v}</dd></div>)}
-                <div><dt>Languages</dt><dd>{about.languages.map((l) => l.name).join(" · ")}</dd></div>
-              </dl>
-              <span className="dgo" aria-hidden="true">About me <i>→</i></span>
-            </Link>
-            <MapDoor title={site.places.title} items={site.places.items} />
-          </div>
         </div>
       </section>
 
       <section className="row ix" id="experience">
         <div className="wrap">
-          <IndexHead {...sec("experience")} all="All roles and results" />
+          <IndexHead {...section("experience")} all="All roles and results" />
           <div className="bubble xp-door">
             <div className="xrows">
               {experience.entries.slice(0, 3).map((e) => (
@@ -106,10 +90,21 @@ export default function Home() {
         </div>
       </section>
 
-      <section className="row ix" id="interests">
+      <section className="row ix" id="about">
         <div className="wrap">
-          <IndexHead {...sec("interests")} all="Interests page" />
-          <div className="sec-stack">
+          <IndexHead {...section("about")} all="More about me" />
+          <div className="ix-two">
+            <Link className="bubble dcard about-door" href="/about/">
+              <p className="door-say"><Rich text={section("about").say} /></p>
+              <dl className="door-facts">
+                {about.facts.map((f) => <div key={f.k}><dt>{f.k}</dt><dd>{f.v}</dd></div>)}
+                <div><dt>Languages</dt><dd>{about.languages.map((l) => l.name).join(" · ")}</dd></div>
+              </dl>
+              <span className="dgo" aria-hidden="true">About me <i>→</i></span>
+            </Link>
+            <MapDoor title={site.places.title} items={site.places.items} />
+          </div>
+          <div className="sec-stack ix-more">
             <div className="bubble" id="shelf">
               <h2 className="mid">On my shelf</h2>
               <Bookshelf books={shelf} />

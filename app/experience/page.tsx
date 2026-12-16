@@ -6,12 +6,13 @@ import { Results } from "@/components/Results";
 import { NextUp } from "@/components/NextUp";
 import { OpenFromHash } from "@/components/OpenFromHash";
 import { SectionRail } from "@/components/SectionRail";
+import { doors, section } from "@/lib/sections";
 
 export const metadata: Metadata = { title: "Experience" };
 
 // Every role, grouped, and the competition results. The latest role starts open; a link such as #abb opens that row.
 export default function ExperiencePage() {
-  const s = site.sections.find((x) => x.id === "experience")!;
+  const s = section("experience");
   const { experience, results } = site;
   const groups = Array.from(new Set(experience.entries.map((e) => e.group)));
   return (
@@ -36,7 +37,7 @@ export default function ExperiencePage() {
           </div>
           {results.show && <div id="results"><Results /></div>}
         </div>
-        <NextUp back={{ href: "/about/", label: "About", kicker: "Back · 02" }} next={{ href: "/interests/", label: "Interests", kicker: "Next · 04" }} />
+        <NextUp {...doors("experience")} />
       </div>
     </main>
   );

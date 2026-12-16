@@ -5,31 +5,24 @@ import { usePathname } from "next/navigation";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { SectionIcon } from "@/components/SectionIcon";
 
-// The rounded menu bar. Each item is a page; a white pill slides under the page you are on,
-// and that item shows its symbol.
-const items = [
-  { id: "home", label: "Home", href: "/" },
-  { id: "projects", label: "Projects", href: "/projects/" },
-  { id: "about", label: "About", href: "/about/" },
-  { id: "experience", label: "Experience", href: "/experience/" },
-  { id: "interests", label: "Interests", href: "/interests/" },
-];
-const pageOf = (p: string) =>
-  p === "/" ? "home"
-  : p.startsWith("/projects") ? "projects"
-  : p.startsWith("/about") ? "about"
-  : p.startsWith("/experience") ? "experience"
-  : p.startsWith("/interests") || p.startsWith("/away") ? "interests"
-  : "";
+// The rounded menu bar. Each item is a page (Home, then the sections of content/site.ts, handed in by the
+// header); a white pill slides under the page you are on, and that item shows its symbol.
+export type MenuItem = { id: string; label: string; href: string };
 
-export function Nav() {
+// The page a path belongs to: its own section, or About for the hobby page that opens from it.
+const pageOf = (p: string, items: MenuItem[]) =>
+  p === "/" ? "home"
+  : p.startsWith("/away") ? "about"
+  : items.find((it) => it.href !== "/" && p.startsWith(it.href.replace(/\/$/, "")))?.id ?? "";
+
+export function Nav({ items }: { items: MenuItem[] }) {
   const pathname = usePathname();
-  const [active, setActive] = useState(pageOf(pathname));
+  const [active, setActive] = useState(pageOf(pathname, items));
   const bar = useRef<HTMLElement>(null);
   const [pill, setPill] = useState<{ left: number; width: number } | null>(null);
   const was = useRef(new Map<string, number>()); // where each name sat before the last change
 
-  useEffect(() => { setActive(pageOf(pathname)); }, [pathname]);
+  useEffect(() => { setActive(pageOf(pathname, items)); }, [pathname, items]);
 
   // The symbol makes its item wider, so the names beside it move. They glide to their new place
   // (measured once, moved with a transform) instead of jumping, and the pill slides to the item.

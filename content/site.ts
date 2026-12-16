@@ -31,10 +31,9 @@ export const site = {
   // The Projects line is written by its page, from the number of projects.
   sections: [
     { id: "projects", n: "01", title: "Projects", href: "/projects/", say: "" },
-    { id: "about", n: "02", title: "About", href: "/about/", say: "I want to grow from engineering into **management and people leadership**." },
-    { id: "experience", n: "03", title: "Experience", href: "/experience/", say: "**Head of High Voltage** at Tecnun eRacing, with internships at ABB, Estévez and SITE Plásticos." },
-    { id: "interests", n: "04", title: "Interests", href: "/interests/", say: "What I read, and what I do **away from the desk**." },
-  ] as { id: "projects" | "about" | "experience" | "interests"; n: string; title: string; href: string; say: string }[],
+    { id: "experience", n: "02", title: "Experience", href: "/experience/", say: "**Head of High Voltage** at Tecnun eRacing, with internships at ABB, Estévez and SITE Plásticos." },
+    { id: "about", n: "03", title: "About", href: "/about/", say: "I want to grow from engineering into **management and people leadership**." },
+  ] as { id: "projects" | "experience" | "about"; n: string; title: string; href: string; say: string }[],
 
   hero: {
     image: null as string | null,

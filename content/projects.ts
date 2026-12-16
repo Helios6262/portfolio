@@ -834,18 +834,18 @@ export const collections: Collection[] = [
           {
             "title": "Bench, phase 1: the circuit without a microcontroller",
             "label": "Build it",
-            "text": "Built the op-amp circuit on a breadboard in the lab and read the transient on the oscilloscope, still without a pulse generator.",
-            "video": "/videos/pacemaker/bench-phase1.mp4",
-            "poster": "/videos/pacemaker/bench-phase1.jpg",
-            "caption": "Breadboard and oscilloscope, phase 1"
+            "text": "Built the op-amp circuit on a breadboard in the lab and switched the pulses by hand, reading the transient on the oscilloscope, still without a pulse generator.",
+            "video": "/videos/pacemaker/bench-hand-pulses.mp4",
+            "poster": "/videos/pacemaker/bench-hand-pulses.jpg",
+            "caption": "Pulsing the circuit by hand, phase 1"
           },
           {
             "title": "Bench, phase 2: an STM32 sets the beat",
             "label": "Add the STM32",
             "short": "Added an STM32 to generate the pulses. Its pins handle no more than 25 mA, so we switched through two BJTs: the first amplified the square wave but inverted it, the second inverted it back. A resistor stood in for the heart.",
             "text": "Added an STM32 to generate the pulses. Its pins handle no more than 25 mA, so we switched through two BJTs with pull-up resistors to a bench supply: the first amplified the square wave but inverted it, the second inverted it back. With the parts in my Arduino kit we used R1 = R2 = 6.8 kΩ and C = 10 µF for a transient of about 1 s, with a resistor standing in for the heart.",
-            "video": "/videos/pacemaker/bench-phase2-stm32.mp4",
-            "poster": "/videos/pacemaker/bench-phase2-stm32.jpg",
+            "video": "/videos/pacemaker/bench-stm32-first.mp4",
+            "poster": "/videos/pacemaker/bench-stm32-first.jpg",
             "caption": "STM32 driving the two-BJT stage"
           },
           {

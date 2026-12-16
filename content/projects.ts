@@ -372,15 +372,15 @@ export const collections: Collection[] = [
           "Cell voltage sensing",
           "Fuse protection"
         ],
-        "summary": "My own PCB in the TeR26 accumulator: the high-current path between the cells, plus fused voltage taps and temperature sensing for the BMS.",
+        "summary": "My own PCB in the TeR26 accumulator: the high-current path between the cells, with a fused voltage line from every cell tab and temperature sensing for the BMS.",
         "goal": "Carry the current between the cells of the TeR26 accumulator and give the BMS a fused voltage reading of every cell, plus temperature readings.",
-        "brief": "Designed the whole board in KiCad, from schematic to layout. Each of its 25 cell-voltage taps runs through its own fuse, and eight thermistors report temperature to the BMS.",
-        "did": "A redesign of the BMS auxiliary board I made for the TeR25. Designed the whole board in KiCad, from schematic to layout; my name is on the silkscreen. Each of its 25 cell-voltage taps (C0 to C24) runs through its own 1206 fuse to two 18-pin Molex voltage connectors. Eight NTC thermistors report temperature through two 6-pin Molex connectors, and jumpers can disconnect the voltage and temperature lines.",
+        "brief": "Designed the whole board in KiCad, from schematic to layout. Each of its 25 cell tabs has its own fused voltage line, and eight thermistors report temperature to the BMS.",
+        "did": "A redesign of the BMS auxiliary board I made for the TeR25. Designed the whole board in KiCad, from schematic to layout; my name is on the silkscreen. Each of its 25 cell tabs (C0 to C24) has its own voltage line through a 1206 fuse to two 18-pin Molex voltage connectors. Eight NTC thermistors report temperature through two 6-pin Molex connectors, and jumpers can disconnect the voltage and temperature lines.",
         "result": "It ran in the TeR26 accumulator. [Photos of the boards mounted in the battery modules to add.]",
         "metrics": [
           {
             "value": "25",
-            "label": "Fused cell-voltage taps"
+            "label": "Cell tabs, each with a fused voltage line"
           },
           {
             "value": "8",
@@ -395,6 +395,12 @@ export const collections: Collection[] = [
         "gallery": [
           "/images/ter26-cells-board/cells-board-signature.jpg",
           "/images/ter26-cells-board/cells-board-schematic.png"
+        ],
+        "pageMedia": [
+          { "src": "/images/ter26-cells-board/cells-board-connector.jpg", "caption": "Connector end: jumpers, fuses and the first tabs" },
+          { "src": "/images/ter26-cells-board/cells-board-signature.jpg", "caption": "My name on the silkscreen" },
+          { "src": "/images/ter26-cells-board/cells-board-top.jpg", "caption": "Top view" },
+          { "src": "/images/ter26-cells-board/cells-board-schematic.png", "caption": "KiCad schematic" }
         ],
         "model3d": "/models/ter26-cells-board.glb",
         "model3dBoard": {

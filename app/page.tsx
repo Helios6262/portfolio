@@ -221,7 +221,8 @@ export default function Home() {
                     <b className={/^\d/.test(r.big) ? "rk-big n" : "rk-big w"}>{"feature" in r && r.feature && <span className="rk-star" aria-hidden>★</span>}<span className={/^\d/.test(r.big) ? "rk-num" : ""}>{r.big.split("/")[0]}</span>{r.big.includes("/") && <small>/{r.big.split("/")[1]}</small>}</b>
                     <span className="rk-what">{r.what}</span>
                     {"entry" in r && r.entry && <span className="rk-entry">{r.entry}</span>}
-                    {"tag" in r && r.tag && <span className="rk-tag">{r.tag.startsWith("★") ? <><i aria-hidden>★</i>{r.tag.slice(1).trim()}</> : r.tag}</span>}
+                    {"tags" in r && r.tags && r.tags.filter((t) => t.startsWith("★")).map((t) => <span className="rk-tag star" key={t}><i aria-hidden>★</i>{t.slice(1).trim()}</span>)}
+                    {"tags" in r && r.tags && r.tags.some((t) => !t.startsWith("★")) && <span className="rk-tags">{r.tags.filter((t) => !t.startsWith("★")).map((t) => <span className="rk-tag" key={t}>{t}</span>)}</span>}
                     <span className="rk-line"><span className="rk-ov">Overall</span><em className="rk-num">{r.line.split(" of ")[0]}</em><small> / {r.line.split(" of ")[1]}</small></span>
                   </div>
                 ))}
@@ -232,7 +233,8 @@ export default function Home() {
                     <b className={/^\d/.test(r.big) ? "rk-big n" : "rk-big w"}>{"feature" in r && r.feature && <span className="rk-star" aria-hidden>★</span>}<span className={/^\d/.test(r.big) ? "rk-num" : ""}>{r.big.split("/")[0]}</span>{r.big.includes("/") && <small>/{r.big.split("/")[1]}</small>}</b>
                     <span className="rk-what">{r.what}</span>
                     {"entry" in r && r.entry && <span className="rk-entry">{r.entry}</span>}
-                    {"tag" in r && r.tag && <span className="rk-tag">{r.tag.startsWith("★") ? <><i aria-hidden>★</i>{r.tag.slice(1).trim()}</> : r.tag}</span>}
+                    {"tags" in r && r.tags && r.tags.filter((t) => t.startsWith("★")).map((t) => <span className="rk-tag star" key={t}><i aria-hidden>★</i>{t.slice(1).trim()}</span>)}
+                    {"tags" in r && r.tags && r.tags.some((t) => !t.startsWith("★")) && <span className="rk-tags">{r.tags.filter((t) => !t.startsWith("★")).map((t) => <span className="rk-tag" key={t}>{t}</span>)}</span>}
                     <span className="rk-line"><span className="rk-ov">Overall</span><em className="rk-num">{r.line.split(" of ")[0]}</em><small> / {r.line.split(" of ")[1]}</small></span>
                   </div>
                 ))}

@@ -1222,7 +1222,10 @@ input, textarea{border-radius:12px}
 .rk-ov{font:500 .6rem/1 var(--mono); letter-spacing:.14em; text-transform:uppercase; flex-basis:100%; margin-bottom:6px}
 .rk-line em{font:400 1.45rem/1 var(--display); font-style:normal; color:var(--fg)}
 .rk-line small{font:400 .85rem/1 var(--display)}
-.rk-tag{font:500 .78rem/1.35 var(--display); color:var(--fg); margin-top:6px}
+.rk-tags{display:flex; flex-direction:column; gap:6px; margin-top:auto; padding:14px 0 12px}
+.rk-tags + .rk-line{margin-top:0}
+.rk-tag{font:500 .78rem/1.35 var(--display); color:var(--fg)}
+.rk-tag.star{margin-top:6px}
 .rk-tag i{font-style:normal; color:var(--gold); margin-right:5px}
 .rk-tile.feature .rk-line em{color:var(--bg)}
 

@@ -226,7 +226,7 @@ export const site = {
     items: [
       { name: "Melasta", where: "Shenzhen, China", lat: 22.5431, lon: 114.0579, line: "Accumulator cells: 20 % discount plus 3 % of the order free, and a 20C / 3 s peak confirmed in writing" },
       { name: "Eaton", where: "[Dublin, Ireland]", lat: 53.3498, lon: -6.2603, line: "Free EVKR25-90 fuse samples for the high-current path" },
-      { name: "CIDETEC", where: "Donostia / San Sebastián, Spain", lat: 43.2745, lon: -2.0365, line: "Expert reviews of our new accumulator design, and a laser-welding trial of the busbars on our mock-up pack at their battery testing lab (November 2026)" },
+      { name: "CIDETEC", where: "Donostia / San Sebastián, Spain", lat: 43.2745, lon: -2.0365, line: "A €15,000 package: 16 hours of specialist advice on pack sizing, E/E and BMS, thermal and mechanical design (€3,000), and 10 days of vibration, shock and electro-thermal testing (€12,000). Plus a laser-welding trial on our mock-up pack, November 2026" },
       { name: "Herga", where: "[Gipuzkoa, Spain]", lat: 43.2, lon: -2.2, line: "Cu-ETP copper busbars for the accumulator" },
       { name: "Batemo", where: "Karlsruhe, Germany", lat: 49.0069, lon: 8.4037, line: "A battery cell simulation model, its test data and a licence, under a sponsorship agreement signed in June 2026" },
       { name: "ABB", where: "[Zürich, Switzerland]", lat: 47.4116, lon: 8.5446, line: "€2,000 sponsorship" },

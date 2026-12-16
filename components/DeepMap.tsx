@@ -57,7 +57,9 @@ function zoomPath(p0: number[], p1: number[], rho = 1.35) {
   };
 }
 
-export function DeepMap({ title, w, h, layers, hubs, sponsors }: { title: string; w: number; h: number; layers: DLayer[]; hubs: DHub[]; sponsors?: DSponsors }) {
+// w: the width (frame units) of the first view, Americas to Europe, which fits the box at zoom 1. wAll: the whole picture,
+// which reaches on to East Asia; zooming out below 1 shows it.
+export function DeepMap({ title, w, wAll = w, h, layers, hubs, sponsors }: { title: string; w: number; wAll?: number; h: number; layers: DLayer[]; hubs: DHub[]; sponsors?: DSponsors }) {
   const box = useRef<HTMLDivElement>(null);
   const cv = useRef<HTMLCanvasElement>(null);
   const hud = useRef<{ exp: HTMLElement | null; bar: HTMLElement | null; dist: HTMLElement | null; place: HTMLElement | null; where: HTMLElement | null }>({ exp: null, bar: null, dist: null, place: null, where: null });
@@ -86,6 +88,12 @@ export function DeepMap({ title, w, h, layers, hubs, sponsors }: { title: string
   const [full, setFull] = useState(false);
   const [hint, setHint] = useState(false);
   const [how, setHow] = useState(false);
+  // The quiet guide: one line on how to move the map, shown once when it first comes into view, gone at the first touch.
+  const [guide, setGuide] = useState(false);
+  const guided = useRef(false);
+  const [mac, setMac] = useState(false);
+  const act = useRef(0); // the last time the visitor touched the map; after a while of rest, a soft ring visits each place
+  const lastTouch = useRef(0);
   const fly = useRef<{ t0: number; ms: number; at: (t: number) => number[] } | null>(null);
   const glide = useRef<{ vx: number; vy: number } | null>(null);
   // Smooth zoom (wheel notches, double clicks, keys): the zoom eases towards k around the point px, py.
@@ -131,14 +139,14 @@ export function DeepMap({ title, w, h, layers, hubs, sponsors }: { title: string
   }, []);
 
   const b = size.bw / w; // layout px per frame unit at k = 1
-  const kMin = 1; // the whole world fits the width; on a phone it sits in its tall box with night above and below
+  const kMin = w / wAll; // zoomed all the way out, the whole picture fits the width; on a phone it sits in its tall box with night above and below
   const fix = useCallback((v: View): View => {
     const { bw, bh } = sizeRef.current, bb = bw / w;
-    const k = clamp(v.k, 1, MAX_K), s = bb * k;
-    const x = w * s >= bw ? clamp(v.x, bw - w * s, 0) : (bw - w * s) / 2;
+    const k = clamp(v.k, w / wAll, MAX_K), s = bb * k;
+    const x = wAll * s >= bw ? clamp(v.x, bw - wAll * s, 0) : (bw - wAll * s) / 2;
     const y = h * s >= bh ? clamp(v.y, bh - h * s, 0) : (bh - h * s) / 2;
     return { x, y, k };
-  }, [w, h]);
+  }, [w, wAll, h]);
   // Whole map: centred on the route between the places.
   const home = useCallback((): View => {
     const { bw, bh } = sizeRef.current, bb = bw / w;
@@ -170,7 +178,7 @@ export function DeepMap({ title, w, h, layers, hubs, sponsors }: { title: string
   }, [fix, home]);
 
   // Fly to a centre (frame units) and a zoom.
-  const flyTo = useCallback((cx: number, cy: number, k: number) => {
+  const flyTo = useCallback((cx: number, cy: number, k: number, ms?: number) => {
     const { bw, bh } = sizeRef.current, bb = bw / w;
     glide.current = null;
     const v = view.current;
@@ -178,7 +186,7 @@ export function DeepMap({ title, w, h, layers, hubs, sponsors }: { title: string
     const tcx = (bw / 2 - target.x) / (bb * target.k), tcy = (bh / 2 - target.y) / (bb * target.k);
     if (reduce.current) { setView(target); return; }
     const p = zoomPath([(bw / 2 - v.x) / (bb * v.k), (bh / 2 - v.y) / (bb * v.k), bw / (bb * v.k)], [tcx, tcy, bw / (bb * target.k)]);
-    fly.current = { t0: performance.now(), ms: clamp(p.S * 520, 700, 3400), at: p.at };
+    fly.current = { t0: performance.now(), ms: ms ?? clamp(p.S * 520, 700, 3400), at: p.at };
     prefetch.current?.(tcx, tcy, target.k);
     dirty.current = true;
   }, [fix, setView, w]);
@@ -241,18 +249,58 @@ export function DeepMap({ title, w, h, layers, hubs, sponsors }: { title: string
     if (!q) return;
     setGlobeOn(false); setSel(null); setSpSel(i);
     const { bw, bh } = sizeRef.current, bb = bw / w;
-    flyTo(q.x, q.y, clamp(Math.min(bw, bh) / (2500 * perKm(q.lat) * bb), 1, MAX_K));
+    const k = clamp(Math.min(bw, bh) / (2500 * perKm(q.lat) * bb), kMin, MAX_K);
+    // on a narrow box the card covers the lower half: keep the pin in the upper part
+    flyTo(q.x, q.y + (bw < 520 ? (bh * 0.2) / (bb * k) : 0), k);
   };
   const toggleSponsors = () => {
     const on = !spOnRef.current;
     setSpOn(on); setSpSel(null); setSel(null);
-    if (on && (awayRef.current || globeRef.current.on)) whole();
+    if (on) {
+      // zoom out far enough to show every sponsor (Melasta is in Shenzhen) with the places
+      setGlobeOn(false);
+      const { bw, bh } = sizeRef.current, bb = bw / w;
+      const xs = [...spList.map((q) => q.x), ...hubs.map((p) => p.x)], ys = [...spList.map((q) => q.y), ...hubs.map((p) => p.y)];
+      const x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
+      const k = clamp(Math.min((bw * 0.86) / ((x1 - x0) * bb), (bh * 0.6) / ((y1 - y0) * bb)), kMin, 1);
+      flyTo((x0 + x1) / 2, (y0 + y1) / 2, k);
+    } else if (awayRef.current || globeRef.current.on) whole();
     dirty.current = true;
   };
   const whole = () => { setGlobeOn(false); setSel(null); setSpSel(null); const v = home(); const { bw, bh } = sizeRef.current, bb = bw / w; flyTo((bw / 2 - v.x) / (bb * v.k), (bh / 2 - v.y) / (bb * v.k), v.k); };
   const backHome = useRef<(() => void) | null>(null);
   backHome.current = () => { if (globeRef.current.on) setGlobeOn(false); if (awayRef.current) whole(); };
   const enterGlobe = () => { setSel(null); if (awayRef.current) whole(); setGlobeOn(true); };
+  const guideT = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  const seen = (byHand = true) => {
+    if (byHand) act.current = performance.now();
+    if (guided.current) return;
+    guided.current = true;
+    clearTimeout(guideT.current);
+    setGuide(false);
+    try { sessionStorage.setItem("dm-guided", "1"); } catch {}
+  };
+  // When the map comes into view: it settles gently from a little closer, then the guide line fades in.
+  const arrive = (first: boolean) => {
+    if (first && !reduce.current && !awayRef.current && !selRef.current) {
+      const { bw, bh } = sizeRef.current, bb = bw / w, v = home();
+      const cx = (bw / 2 - v.x) / (bb * v.k), cy = (bh / 2 - v.y) / (bb * v.k);
+      view.current = fix({ k: v.k * 1.14, x: bw / 2 - cx * bb * v.k * 1.14, y: bh / 2 - cy * bb * v.k * 1.14 });
+      flyTo(cx, cy, v.k, 2600);
+    }
+    if (guided.current || guideT.current) return;
+    guideT.current = setTimeout(() => {
+      guideT.current = undefined;
+      if (guided.current || !visible.current || fullRef.current) return;
+      setGuide(true);
+      guideT.current = setTimeout(() => seen(false), 7000);
+    }, first ? 2400 : 900);
+  };
+  useEffect(() => {
+    try { if (sessionStorage.getItem("dm-guided")) guided.current = true; } catch {}
+    setMac(/Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent));
+    return () => clearTimeout(guideT.current);
+  }, []);
   const zoomBy = (f: number, px?: number, py?: number) => {
     const G = globeRef.current;
     if (G.on) { G.g = clamp(G.g * Math.pow(f, 0.5), 0.7, 2.6); G.idle = performance.now(); dirty.current = true; return; }
@@ -395,7 +443,7 @@ export function DeepMap({ title, w, h, layers, hubs, sponsors }: { title: string
       // On the page (not full screen): no drawing while the page scrolls, and a phone breathes at 30 frames a second.
       const G = globeRef.current;
       if (!fullRef.current && !fly.current && !glide.current && !ease0.current && !G.aim && !(G.t > 0 && G.t < 1)) {
-        if (isScrolling()) return;
+        if (isScrolling() && !pts.current.size) return; // a finger on the map is not a page scroll
         if (coarseRef.current && !dirty.current && now - lastPaint < 30) return;
       }
       lastPaint = now;
@@ -678,6 +726,25 @@ export function DeepMap({ title, w, h, layers, hubs, sponsors }: { title: string
           ctx.beginPath(); ctx.arc(hx, hy, 9 + ring * 26, 0, 7); ctx.stroke();
         }
       });
+      // At rest, a soft ring visits one place after another, slowly, as if to say "these open".
+      let look = -1;
+      const rest = now - Math.max(act.current, t0.current + 2600);
+      if (!reduce.current && gt <= 0.5 && !sel && !spOnRef.current && intro >= 1 && rest > 3000 && nearT.current == null) {
+        const seenHubs = hubs.map((hb, i) => ({ i, x: sx(hb.x), y: sy(hb.y) })).filter((q) => q.x > 20 && q.y > 20 && q.x < bw - 20 && q.y < bh - 60);
+        if (seenHubs.length) {
+          const P = 4200, n = Math.floor((rest - 3000) / P), ph = ((rest - 3000) % P) / P;
+          const q = seenHubs[n % seenHubs.length], rgb = hubs[q.i].heart ? PINK : GOLD;
+          const env = Math.sin(Math.PI * clamp(ph / 0.8, 0, 1)); // in and out, then a pause before the next place
+          for (const off of [0, 0.35]) {
+            const r = clamp((ph - off * 0.5) / 0.8, 0, 1);
+            if (r <= 0) continue;
+            ctx.strokeStyle = `rgba(${rgb},${0.6 * env * (1 - r)})`;
+            ctx.lineWidth = 1.2;
+            ctx.beginPath(); ctx.arc(q.x, q.y, 9 + r * 30, 0, 7); ctx.stroke();
+          }
+          if (ph > 0.08 && ph < 0.75) look = pinStart[q.i];
+        }
+      }
       ctx.globalCompositeOperation = "source-over";
       if (gt <= 0.5) { somas.current = fs0; link(ctx, fs0, time, 1); }
 
@@ -748,6 +815,7 @@ export function DeepMap({ title, w, h, layers, hubs, sponsors }: { title: string
         el.style.transform = `translate3d(${x.toFixed(1)}px,${y.toFixed(1)}px,0)`;
         el.classList.toggle("show", show);
         el.classList.toggle("left", left);
+        el.classList.toggle("look", show && p.i === look);
       }
 
       // The readout, top left: scale, where you are, local time there.
@@ -782,7 +850,7 @@ export function DeepMap({ title, w, h, layers, hubs, sponsors }: { title: string
     let hiddenAt = 0;
     const io = new IntersectionObserver(([en]) => {
       visible.current = en.isIntersecting;
-      if (en.isIntersecting && !t0.current) t0.current = performance.now();
+      if (en.isIntersecting) { const first = !t0.current; if (first) t0.current = performance.now(); arrive(first); }
       if (!en.isIntersecting) hiddenAt = performance.now();
       else if (hiddenAt && performance.now() - hiddenAt > 10000 && !fullRef.current) { hiddenAt = 0; setTimeout(() => backHome.current?.(), 350); }
       else hiddenAt = 0;
@@ -802,7 +870,6 @@ export function DeepMap({ title, w, h, layers, hubs, sponsors }: { title: string
     const r = box.current!.getBoundingClientRect();
     return { x: (e.clientX - r.left) * (sizeRef.current.bw / r.width), y: (e.clientY - r.top) * (sizeRef.current.bh / r.height) };
   };
-  const tap = useRef<{ x: number; y: number; t: number } | null>(null);
   const gdrag = useRef<{ x: number; y: number } | null>(null); // dragging the globe round
   const click = useRef<{ x: number; y: number; t: number } | null>(null);
   const toGlobe = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
@@ -813,33 +880,40 @@ export function DeepMap({ title, w, h, layers, hubs, sponsors }: { title: string
     for (const q of somas.current) { const d = Math.hypot(q.x - p.x, q.y - p.y); if (d < bd) { bd = d; best = q; } }
     return best;
   };
-  const down = (e: React.PointerEvent) => {
-    if ((e.target as HTMLElement).closest("button, a, .dm-card")) return;
+  // Touch goes through the touch listeners below, which call these same three with the finger's numbers.
+  const capture = (e: React.PointerEvent) => { if (e.pointerType !== "touch") box.current!.setPointerCapture(e.pointerId); };
+  const down = (e: React.PointerEvent, fromTouch = false) => {
+    if (e.pointerType === "touch" && !fromTouch) return;
+    seen();
+    // a finger may start a drag or a pinch on a place's name; a mouse on a name just clicks it
+    if ((e.target as HTMLElement).closest(fromTouch ? "button:not(.dm-pin), a, .dm-card" : "button, a, .dm-card")) return;
     clearTimeout(toGlobe.current);
     click.current = { x: e.clientX, y: e.clientY, t: performance.now() };
     const G = globeRef.current;
-    if (G.on && !(e.pointerType !== "mouse" && coarse && !fullRef.current)) {
-      box.current!.setPointerCapture(e.pointerId);
+    if (G.on) {
+      capture(e);
       pts.current.set(e.pointerId, local(e));
       if (pts.current.size === 2) { const [a, c] = [...pts.current.values()]; pinch.current = { d: Math.hypot(a.x - c.x, a.y - c.y) }; }
       else gdrag.current = local(e);
       G.idle = performance.now(); G.aim = null;
       return;
     }
-    // On a phone the map on the page is a preview, so the page keeps scrolling: a tap opens it full screen.
-    if (e.pointerType !== "mouse" && coarse && !fullRef.current) { tap.current = { x: e.clientX, y: e.clientY, t: performance.now() }; return; }
     ease0.current = null;
-    box.current!.setPointerCapture(e.pointerId);
+    capture(e);
     fly.current = null; glide.current = null;
     const p = local(e);
     pts.current.set(e.pointerId, p);
     trail.current = [{ ...p, t: performance.now() }];
     if (pts.current.size === 2) { const [a, c] = [...pts.current.values()]; pinch.current = { d: Math.hypot(a.x - c.x, a.y - c.y) }; }
     const now = performance.now();
-    if (e.pointerType !== "mouse" && now - lastTap.current < 300) zoomBy(2.2, p.x, p.y);
-    lastTap.current = now;
+    // a second finger is a pinch, not a double tap
+    if (pts.current.size === 1) {
+      if (e.pointerType !== "mouse" && now - lastTap.current < 300) zoomBy(2.2, p.x, p.y);
+      lastTap.current = now;
+    }
   };
-  const move = (e: React.PointerEvent) => {
+  const move = (e: React.PointerEvent, fromTouch = false) => {
+    if (e.pointerType === "touch" && !fromTouch) return;
     if (e.pointerType === "mouse" && !coarse) { hover.current = local(e); dirty.current = true; }
     const prev = pts.current.get(e.pointerId);
     if (!prev) return;
@@ -876,10 +950,8 @@ export function DeepMap({ title, w, h, layers, hubs, sponsors }: { title: string
       while (trail.current.length > 2 && now - trail.current[0].t > 90) trail.current.shift();
     }
   };
-  const up = (e: React.PointerEvent) => {
-    const tp = tap.current;
-    tap.current = null;
-    if (tp && e.type === "pointerup" && Math.hypot(e.clientX - tp.x, e.clientY - tp.y) < 10 && performance.now() - tp.t < 500) { setFull(true); return; }
+  const up = (e: React.PointerEvent, fromTouch = false) => {
+    if (e.pointerType === "touch" && !fromTouch) return;
     const ck = click.current;
     click.current = null;
     const isClick = ck && e.type === "pointerup" && Math.hypot(e.clientX - ck.x, e.clientY - ck.y) < 6 && performance.now() - ck.t < 400;
@@ -892,6 +964,7 @@ export function DeepMap({ title, w, h, layers, hubs, sponsors }: { title: string
       if (isClick) { const q = placeAt(local(e), e.pointerType === "mouse" ? 30 : 44); if (q) go({ hub: q.hub, node: q.node }); }
       return;
     }
+    if (isClick && fromTouch && (e.target as HTMLElement).closest(".dm-pin")) { pts.current.delete(e.pointerId); return; } // its button opens it
     if (isClick && pts.current.size <= 1) {
       // a click on a place flies there; a click on the open sea of the whole map turns it into a globe
       const q = placeAt(local(e), e.pointerType === "mouse" ? 0 : 36);
@@ -908,6 +981,80 @@ export function DeepMap({ title, w, h, layers, hubs, sponsors }: { title: string
       }
     }
   };
+  // Touch, with the browser's own listeners so the page can be told no: on the page, one finger sideways moves the map
+  // and up or down scrolls the page as usual; two fingers always pinch the map. In full screen one finger moves it any way.
+  const touchFns = useRef({ down, move, up });
+  touchFns.current = { down, move, up };
+  useEffect(() => {
+    const el = box.current!;
+    let mode: "" | "wait" | "map" | "page" = "";
+    let x0 = 0, y0 = 0;
+    const as = (t: Touch, type: string, target: EventTarget | null) =>
+      ({ pointerId: 1e4 + t.identifier, clientX: t.clientX, clientY: t.clientY, pointerType: "touch", type, target }) as unknown as React.PointerEvent;
+    const onUI = (e: TouchEvent) => !!(e.target as HTMLElement).closest("button:not(.dm-pin), a, .dm-card");
+    const start = (e: TouchEvent) => {
+      lastTouch.current = performance.now();
+      if (mode === "" && onUI(e)) { seen(); return; }
+      const F = touchFns.current;
+      if (e.touches.length >= 2) {
+        if (!e.cancelable) return; // the page is already scrolling: let it finish
+        e.preventDefault();
+        mode = "map";
+        for (const t of Array.from(e.touches)) if (!pts.current.has(1e4 + t.identifier)) F.down(as(t, "pointerdown", e.target), true);
+        return;
+      }
+      const t = e.changedTouches[0];
+      x0 = t.clientX; y0 = t.clientY;
+      mode = fullRef.current ? "map" : "wait";
+      F.down(as(t, "pointerdown", e.target), true);
+    };
+    const move = (e: TouchEvent) => {
+      if (mode === "" || mode === "page") return;
+      if (mode === "wait") {
+        const t = e.touches[0], dx = t.clientX - x0, dy = t.clientY - y0;
+        if (Math.hypot(dx, dy) < 6) return;
+        if (Math.abs(dx) > Math.abs(dy) * 1.1 && e.cancelable) mode = "map";
+        else { mode = "page"; pts.current.clear(); pinch.current = null; click.current = null; return; }
+      }
+      if (e.cancelable) e.preventDefault();
+      // Two fingers on the flat map: one step from both fingers at once (zoom about where they were, follow where they go)
+      const two = Array.from(e.touches).filter((t) => pts.current.has(1e4 + t.identifier)).slice(0, 2);
+      if (two.length === 2 && !globeRef.current.on) {
+        const [A, B] = two.map((t) => ({ id: 1e4 + t.identifier, was: pts.current.get(1e4 + t.identifier)!, now: local(t) }));
+        for (const q of [A, B]) pts.current.set(q.id, q.now);
+        const d0 = Math.hypot(A.was.x - B.was.x, A.was.y - B.was.y), d1 = Math.hypot(A.now.x - B.now.x, A.now.y - B.now.y);
+        if (d0 < 1) return;
+        const m0x = (A.was.x + B.was.x) / 2, m0y = (A.was.y + B.was.y) / 2, m1x = (A.now.x + B.now.x) / 2, m1y = (A.now.y + B.now.y) / 2;
+        const v = view.current, k = clamp(v.k * d1 / d0, kMin, MAX_K), sc = k / v.k;
+        fly.current = null; glide.current = null; ease0.current = null;
+        setView({ k, x: m1x - (m0x - v.x) * sc, y: m1y - (m0y - v.y) * sc });
+        if (pinch.current) pinch.current.d = d1;
+        return;
+      }
+      for (const t of Array.from(e.changedTouches)) touchFns.current.move(as(t, "pointermove", e.target), true);
+    };
+    const end = (e: TouchEvent) => {
+      lastTouch.current = performance.now();
+      for (const t of Array.from(e.changedTouches))
+        if (pts.current.has(1e4 + t.identifier)) touchFns.current.up(as(t, e.type === "touchcancel" ? "pointercancel" : "pointerup", e.target), true);
+      if (!e.touches.length) mode = "";
+    };
+    // Safari's own pinch: never zoom the page from inside the map
+    const gesture = (e: Event) => e.preventDefault();
+    el.addEventListener("touchstart", start, { passive: false });
+    el.addEventListener("touchmove", move, { passive: false });
+    el.addEventListener("touchend", end);
+    el.addEventListener("touchcancel", end);
+    el.addEventListener("gesturestart", gesture, { passive: false } as AddEventListenerOptions);
+    return () => {
+      el.removeEventListener("touchstart", start);
+      el.removeEventListener("touchmove", move);
+      el.removeEventListener("touchend", end);
+      el.removeEventListener("touchcancel", end);
+      el.removeEventListener("gesturestart", gesture);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
   // Ctrl/⌘ + wheel (and trackpad pinch) zooms; a plain wheel scrolls the page and shows a hint.
   useEffect(() => {
     const el = box.current!;
@@ -916,6 +1063,7 @@ export function DeepMap({ title, w, h, layers, hubs, sponsors }: { title: string
     const wheel = (e: WheelEvent) => {
       if (!(e.ctrlKey || e.metaKey || fullRef.current)) { setHint(true); clearTimeout(t); t = setTimeout(() => setHint(false), 1600); return; }
       e.preventDefault();
+      seen();
       const G = globeRef.current;
       if (G.on) { G.g = clamp(G.g * Math.exp(-e.deltaY * (e.deltaMode ? 0.04 : 0.0022)), 0.7, 2.6); G.idle = performance.now(); dirty.current = true; return; }
       fly.current = null; glide.current = null;
@@ -923,10 +1071,10 @@ export function DeepMap({ title, w, h, layers, hubs, sponsors }: { title: string
       const px = (e.clientX - r.left) * (sizeRef.current.bw / r.width), py = (e.clientY - r.top) * (sizeRef.current.bh / r.height);
       const notch = e.deltaMode !== 0 || (Math.abs(e.deltaY) >= 50 && Number.isInteger(e.deltaY) && !e.ctrlKey);
       const f = Math.exp(-e.deltaY * (e.deltaMode ? 0.05 : notch ? 0.0035 : 0.0028));
-      if (notch && !reduce.current) { ease0.current = { k: clamp((ease0.current?.k ?? view.current.k) * f, 1, MAX_K), px, py }; dirty.current = true; return; }
+      if (notch && !reduce.current) { ease0.current = { k: clamp((ease0.current?.k ?? view.current.k) * f, kMin, MAX_K), px, py }; dirty.current = true; return; }
       ease0.current = null;
       const v = view.current;
-      const k = clamp(v.k * f, 1, MAX_K), s = k / v.k;
+      const k = clamp(v.k * f, kMin, MAX_K), s = k / v.k;
       setView({ k, x: px - (px - v.x) * s, y: py - (py - v.y) * s });
     };
     el.addEventListener("wheel", wheel, { passive: false });
@@ -970,12 +1118,12 @@ export function DeepMap({ title, w, h, layers, hubs, sponsors }: { title: string
       <div
         className={`dm-stage${spOn || (active >= 0 && hubs[active].nodes.length) ? " two" : ""}${globe ? " globe" : ""}`}
         ref={box}
-        onPointerDown={down}
-        onPointerMove={move}
-        onPointerUp={up}
-        onPointerCancel={up}
+        onPointerDown={(e) => down(e)}
+        onPointerMove={(e) => move(e)}
+        onPointerUp={(e) => up(e)}
+        onPointerCancel={(e) => up(e)}
         onPointerLeave={() => { hover.current = null; dirty.current = true; }}
-        onDoubleClick={(e) => { clearTimeout(toGlobe.current); if (globeRef.current.on) return; const p = local(e); zoomBy(2.2, p.x, p.y); }}
+        onDoubleClick={(e) => { if (performance.now() - lastTouch.current < 900) return; clearTimeout(toGlobe.current); if (globeRef.current.on) return; const p = local(e); zoomBy(2.2, p.x, p.y); }}
       >
         <canvas ref={gcv} className="dm-canvas dm-globe" aria-hidden="true" />
         <canvas ref={cv} className="dm-canvas" aria-label="Map of the places I have lived and worked" role="img" />
@@ -1086,7 +1234,7 @@ export function DeepMap({ title, w, h, layers, hubs, sponsors }: { title: string
                 <span className="dm-line">{card.line}</span>
                 <span className="dm-ll">{fmtLat(card.lat)} · {fmtLon(card.lon)}</span>
               </div>
-              <button type="button" className="dm-x" onClick={() => setSel(null)} aria-label="Close">×</button>
+              <button type="button" className="dm-x" onClick={() => (sel && sel.node != null ? go({ hub: sel.hub, node: null }) : whole())} aria-label="Close: one step back">×</button>
             </>
           )}
         </div>
@@ -1128,7 +1276,10 @@ export function DeepMap({ title, w, h, layers, hubs, sponsors }: { title: string
           </div>
         </div>
         <div className={`dm-hint${hint ? " show" : ""}`} aria-hidden="true">Ctrl or ⌘ + scroll to zoom · or open full screen</div>
-        {coarse && !full && <span className="dm-tap" aria-hidden="true">Tap to explore</span>}
+        <div className={`dm-guide${guide ? " lit" : ""}`} aria-hidden="true">
+          <i className={coarse ? "pinch" : ""}><b /><b /></i>
+          {coarse ? "Swipe sideways to move · pinch to zoom" : `Drag to move · ${mac ? "⌘" : "Ctrl"} + scroll to zoom`}
+        </div>
       </div>
       <div className="dm-foot">
         <span>Streets © OpenStreetMap contributors via Overture Maps · coasts and city lights Natural Earth</span>

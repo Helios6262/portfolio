@@ -26,9 +26,10 @@ const loadNE = () => (NE ??= { land: ne("land"), urban: ne("urban_areas"), place
 
 // Pictures from Natural Earth, coarse to fine. Box = [lonW, latS, lonE, latN].
 const BIG = [
-  { id: "world", box: [F.lon0, null, F.lon1, null], px: 4096, level: "world" },
+  { id: "world", box: [F.lon0, null, F.lon1, null], px: 6784, level: "world" }, // reaches East Asia (Melasta, Shenzhen)
   { id: "na", box: [-136, 12, -58, 62], px: 4096, level: "continent" },
   { id: "eu", box: [-12, 35, 24, 57], px: 4096, level: "continent" },
+  { id: "ea", box: [100, 14, 126, 34], px: 3072, level: "continent" },
   { id: "mx-area", box: [-109, 16.5, -97.5, 24.5], px: 3072, level: "area" },
   { id: "pnw-area", box: [-130.5, 46.5, -119.5, 52], px: 3072, level: "area" },
   { id: "es-area", box: [-10, 40.5, 0.5, 45], px: 3072, level: "area" },

@@ -5,7 +5,8 @@ let started = false;
 export function isScrolling() {
   if (!started && typeof window !== "undefined") {
     started = true;
-    const mark = () => { until = performance.now() + 150; };
+    // a touch that a canvas took for itself (it said no to the page) is not a scroll
+    const mark = (e: Event) => { if (!e.defaultPrevented) until = performance.now() + 150; };
     window.addEventListener("scroll", mark, { passive: true });
     window.addEventListener("touchmove", mark, { passive: true });
   }

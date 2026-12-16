@@ -14,5 +14,5 @@ export function PlacesMap({ title, items, sponsors }: { title: string; items: Pl
     nodes: h.nodes.map((n) => ({ name: n.name, line: n.line, photo: n.photo, ...at(n.lon, n.lat) })),
   }));
   const sp: DSponsors | undefined = sponsors && { title: sponsors.title, kicker: sponsors.kicker, items: sponsors.items.map((q) => ({ ...q, ...at(q.lon, q.lat) })) };
-  return <DeepMap title={title} w={frame.W} h={frame.H} layers={layers as DLayer[]} hubs={hubs} sponsors={sp} />;
+  return <DeepMap title={title} w={frame.homeW} wAll={frame.W} h={frame.H} layers={layers as DLayer[]} hubs={hubs} sponsors={sp} />;
 }

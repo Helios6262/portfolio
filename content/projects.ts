@@ -409,7 +409,7 @@ export const collections: Collection[] = [
         "title": "Discharge board",
         "group": "TeR26",
         "when": "2025–26 season",
-        "role": "Head of High Voltage, co-designed with Miguel Ozuba, then the team's electrical Technical Director",
+        "role": "Head of High Voltage, co-designed with Miguel Oroz, then the team's electrical Technical Director",
         "tags": [
           "KiCad",
                     "Aluminium-core PCB",
@@ -417,8 +417,8 @@ export const collections: Collection[] = [
         ],
         "summary": "A hard-wired safety board, no software: it drains the high voltage the moment the car shuts down, flags when it is still dangerous and makes it safe to measure. It didn't make it into the car, so we adapted it to the hand cart, where it still works today.",
         "goal": "Make the high-voltage system safe the moment the shutdown circuit opens: below 60 V within the 5 s the rules allow, a signal while it is still above 60 V, and measuring points nobody can get hurt on.",
-        "brief": "Designed it with Miguel Ozuba, then the team's electrical Technical Director and one of my mentors. Three hard-wired circuits on one aluminium board, each sized against the Formula Student rules for the worst case.",
-        "did": "Designed it with Miguel Ozuba, then the team's electrical Technical Director and one of my mentors. Three hard-wired circuits on one aluminium board: the discharge circuit, a voltage indicator and the measuring points. Each one was sized against the Formula Student rules for the worst case.",
+        "brief": "Designed it with Miguel Oroz, then the team's electrical Technical Director and one of my mentors. Three hard-wired circuits on one aluminium board, each sized against the Formula Student rules for the worst case.",
+        "did": "Designed it with Miguel Oroz, then the team's electrical Technical Director and one of my mentors. Three hard-wired circuits on one aluminium board: the discharge circuit, a voltage indicator and the measuring points. Each one was sized against the Formula Student rules for the worst case.",
         "result": "It didn't work for the car: the voltage indicator, which the car needs, fell short (step 2). Instead of shelving it, we adapted it to the hand cart. The hand cart has no TSAL red state, so it only needs the discharge circuit and the measuring points, and those work perfectly. It has been in there ever since: problem solving, and a little luck, turned it into a board we use every time we charge.",
         "metrics": [
           {

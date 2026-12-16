@@ -9,6 +9,7 @@ import { AwayStrip } from "@/components/AwayStrip";
 import { LoopVideo } from "@/components/LoopVideo";
 import { PlacesMap } from "@/components/PlacesMap";
 import { Showcase, type Slide } from "@/components/Showcase";
+import { SectionRail } from "@/components/SectionRail";
 
 // The first screen: a slideshow of what I have designed, live in 3D, in the order of site.showcase.
 const slides: Slide[] = site.showcase.flatMap((sc) => {
@@ -20,7 +21,8 @@ const slides: Slide[] = site.showcase.flatMap((sc) => {
 export default function Home() {
   const { hero, about, experience, education, results, shelf, away, contact } = site;
   return (
-    <main>
+    <main className="home">
+      <SectionRail />
       <section className="row hero">
         <div className="wrap">
           <div className="hero-grid">
@@ -33,7 +35,7 @@ export default function Home() {
                 <Rich text={hero.intro} />
               </p>
               <div className="actions">
-                <Link className="btn" href="/#projects">View projects</Link>
+                <Link className="btn solid go" href="/#projects">View projects <i aria-hidden="true">→</i></Link>
                 <Link className="btn" href="/#contact">Get in touch</Link>
               </div>
             </div>
@@ -81,7 +83,7 @@ export default function Home() {
 
       <section className="row" id="about">
         <div className="wrap">
-          <div className={`about-card${about.image ? "" : " solo"}`}>
+          <div className={`about-card bubble${about.image ? "" : " solo"}`}>
             <div className="about-text">
               <h2>About me</h2>
               <p className="sub">{about.subtitle}</p>
@@ -103,11 +105,12 @@ export default function Home() {
 
       <section className="row" id="experience">
         <div className="wrap">
-          <div className={`side${experience.images.some((im) => im.image) ? "" : " solo"}`}>
+          <div className={`side bubble${experience.images.some((im) => im.image) ? "" : " solo"}`}>
             <div>
               <h2 className="mid">Work experience</h2>
               <div className="rows">
-                {experience.entries.map((e) => {
+                {(() => {
+                const role = (e: (typeof experience.entries)[number]) => {
                   const points = "points" in e && e.points ? e.points : [];
                   const hasMedia = "media" in e && !!e.media;
                   const head = (
@@ -148,7 +151,21 @@ export default function Home() {
                   ) : (
                     <div className="fold" key={e.title + e.dates}><div className="fold-line">{head}</div></div>
                   );
-                })}
+                };
+                // The 3 latest roles show; the rest open under "Show all", so the page stays short.
+                const top = experience.entries.slice(0, 3), rest = experience.entries.slice(3);
+                return (
+                  <>
+                    {top.map(role)}
+                    {rest.length > 0 && (
+                      <details className="more-roles">
+                        <summary><span className="btn small">Show all {experience.entries.length} roles</span></summary>
+                        {rest.map(role)}
+                      </details>
+                    )}
+                  </>
+                );
+                })()}
               </div>
             </div>
             {experience.images.some((im) => im.image) && (
@@ -162,9 +179,9 @@ export default function Home() {
         </div>
       </section>
 
-      <section className="row">
+      <section className="row" id="education">
         <div className="wrap">
-          <div className={`side edu${education.image ? "" : " solo"}`}>
+          <div className={`side edu bubble${education.image ? "" : " solo"}`}>
             <div>
               <h2 className="mid">Education</h2>
               <div className="rows">
@@ -192,29 +209,36 @@ export default function Home() {
       </section>
 
       {results.show && (
-        <section className="row">
+        <section className="row" id="results">
           <div className="wrap">
-            <h2 className="mid">Competition results</h2>
-            <div className="xp-list">
-              {results.rows.map((r) => (
-                <div className="xp" key={r.event}>
-                  <span className="label">{r.event}</span>
-                  <div><h3>{r.place}</h3></div>
-                  <p>{r.note}</p>
-                </div>
-              ))}
+            <div className="bubble">
+              <h2 className="mid">Competition results</h2>
+              <div className="rtiles">
+                {results.rows.map((r) => {
+                  const [pl, of] = r.place.split(" of ");
+                  return (
+                    <div className="rtile" key={r.event}>
+                      <span className="label">{r.event}</span>
+                      <b>{pl}{of && <small> / {of}</small>}</b>
+                      <p>{r.note}</p>
+                    </div>
+                  );
+                })}
+              </div>
+              <p className="label source-line">
+                Source: <a href={results.sourceUrl}>{results.sourceLabel}</a>, {results.sourceChecked}.
+              </p>
             </div>
-            <p className="label source-line">
-              Source: <a href={results.sourceUrl}>{results.sourceLabel}</a>, {results.sourceChecked}.
-            </p>
           </div>
         </section>
       )}
 
       <section className="row" id="shelf">
         <div className="wrap">
-          <h2 className="mid">On my shelf</h2>
-          <Bookshelf books={shelf} />
+          <div className="bubble">
+            <h2 className="mid">On my shelf</h2>
+            <Bookshelf books={shelf} />
+          </div>
         </div>
       </section>
 
@@ -226,7 +250,7 @@ export default function Home() {
 
       <section className="row contact-row" id="contact">
         <div className="wrap">
-          <div className="contact">
+          <div className="contact bubble">
             <div className="panel-dark">
               <h2 className="small">Get in touch</h2>
               <p>{contact.text}</p>

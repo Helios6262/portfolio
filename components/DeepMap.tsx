@@ -686,13 +686,18 @@ export function DeepMap({ title, w, h, layers, hubs, sponsors }: { title: string
       const hit = (x0: number, y0: number, x1: number, y1: number) => taken.some((r) => x0 < r[2] && x1 > r[0] && y0 < r[3] && y1 > r[1]);
       const small = bw < 520;
       const fs = small ? 6.6 : 7.4; // px per letter, roughly
-      // Sponsors (only while their layer is on): a teal diamond each, labelled first so they win any overlap.
+      // Sponsors: while their layer is on, a teal diamond each, labelled first so they win any overlap.
       const spShow = spOnRef.current && gt <= 0.5;
       spList.forEach((q, i) => {
         const el = spEls.current[i];
         if (!el) return;
         const x = sx(q.x), y = sy(q.y);
         let show = spShow && x > -20 && y > -20 && x < bw + 20 && y < bh + 20;
+        // Layer off: a faint diamond only, no name, as a hint that there is more to press.
+        if (!spOnRef.current && gt <= 0.5 && x > -10 && y > -10 && x < bw + 10 && y < bh + 10) {
+          ctx.fillStyle = `rgba(${TEAL},0.5)`;
+          ctx.beginPath(); ctx.moveTo(x, y - 3.2); ctx.lineTo(x + 3.2, y); ctx.lineTo(x, y + 3.2); ctx.lineTo(x - 3.2, y); ctx.closePath(); ctx.fill();
+        }
         if (show) {
           const on = spSelRef.current === i, r0 = on ? 6.5 : 5;
           ctx.save();

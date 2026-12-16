@@ -1,15 +1,27 @@
-import { site } from "@/content/site";
 import { Rich } from "@/components/Rich";
 import { LoopVideo } from "@/components/LoopVideo";
 
-export type Role = (typeof site.experience.entries)[number];
+// A role as written in content/site.ts. The shape is spelled out here (not read off the data),
+// so a role may carry photos and video even when no role in the list has any right now.
+type Media = { src: string; alt: string; poster?: string; sound?: boolean };
+export type Role = {
+  id?: string;
+  group?: string;
+  title: string;
+  org: string;
+  dates: string;
+  text?: string;
+  points?: string[];
+  media?: Media[];
+};
 
 // One role is one line. The detail opens on click, so a list of roles stays short.
 // open: the role starts unfolded.
 export function RoleRow({ e, open }: { e: Role; open?: boolean }) {
-  const points = "points" in e && e.points ? e.points : [];
-  const hasMedia = "media" in e && !!e.media;
-  const id = "id" in e ? (e.id as string) : undefined;
+  const points = e.points ?? [];
+  const media = e.media ?? [];
+  const hasMedia = media.length > 0;
+  const id = e.id;
   const head = (
     <>
       <span className="label"><Rich text={e.dates} /></span>
@@ -30,12 +42,12 @@ export function RoleRow({ e, open }: { e: Role; open?: boolean }) {
             {points.map((pt) => <li key={pt}><Rich text={pt} /></li>)}
           </ul>
         )}
-        {"media" in e && e.media && (
+        {hasMedia && (
           <div className="entry-media">
-            {e.media.map((m) =>
-              "sound" in m && m.sound ? (
+            {media.map((m) =>
+              m.sound ? (
                 <video key={m.src} className="wide" src={m.src} poster={m.poster} aria-label={m.alt} autoPlay muted loop controls playsInline preload="none" />
-              ) : "poster" in m && m.poster ? (
+              ) : m.poster ? (
                 <LoopVideo key={m.src} src={m.src} poster={m.poster} label={m.alt} />
               ) : (
                 <img key={m.src} src={m.src} alt={m.alt} loading="lazy" />

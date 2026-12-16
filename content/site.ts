@@ -228,7 +228,7 @@ export const site = {
       { name: "Batemo", where: "Karlsruhe, Germany", lat: 49.0069, lon: 8.4037, line: "[what Batemo gave the team]" },
       { name: "ABB", where: "[Zürich, Switzerland]", lat: 47.4116, lon: 8.5446, line: "[what ABB gave the team]" },
       { name: "Tesla", where: "[Austin, United States]", lat: 30.2672, lon: -97.7431, line: "[what Tesla gave the team]" },
-      { name: "3M", where: "[Saint Paul, United States]", lat: 44.9537, lon: -93.09, line: "[what 3M gave the team]" },
+      { name: "3M", where: "Madrid, Spain (3M España)", lat: 40.4505, lon: -3.6466, line: "[what 3M gave the team]" },
       { name: "JBC", where: "Sant Esteve Sesrovires, Spain", lat: 41.4936, lon: 1.8722, line: "[what JBC gave the team]" },
       { name: "Estévez", where: "Guadalajara, Mexico", lat: 20.6671, lon: -103.3744, line: "[what Estévez gave the team]" },
     ] as Sponsor[],

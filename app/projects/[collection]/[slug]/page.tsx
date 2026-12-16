@@ -104,7 +104,7 @@ export default async function ProjectPage({ params }: { params: Params }) {
 
             {p.chapters && p.chapters.length > 0 && (
               <section className="part">
-                <h2 className="part-title">How I built it, in {p.chapters.length} steps</h2>
+                <h2 className="part-title">{p.stepsTitle ?? `How I built it, in ${p.chapters.length} steps`}</h2>
                 <Steps steps={p.chapters} />
               </section>
             )}

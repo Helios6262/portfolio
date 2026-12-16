@@ -226,12 +226,15 @@ export const site = {
   sponsors: {
     title: "Sponsors I secured",
     kicker: "Sponsor of Tecnun eRacing",
+    // Sum of the deals with a known value: Batemo €45,000 + CIDETEC €15,000 + Eaton ≈ €2,000 + ABB €2,000 + Estévez €2,000
+    // + Melasta ≈ US$2,215 (≈ €1,900). Herga, Tesla, 3M and JBC are not counted (no figure yet).
+    total: "≈ €68,000 in total",
     items: [
       { name: "Melasta", where: "Shenzhen, China", lat: 22.5431, lon: 114.0579, line: "Accumulator cells: a 20 % sponsorship discount (US$2,014.50 off the US$10,072.50 order) plus 3 free spare cells (about US$200), and a 20C / 3 s peak confirmed in writing" },
-      { name: "Eaton", where: "[Dublin, Ireland]", lat: 53.3498, lon: -6.2603, line: "Free EVKR25-90 fuse samples for the high-current path" },
+      { name: "Eaton", where: "[Dublin, Ireland]", lat: 53.3498, lon: -6.2603, line: "4 main HV fuses free, shipping included: 2 EVKR25-90 and 2 EVKR25-100, sized with Eaton's engineers for our 557 V pack (about €500 each, ≈ €2,000)" },
       { name: "CIDETEC", where: "Donostia / San Sebastián, Spain", lat: 43.2745, lon: -2.0365, line: "A €15,000 package: 16 hours of specialist advice on pack sizing, E/E and BMS, thermal and mechanical design (€3,000), and 10 days of vibration, shock and electro-thermal testing, still to come (€12,000). Plus a laser-welding trial on our mock-up pack, November 2026" },
       { name: "Herga", where: "[Gipuzkoa, Spain]", lat: 43.2, lon: -2.2, line: "Cu-ETP copper busbars for the accumulator" },
-      { name: "Batemo", where: "Karlsruhe, Germany", lat: 49.0069, lon: 8.4037, line: "A battery cell simulation model, its test data and a licence, under a sponsorship agreement signed in June 2026" },
+      { name: "Batemo", where: "Karlsruhe, Germany", lat: 49.0069, lon: 8.4037, line: "A €45,000 simulation bundle at no cost: a one-year cell model of the Molicel P50B, the Batemo runtime with three add-ons, and the cell's full test data. Agreement signed June 2026" },
       { name: "ABB", where: "[Zürich, Switzerland]", lat: 47.4116, lon: 8.5446, line: "€2,000 sponsorship" },
       { name: "Tesla", where: "United States", lat: 30.2672, lon: -97.7431, line: "A Texas Instruments BMS development kit (BQ796xx battery-monitor ICs) for the 2026 season, through Tesla's Formula Student sponsorship" },
       { name: "3M", where: "Madrid, Spain (3M España)", lat: 40.4505, lon: -3.6466, line: "[what 3M gave the team]" },

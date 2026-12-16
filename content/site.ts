@@ -6,6 +6,7 @@ export type AwayItem = { kind: "photo" | "clip"; src: string; poster?: string; c
 export type AwayGroup = { id: string; title: string; caption: string; tags: string[]; wanted: string[]; items: AwayItem[] };
 
 export type PlaceNode = { name: string; line: string; lat: number; lon: number; photo?: string };
+export type Sponsor = { name: string; line: string; where: string; lat: number; lon: number };
 export type PlaceHub = { id: string; name: string; country: string; lat: number; lon: number; tz: string; line: string; nodes: PlaceNode[]; route?: false; heart?: boolean; side?: "left" | "right" };
 
 export const site = {
@@ -212,6 +213,25 @@ export const site = {
           { name: "Autodrom Most", line: "Formula Student Czech Republic, 2026", lat: 50.5194, lon: 13.6084 },
         ] },
     ] as PlaceHub[],
+  },
+
+  // The "Sponsors" layer of the map: hidden until the visitor presses "Sponsors".
+  // Plain names only, no logos. Pins sit at the company's site (city level); [brackets] = still to confirm with Helios.
+  sponsors: {
+    title: "Sponsors I secured",
+    kicker: "Sponsor of Tecnun eRacing",
+    items: [
+      { name: "Melasta", where: "Shenzhen, China", lat: 22.5431, lon: 114.0579, line: "Accumulator cells: 20 % discount plus 3 % of the order free, and a 20C / 3 s peak confirmed in writing" },
+      { name: "Eaton", where: "[Dublin, Ireland]", lat: 53.3498, lon: -6.2603, line: "Free EVKR25-90 fuse samples for the high-current path" },
+      { name: "CIDETEC", where: "San Sebastián, Spain", lat: 43.2925, lon: -1.9867, line: "Laser welding of the busbars to the cell tabs, mock-up trial in November 2026" },
+      { name: "Herga", where: "[Gipuzkoa, Spain]", lat: 43.2, lon: -2.2, line: "Cu-ETP copper busbars for the accumulator" },
+      { name: "Batemo", where: "Karlsruhe, Germany", lat: 49.0069, lon: 8.4037, line: "[what Batemo gave the team]" },
+      { name: "ABB", where: "[Zürich, Switzerland]", lat: 47.4116, lon: 8.5446, line: "[what ABB gave the team]" },
+      { name: "Tesla", where: "[Austin, United States]", lat: 30.2672, lon: -97.7431, line: "[what Tesla gave the team]" },
+      { name: "3M", where: "[Saint Paul, United States]", lat: 44.9537, lon: -93.09, line: "[what 3M gave the team]" },
+      { name: "JBC", where: "Sant Esteve Sesrovires, Spain", lat: 41.4936, lon: 1.8722, line: "[what JBC gave the team]" },
+      { name: "Estévez", where: "Guadalajara, Mexico", lat: 20.6671, lon: -103.3744, line: "[what Estévez gave the team]" },
+    ] as Sponsor[],
   },
 
   // "Away from the desk": the strip on the front page, and the /away/ page you step into from it.

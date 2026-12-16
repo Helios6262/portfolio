@@ -75,7 +75,7 @@ export default function Home() {
 
       <section className="row" id="map">
         <div className="wrap">
-          <PlacesMap title={site.places.title} items={site.places.items} />
+          <PlacesMap title={site.places.title} items={site.places.items} sponsors={site.sponsors} />
         </div>
       </section>
 

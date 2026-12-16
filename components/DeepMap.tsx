@@ -15,6 +15,9 @@ export type DHub = DNode & { id: string; country: string; tz: string; route: boo
 export type DLayer = { id: string; level: string; z: number; x0: number; y0: number; x1: number; y1: number; px: number; h: number };
 type View = { x: number; y: number; k: number };
 type Sel = { hub: number; node: number | null } | null;
+// A sponsor: shown only while the "Sponsors" layer is on.
+export type DSponsor = { name: string; line: string; where: string; x: number; y: number; lat: number; lon: number };
+export type DSponsors = { title: string; kicker: string; items: DSponsor[] };
 // A picture and its smaller copies (@2 half, @4 quarter, @16 tiny preview, from scripts/map/mips.py).
 // Every tiny preview loads at once, so a place always shows something; sharper copies blend in over it as they arrive.
 type Slot = { img: HTMLImageElement; ok: boolean; t: number };
@@ -28,7 +31,7 @@ const MAX_K = 14000;
 const clamp = (v: number, a: number, b: number) => Math.min(b, Math.max(a, v));
 const smooth = (a: number, b: number, v: number) => { const t = clamp((v - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
 const ease = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
-const GOLD = "255,196,110", PINK = "255,143,163";
+const GOLD = "255,196,110", PINK = "255,143,163", TEAL = "118,228,214";
 const fmtLat = (v: number) => `${Math.abs(v).toFixed(2)}° ${v >= 0 ? "N" : "S"}`;
 const fmtLon = (v: number) => `${Math.abs(v).toFixed(2)}° ${v >= 0 ? "E" : "W"}`;
 
@@ -54,11 +57,19 @@ function zoomPath(p0: number[], p1: number[], rho = 1.35) {
   };
 }
 
-export function DeepMap({ title, w, h, layers, hubs }: { title: string; w: number; h: number; layers: DLayer[]; hubs: DHub[] }) {
+export function DeepMap({ title, w, h, layers, hubs, sponsors }: { title: string; w: number; h: number; layers: DLayer[]; hubs: DHub[]; sponsors?: DSponsors }) {
   const box = useRef<HTMLDivElement>(null);
   const cv = useRef<HTMLCanvasElement>(null);
   const hud = useRef<{ exp: HTMLElement | null; bar: HTMLElement | null; dist: HTMLElement | null; place: HTMLElement | null; where: HTMLElement | null }>({ exp: null, bar: null, dist: null, place: null, where: null });
   const pinEls = useRef<(HTMLButtonElement | null)[]>([]);
+  const spEls = useRef<(HTMLButtonElement | null)[]>([]);
+  const spList = sponsors?.items ?? [];
+  const [spOn, setSpOn] = useState(false); // the sponsors layer
+  const spOnRef = useRef(false);
+  spOnRef.current = spOn;
+  const [spSel, setSpSel] = useState<number | null>(null);
+  const spSelRef = useRef<number | null>(null);
+  spSelRef.current = spSel;
   const chipRow = useRef<HTMLDivElement>(null);
   const [size, setSize] = useState({ bw: 864, bh: 500 });
   const sizeRef = useRef(size);
@@ -218,12 +229,27 @@ export function DeepMap({ title, w, h, layers, hubs }: { title: string; w: numbe
       } };
       return;
     }
+    setSpSel(null);
     setSel(s);
     const [cx, cy] = centreOf(s);
     flyTo(cx, cy, kFor(s));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [flyTo, kFor, setGlobeOn]);
-  const whole = () => { setGlobeOn(false); setSel(null); const v = home(); const { bw, bh } = sizeRef.current, bb = bw / w; flyTo((bw / 2 - v.x) / (bb * v.k), (bh / 2 - v.y) / (bb * v.k), v.k); };
+  // A sponsor: land on the flat map and frame about 2,500 km around it (the night-lights pictures reach that far everywhere).
+  const goSponsor = (i: number) => {
+    const q = spList[i];
+    if (!q) return;
+    setGlobeOn(false); setSel(null); setSpSel(i);
+    const { bw, bh } = sizeRef.current, bb = bw / w;
+    flyTo(q.x, q.y, clamp(Math.min(bw, bh) / (2500 * perKm(q.lat) * bb), 1, MAX_K));
+  };
+  const toggleSponsors = () => {
+    const on = !spOnRef.current;
+    setSpOn(on); setSpSel(null); setSel(null);
+    if (on && (awayRef.current || globeRef.current.on)) whole();
+    dirty.current = true;
+  };
+  const whole = () => { setGlobeOn(false); setSel(null); setSpSel(null); const v = home(); const { bw, bh } = sizeRef.current, bb = bw / w; flyTo((bw / 2 - v.x) / (bb * v.k), (bh / 2 - v.y) / (bb * v.k), v.k); };
   const backHome = useRef<(() => void) | null>(null);
   backHome.current = () => { if (globeRef.current.on) setGlobeOn(false); if (awayRef.current) whole(); };
   const enterGlobe = () => { setSel(null); if (awayRef.current) whole(); setGlobeOn(true); };
@@ -660,6 +686,35 @@ export function DeepMap({ title, w, h, layers, hubs }: { title: string; w: numbe
       const hit = (x0: number, y0: number, x1: number, y1: number) => taken.some((r) => x0 < r[2] && x1 > r[0] && y0 < r[3] && y1 > r[1]);
       const small = bw < 520;
       const fs = small ? 6.6 : 7.4; // px per letter, roughly
+      // Sponsors (only while their layer is on): a teal diamond each, labelled first so they win any overlap.
+      const spShow = spOnRef.current && gt <= 0.5;
+      spList.forEach((q, i) => {
+        const el = spEls.current[i];
+        if (!el) return;
+        const x = sx(q.x), y = sy(q.y);
+        let show = spShow && x > -20 && y > -20 && x < bw + 20 && y < bh + 20;
+        if (show) {
+          const on = spSelRef.current === i, r0 = on ? 6.5 : 5;
+          ctx.save();
+          ctx.globalCompositeOperation = "lighter";
+          pulse(x, y, on ? 22 : 15, TEAL, 0.55);
+          ctx.restore();
+          ctx.fillStyle = `rgba(${TEAL},0.95)`;
+          ctx.beginPath(); ctx.moveTo(x, y - r0); ctx.lineTo(x + r0, y); ctx.lineTo(x, y + r0); ctx.lineTo(x - r0, y); ctx.closePath(); ctx.fill();
+          ctx.strokeStyle = "rgba(240,255,252,0.9)"; ctx.lineWidth = 1;
+          ctx.stroke();
+        }
+        const tw = q.name.length * fs + 18, th = 18;
+        let left = x > bw * 0.72;
+        if (!left && x + tw > bw - 6) left = true;
+        if (left && x - tw < 6) left = false;
+        const r = left ? [x - tw - 4, y - th / 2, x - 8, y + th / 2] : [x + 8, y - th / 2, x + tw + 4, y + th / 2];
+        if (show && spSelRef.current !== i && hit(r[0], r[1], r[2], r[3])) show = false;
+        if (show) taken.push(r);
+        el.style.transform = `translate3d(${x.toFixed(1)}px,${y.toFixed(1)}px,0)`;
+        el.classList.toggle("show", show);
+        el.classList.toggle("left", left);
+      });
       const ordered = pins.map((p, i) => ({ ...p, i })).sort((a, c) => {
         const pa = (sel && a.hub === sel.hub ? 0 : 2) + (a.node == null ? 0 : 1), pc = (sel && c.hub === sel.hub ? 0 : 2) + (c.node == null ? 0 : 1);
         return pa - pc;
@@ -669,7 +724,7 @@ export function DeepMap({ title, w, h, layers, hubs }: { title: string; w: numbe
         if (!el) continue;
         const hb = hubs[p.hub];
         const x = sx(p.p.x), y = sy(p.p.y);
-        let show = x > -20 && y > -20 && x < bw + 20 && y < bh + 20;
+        let show = x > -20 && y > -20 && x < bw + 20 && y < bh + 20 && (!spOnRef.current || p.node == null);
         let left = false;
         if (p.node != null) {
           const d = Math.hypot(x - sx(hb.x), y - sy(hb.y));
@@ -731,7 +786,7 @@ export function DeepMap({ title, w, h, layers, hubs }: { title: string; w: numbe
     io.observe(canvas);
     return () => { cancelAnimationFrame(raf); io.disconnect(); near.disconnect(); };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [layers, hubs, w, h, fix, setView]);
+  }, [layers, hubs, sponsors, w, h, fix, setView]);
 
   // Pointer: drag (with a glide when let go), pinch, double tap.
   const pts = useRef(new Map<number, { x: number; y: number }>());
@@ -896,18 +951,19 @@ export function DeepMap({ title, w, h, layers, hubs }: { title: string; w: numbe
   preload("/map/deep/world@16.webp", { as: "image", fetchPriority: "high" });
   preload("/map/deep/world@4.webp", { as: "image" });
   const active = sel ? sel.hub : zone; // the place whose points show in the second row
+  const spCard = spSel != null ? spList[spSel] : null;
   const card = sel ? (sel.node != null ? { kicker: hubs[sel.hub].name, ...hubs[sel.hub].nodes[sel.node] } : { kicker: hubs[sel.hub].country, ...hubs[sel.hub] }) : null;
   const countries = new Set(hubs.map((p) => p.country)).size;
   const points = hubs.reduce((n, p) => n + p.nodes.length, 0);
 
   return (
-    <div className={`dm${full ? " full" : ""}${coarse ? " touch" : ""}`}>
+    <div className={`dm${full ? " full" : ""}${coarse ? " touch" : ""}${spList.length ? " has-sp" : ""}`}>
       <div className="dm-head">
         <h2 className="title">{title}</h2>
         <span className="label">{hubs.length} places · {points} points · {countries} countries</span>
       </div>
       <div
-        className={`dm-stage${active >= 0 && hubs[active].nodes.length ? " two" : ""}${globe ? " globe" : ""}`}
+        className={`dm-stage${spOn || (active >= 0 && hubs[active].nodes.length) ? " two" : ""}${globe ? " globe" : ""}`}
         ref={box}
         onPointerDown={down}
         onPointerMove={move}
@@ -938,18 +994,41 @@ export function DeepMap({ title, w, h, layers, hubs }: { title: string; w: numbe
           })}
         </div>
 
+        {spList.length > 0 && (
+          <div className="dm-pins">
+            {spList.map((q, i) => (
+              <button key={i} ref={(el) => { spEls.current[i] = el; }} type="button" tabIndex={spOn ? 0 : -1}
+                className={`dm-pin sp${spSel === i ? " on" : ""}`} onClick={() => goSponsor(i)} aria-label={`${q.name}: fly there`}>
+                <span>{q.name}</span>
+              </button>
+            ))}
+          </div>
+        )}
+
         <nav ref={trailEl} className="dm-trail" aria-label="Where you are on the map">
           <button type="button" className={`dm-crumb world${away || globe ? " back" : " here"}`} onClick={whole} aria-label="Back to the whole map">
             <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><circle cx="8" cy="8" r="6.2" fill="none" stroke="currentColor" strokeWidth="1.3" /><path d="M1.8 8h12.4M8 1.8c2 2 2 10.4 0 12.4M8 1.8c-2 2-2 10.4 0 12.4" fill="none" stroke="currentColor" strokeWidth="1.1" /></svg>
             {away || globe ? "All places" : "The world"}
           </button>
-          {active >= 0 && (
+          {spOn && (
+            <>
+              <i className="dm-sep" aria-hidden="true">›</i>
+              <button type="button" className={`dm-crumb sp${spSel == null ? " here" : ""}`} onClick={() => { setSpSel(null); whole(); }}>{sponsors!.title}</button>
+            </>
+          )}
+          {spOn && spSel != null && (
+            <>
+              <i className="dm-sep" aria-hidden="true">›</i>
+              <span className="dm-crumb here" key={`sp${spSel}`}>{spList[spSel].name}</span>
+            </>
+          )}
+          {!spOn && active >= 0 && (
             <>
               <i className="dm-sep" aria-hidden="true">›</i>
               <button type="button" key={`z${active}`} className={`dm-crumb${sel && sel.node == null ? " here" : ""}`} onClick={() => go({ hub: active, node: null })}>{hubs[active].name}</button>
             </>
           )}
-          {sel && sel.node != null && (
+          {!spOn && sel && sel.node != null && (
             <>
               <i className="dm-sep" aria-hidden="true">›</i>
               <span className="dm-crumb here" key={`n${sel.hub}-${sel.node}`}>{hubs[sel.hub].nodes[sel.node].name}</span>
@@ -970,13 +1049,30 @@ export function DeepMap({ title, w, h, layers, hubs }: { title: string; w: numbe
                 : <><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><circle cx="8" cy="8" r="6.2" fill="none" stroke="currentColor" strokeWidth="1.3" /><ellipse cx="8" cy="8" rx="2.6" ry="6.2" fill="none" stroke="currentColor" strokeWidth="1" /><path d="M2.3 5.5h11.4M2.3 10.5h11.4" fill="none" stroke="currentColor" strokeWidth="1" /></svg><span> 3D globe</span></>}
             </button>
           )}
+          {spList.length > 0 && (
+            <button type="button" className={`dm-full dm-spb${spOn ? " on" : ""}`} onClick={toggleSponsors} aria-pressed={spOn} aria-label={spOn ? "Hide the sponsors" : "Show the sponsors I secured"}>
+              <svg viewBox="0 0 16 16" width="13" height="13" aria-hidden="true"><path d="M8 1.8 14.2 8 8 14.2 1.8 8Z" fill={spOn ? "currentColor" : "none"} stroke="currentColor" strokeWidth="1.4" /></svg>
+              <span> Sponsors</span><em>{spList.length}</em>
+            </button>
+          )}
           <button type="button" className="dm-full" onClick={() => setFull((f) => !f)} aria-label={full ? "Leave full screen" : "Open the map in full screen"}>
             {full ? <>✕<span> Close</span></> : <>⤢<span> Full screen</span></>}
           </button>
         </div>
 
-        <div className={`dm-card${card ? " show" : ""}`} key={sel ? `${sel.hub}-${sel.node}` : "none"}>
-          {card && (
+        <div className={`dm-card${card || spCard ? " show" : ""}${spCard ? " sp" : ""}`} key={spCard ? `sp${spSel}` : sel ? `${sel.hub}-${sel.node}` : "none"}>
+          {spCard && (
+            <>
+              <div>
+                <span className="dm-kicker"><i style={{ background: `rgb(${TEAL})` }} />{sponsors!.kicker}</span>
+                <b>{spCard.name}</b>
+                <span className="dm-line">{spCard.line}</span>
+                <span className="dm-ll">{spCard.where} · {fmtLat(spCard.lat)} · {fmtLon(spCard.lon)}</span>
+              </div>
+              <button type="button" className="dm-x" onClick={() => setSpSel(null)} aria-label="Close">×</button>
+            </>
+          )}
+          {!spCard && card && (
             <>
               {card.photo && <img src={card.photo} alt="" />}
               <div>
@@ -992,7 +1088,16 @@ export function DeepMap({ title, w, h, layers, hubs }: { title: string; w: numbe
 
         <div className="dm-bottom">
           <div className="dm-rows">
-            {active >= 0 && hubs[active].nodes.length > 0 && (
+            {spOn && (
+              <div className="dm-chips dm-sub dm-spr" key="sp">
+                {spList.map((q, i) => (
+                  <button key={i} type="button" className={`dm-chip${spSel === i ? " on" : ""}`} style={{ "--j": i } as React.CSSProperties} onClick={() => goSponsor(i)}>
+                    <i style={{ background: `rgb(${TEAL})` }} />{q.name}
+                  </button>
+                ))}
+              </div>
+            )}
+            {!spOn && active >= 0 && hubs[active].nodes.length > 0 && (
               <div className="dm-chips dm-sub" key={`sub${active}`}>
                 {hubs[active].nodes.map((n, ni) => {
                   const on = sel && sel.hub === active && sel.node === ni;

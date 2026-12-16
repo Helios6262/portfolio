@@ -1096,3 +1096,19 @@ span.dm-crumb{cursor:default}
 .dm-top{z-index:3}
 :root.phone .dm-trail{right:150px}
 .dm-3d{gap:5px}
+
+/* Map: the sponsors layer (hidden until the "Sponsors" button is pressed) */
+.dm-spb{gap:5px}
+.dm-spb em{font:500 .62rem/1 var(--mono); font-style:normal; opacity:.6; margin-left:3px}
+.dm-spb.on{background:#76e4d6; color:#03201c}
+.dm-pin.sp span{color:#c9fbf3}
+.dm-pin.sp.on span{color:#fff}
+.dm-spr .dm-chip{background:rgba(118,228,214,.12); border-color:rgba(118,228,214,.3); color:#d4f7f1}
+.dm-spr .dm-chip.on{background:#76e4d6; color:#03201c; border-color:#76e4d6}
+.dm-crumb.sp.here{background:#76e4d6; border-color:#76e4d6; color:#03201c}
+.dm-card.sp{border-color:rgba(118,228,214,.35)}
+:root.phone .dm-spb span{display:none}
+.dm.has-sp .dm-trail{right:370px}
+:root.phone .dm.has-sp .dm-trail{right:196px}
+:root.phone .dm-spb em{display:none}
+:root.phone .dm-spb{padding:0 12px}

@@ -11,6 +11,7 @@ import { ProjectCards } from "@/components/ProjectCards";
 import { IndexHead } from "@/components/IndexHead";
 import { MapDoor } from "@/components/MapDoor";
 import { ContactPanel } from "@/components/ContactPanel";
+import MovedAnchors from "@/components/MovedAnchors";
 
 // The first screen: a slideshow of what I have designed, live in 3D, in the order of site.showcase.
 const slides: Slide[] = site.showcase.flatMap((sc) => {
@@ -31,6 +32,7 @@ export default function Home() {
   return (
     <main className="home">
       <SectionRail sections={RAIL} />
+      <MovedAnchors />
       <section className="row hero">
         <div className="wrap">
           <div className="hero-grid">
@@ -108,11 +110,11 @@ export default function Home() {
         <div className="wrap">
           <IndexHead {...sec("interests")} all="Interests page" />
           <div className="sec-stack">
-            <div className="bubble">
+            <div className="bubble" id="shelf">
               <h2 className="mid">On my shelf</h2>
               <Bookshelf books={shelf} />
             </div>
-            <AwayStrip tags={away.tags} groups={away.groups} />
+            <div id="away"><AwayStrip tags={away.tags} groups={away.groups} /></div>
           </div>
         </div>
       </section>

@@ -217,16 +217,18 @@ export default function Home() {
                 {results.rows.map((r) => {
                   const [pl, of] = r.place.split(" of ");
                   return (
-                    <div className="rtile" key={r.event}>
+                    <div className={`rtile${"hot" in r && r.hot ? " hot" : ""}`} key={r.event}>
                       <span className="label">{r.event}</span>
+                      {"badge" in r && r.badge && <span className="rbadge">{"hot" in r && r.hot ? "★ " : ""}{r.badge}</span>}
                       <b>{pl}{of && <small> / {of}</small>}</b>
+                      {"entry" in r && r.entry && <span className="rentry">{r.entry}</span>}
                       <p>{r.note}</p>
                     </div>
                   );
                 })}
               </div>
               <p className="label source-line">
-                Source: <a href={results.sourceUrl}>{results.sourceLabel}</a>, {results.sourceChecked}.
+                Source: <a href={results.sourceUrl}>{results.sourceLabel}</a>, {results.sourceChecked}. {results.entryNote}
               </p>
             </div>
           </div>

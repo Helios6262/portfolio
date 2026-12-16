@@ -1188,3 +1188,11 @@ input, textarea{border-radius:12px}
 :root.phone .rtiles{grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px}
 :root.phone .rtile:first-child{grid-column:1 / -1}
 :root.phone .rtile b{font-size:1.7rem}
+/* Competition highlights: a badge per event, gold for the big ones */
+.rbadge{align-self:flex-start; padding:5px 10px; border-radius:999px; font:600 .72rem/1.15 var(--display); letter-spacing:.01em;
+  background:color-mix(in srgb, var(--fg) 8%, transparent); color:var(--fg)}
+.rtile.hot{background:linear-gradient(160deg, #fff7e6 0%, var(--bg) 70%); box-shadow:0 0 0 1px color-mix(in srgb, var(--gold) 70%, transparent)}
+.rtile.hot .rbadge{background:var(--gold); color:#2a1900; box-shadow:0 6px 16px -8px rgba(143,88,0,.7); animation:rb-glow 2.8s ease-in-out 1s 2}
+@keyframes rb-glow{50%{box-shadow:0 0 0 5px color-mix(in srgb, var(--gold) 28%, transparent), 0 6px 16px -8px rgba(143,88,0,.7)}}
+@media (prefers-reduced-motion:reduce){ .rtile.hot .rbadge{animation:none} }
+.rentry{font:500 .74rem/1.35 var(--display); color:var(--gold-ink); padding-left:9px; border-left:2px solid var(--gold)}

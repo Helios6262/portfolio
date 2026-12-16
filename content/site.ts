@@ -148,15 +148,17 @@ export const site = {
   results: {
     show: true,
     rows: [
-      { event: "FS Germany 2026", place: "44th of 80", note: "Endurance finished (27th), Efficiency 23rd. I defended the powertrain at the Design 3 station." },
-      { event: "FS Czech Republic 2026", place: "29th of 52", note: "Best of four Spanish teams. Cost 17th, Design 35th; endurance not finished." },
-      { event: "FS Germany 2025", place: "40th of 84", note: "Endurance 27th, Efficiency 14th; second of four Spanish teams." },
-      { event: "FS Spain 2025", place: "9th of 37", note: "Cost & Manufacturing 3rd. Team result." },
-      { event: "FS Austria 2025", place: "27th of 40", note: "Business Plan 4th. Team result." },
+      { event: "FS Germany 2026", badge: "Endurance finished", entry: "80 places, 239 electric teams sat the entry quiz", place: "44th of 80", note: "Endurance finished (27th), Efficiency 23rd. I defended the powertrain at the Design 3 station." },
+      { event: "FS Czech Republic 2026", badge: "Best Spanish team", hot: true, entry: "73 electric teams got in, 112 more waitlisted", place: "29th of 52", note: "Best of four Spanish teams. Cost 17th, Design 35th; endurance not finished." },
+      { event: "FS Germany 2025", badge: "Efficiency 14th", place: "40th of 84", note: "Endurance 27th, Efficiency 14th; second of four Spanish teams." },
+      { event: "FS Spain 2025", badge: "3rd · Cost & Manufacturing", hot: true, place: "9th of 37", note: "Cost & Manufacturing 3rd. Team result." },
+      { event: "FS Austria 2025", badge: "4th · Business Plan", place: "27th of 40", note: "Business Plan 4th. Team result." },
     ],
     sourceLabel: "FS World Ranking",
     sourceUrl: "https://www.formulastudent.de/teams/fse/details/tid/391",
     sourceChecked: "checked 20 Nov 2026",
+    // Entry figures: FSG26 registration quiz results (formulastudent.de) and FS Czech registered teams 2026 (fsczech.cz), checked 16 Dec 2026.
+    entryNote: "Entry figures: formulastudent.de and fsczech.cz, checked 16 Dec 2026.",
   },
 
   // "On my shelf": click a book to pull it out. Books and titles as Helios gave them (English titles).

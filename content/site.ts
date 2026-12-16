@@ -152,10 +152,10 @@ export const site = {
     // big = the headline (a place or a short phrase), what = what it was for, line = overall rank ("29th of 52"), tags = short extra wins shown above the rank (endurance from the FS World Ranking page), entry = how hard it was to get in.
     rows: [
       { event: "FS Czech Republic", year: "2026", feature: true, big: "Best Spanish team", what: "1st of the 4 Spanish teams", line: "29th of 52", entry: "112 more teams were left on the waitlist" },
-      { event: "FS Germany", year: "2026", big: "80/239", what: "One of 80 places", entry: "239 electric teams sat the entry quiz", tags: ["Endurance finished · 27th"], line: "44th of 80" },
+      { event: "FS Germany", year: "2026", big: "80/239", what: "One of 80 places", entry: "239 electric teams sat the entry quiz", tags: ["Endurance finished"], line: "44th of 80" },
       { event: "FS Spain", year: "2025", big: "3rd", what: "Cost & Manufacturing", line: "9th of 37" },
-      { event: "FS Austria", year: "2025", big: "4th", what: "Business Plan", tags: ["Endurance 18th"], line: "27th of 40" },
-      { event: "FS Germany", year: "2025", big: "14th", what: "Efficiency", tags: ["★ 2nd of 4 Spanish teams", "Endurance finished · 27th"], line: "40th of 84" },
+      { event: "FS Austria", year: "2025", big: "4th", what: "Business Plan", tags: ["Endurance finished"], line: "27th of 40" },
+      { event: "FS Germany", year: "2025", big: "14th", what: "Efficiency", tags: ["★ 2nd of 4 Spanish teams", "Endurance finished"], line: "40th of 84" },
     ],
     sourceLabel: "FS World Ranking",
     sourceUrl: "https://www.formulastudent.de/teams/fse/details/tid/391",

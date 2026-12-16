@@ -61,13 +61,14 @@ export function ProjectOrbit({ wins, label, start = 0, delay = 0 }: { wins: Orbi
   const frontRef = useRef(start);
   const pos = useRef(start);
   const root = useRef<HTMLDivElement>(null);
+  const floor = useRef<HTMLSpanElement>(null);
   const cards = useRef<(HTMLAnchorElement | null)[]>([]);
   const raf = useRef(0);
   const still = useRef(false);  // the visitor asked for less motion
   const held = useRef({ hover: false, focus: false, drag: false, seen: false });
   const rest = useRef(0);       // no turning by itself before this time
   const dragEnd = useRef(0);    // when the last drag ended: the click that follows it is not a choice
-  const grab = useRef<{ id: number; x: number; a: number; moved: boolean; t: number; px: number; v: number } | null>(null);
+  const grab = useRef<{ id: number; x: number; a: number; from: number; moved: boolean; t: number; px: number; v: number } | null>(null);
 
   // The first picture of the ring, as the server draws it. The same values on every render, so React leaves
   // the windows alone afterwards and the turning below owns their place.
@@ -88,13 +89,14 @@ export function ProjectOrbit({ wins, label, start = 0, delay = 0 }: { wins: Orbi
     if (f !== frontRef.current) { frontRef.current = f; setFront(f); }
   }, [n]);
 
-  const turnTo = useCallback((target: number, ms: number) => {
+  // glide: the ring is already moving (a finger just let go), so it only slows down instead of starting gently.
+  const turnTo = useCallback((target: number, ms: number, glide = false) => {
     cancelAnimationFrame(raf.current);
     const from = pos.current, t0 = performance.now();
     if (still.current || ms <= 0) { pos.current = target; paint(); return; }
     const step = (now: number) => {
       const k = Math.min(1, (now - t0) / ms);
-      const e = k < 0.5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2;
+      const e = glide ? 1 - Math.pow(1 - k, 3) : k < 0.5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2;
       pos.current = from + (target - from) * e;
       paint();
       if (k < 1) raf.current = requestAnimationFrame(step);
@@ -103,9 +105,9 @@ export function ProjectOrbit({ wins, label, start = 0, delay = 0 }: { wins: Orbi
   }, [paint]);
 
   // A turn somebody asked for: afterwards the ring waits before it moves by itself again.
-  const byHand = useCallback((target: number, ms: number) => {
+  const byHand = useCallback((target: number, ms: number, glide = false) => {
     rest.current = performance.now() + REST;
-    turnTo(target, ms);
+    turnTo(target, ms, glide);
   }, [turnTo]);
 
   // Bring window i to the front the short way round.
@@ -138,9 +140,11 @@ export function ProjectOrbit({ wins, label, start = 0, delay = 0 }: { wins: Orbi
   }, [n, delay, turnTo]);
 
   // Drag or swipe sideways to turn it by hand. Up and down stays the page's scroll (touch-action: pan-y).
+  // One window of turn takes about as much finger as the front window itself travels, so it follows the hand.
+  const reach = () => ((floor.current?.offsetWidth || 450) / 3) * 1.3;
   const onDown = (e: React.PointerEvent) => {
     if (e.button || n < 2 || (e.target as HTMLElement).closest("button")) return;
-    grab.current = { id: e.pointerId, x: e.clientX, a: pos.current, moved: false, t: performance.now(), px: e.clientX, v: 0 };
+    grab.current = { id: e.pointerId, x: e.clientX, a: pos.current, from: pos.current, moved: false, t: performance.now(), px: e.clientX, v: 0 };
   };
   const onMove = (e: React.PointerEvent) => {
     const g = grab.current;
@@ -154,11 +158,10 @@ export function ProjectOrbit({ wins, label, start = 0, delay = 0 }: { wins: Orbi
       e.currentTarget.setPointerCapture(e.pointerId);
       return;
     }
-    const unit = (cards.current[0]?.offsetWidth || 150) * 0.9;
     const now = performance.now();
     if (now > g.t) g.v = 0.7 * g.v + 0.3 * ((e.clientX - g.px) / (now - g.t));
     g.t = now; g.px = e.clientX;
-    pos.current = g.a - dx / unit;
+    pos.current = g.a - dx / reach();
     paint();
   };
   const onUp = (e: React.PointerEvent) => {
@@ -168,9 +171,13 @@ export function ProjectOrbit({ wins, label, start = 0, delay = 0 }: { wins: Orbi
     if (!g.moved) return;
     held.current.drag = false;
     dragEnd.current = performance.now();
-    const unit = (cards.current[0]?.offsetWidth || 150) * 0.9;
-    const throwBy = Math.max(-0.8, Math.min(0.8, (-g.v * 130) / unit)); // a quick flick carries on to the next window
-    byHand(Math.round(pos.current + throwBy), 560);
+    // A flick carries a little further. Any real swipe moves at least one window: a short one never springs back.
+    const stale = performance.now() - g.t > 120;
+    const throwBy = stale ? 0 : Math.max(-0.5, Math.min(0.5, (-g.v * 120) / reach()));
+    const went = pos.current - g.from;
+    let target = Math.round(pos.current + throwBy);
+    if (target === Math.round(g.from) && Math.abs(went) > 0.15) target += Math.sign(went);
+    byHand(target, 420 + 160 * Math.min(1, Math.abs(target - pos.current)), true);
   };
 
   const now = wins[front] ?? wins[0];
@@ -183,7 +190,7 @@ export function ProjectOrbit({ wins, label, start = 0, delay = 0 }: { wins: Orbi
       onBlur={() => { held.current.focus = false; }}
     >
       <div className="orbit-stage" onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={onUp}>
-        <span className="orbit-floor" aria-hidden="true" />
+        <span className="orbit-floor" ref={floor} aria-hidden="true" />
         {wins.map((w, i) => {
           const s = first[i];
           return (

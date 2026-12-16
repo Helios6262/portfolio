@@ -455,10 +455,10 @@ export const collections: Collection[] = [
             "image": "/images/discharge-board/step-3-measuring.jpg"
           },
           {
-            "title": "White aluminium board, second life in the hand cart",
+            "title": "Kept cold, then a second life",
             "label": "Second life",
-            "short": "The PTCs get hot, so the board was printed in white on an aluminium core that spreads the heat. High and low voltage are kept apart by a marked gap of at least 5 mm, crossed only by the two optocouplers. When it couldn't go in the car, we gave it a second life in the hand cart, and it's still there.",
-            "text": "The PTCs get hot, so the board was printed in white on an aluminium core that spreads the heat. High and low voltage are kept apart by a marked gap of at least 5 mm, crossed only by the two optocouplers. When it couldn't go in the car, we gave it a second life in the hand cart, and it's still there.",
+            "short": "The PTCs heat up with every discharge but must stay cold to always be ready for the next one, so the board was printed in white on an aluminium core that pulls the heat away. A marked 5 mm gap keeps high and low voltage apart. When it couldn't go in the car, it got a second life in the hand cart, where it still works.",
+            "text": "The PTCs heat up with every discharge, and they must stay cold to always be ready for the next one, so the board was printed in white on an aluminium core that pulls the heat away. High and low voltage are kept apart by a marked gap of at least 5 mm, crossed only by the two optocouplers. When it couldn't go in the car, we gave it a second life in the hand cart, and it's still there.",
             "image": "/images/discharge-board/step-4-board.jpg"
           }
         ],

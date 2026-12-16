@@ -11,6 +11,8 @@ import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
 import { Motion } from "@/components/Motion";
 import { SmoothScroll } from "@/components/SmoothScroll";
+// Visitor counts (Vercel Web Analytics): no cookies, nothing stored on the visitor's device, so no consent banner.
+import { Analytics } from "@vercel/analytics/next";
 
 export const metadata: Metadata = {
   title: { default: `${site.shortName} · Portfolio`, template: `%s · ${site.shortName}` },
@@ -56,6 +58,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <Footer />
         <Motion />
         <SmoothScroll />
+        <Analytics />
       </body>
     </html>
   );

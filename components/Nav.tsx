@@ -36,8 +36,13 @@ export function Nav() {
       if (queued) return;
       queued = requestAnimationFrame(measure);
     };
+    // While a menu tap is sliding the page, the pill stays on the tapped item (no flicker through the ones passed).
+    let lock = 0;
+    const glide = (e: Event) => { lock = performance.now() + ((e as CustomEvent).detail?.ms ?? 1000) + 120; };
+    const release = () => { lock = 0; };
     const measure = () => {
       queued = 0;
+      if (performance.now() < lock) return;
       let current = "top";
       for (const [id, item] of sections) {
         const el = document.getElementById(id);
@@ -47,7 +52,13 @@ export function Nav() {
     };
     measure();
     window.addEventListener("scroll", onScroll, { passive: true });
-    return () => { window.removeEventListener("scroll", onScroll); cancelAnimationFrame(queued); };
+    window.addEventListener("section-glide", glide);
+    window.addEventListener("wheel", release, { passive: true });
+    window.addEventListener("touchstart", release, { passive: true });
+    return () => {
+      window.removeEventListener("scroll", onScroll); window.removeEventListener("section-glide", glide);
+      window.removeEventListener("wheel", release); window.removeEventListener("touchstart", release); cancelAnimationFrame(queued);
+    };
   }, [onHome, pathname]);
 
   useLayoutEffect(() => {

@@ -1046,3 +1046,53 @@ html.dm-locked, html.dm-locked body{overflow:hidden}
 @keyframes show-fill{to{transform:scaleX(1)}}
 :root.phone .show-track{aspect-ratio:1}
 @media (prefers-reduced-motion:reduce){ .show-slide{transition:opacity .2s} .show-dots button.on i{animation:none; transform:scaleX(1)} }
+
+/* Map: a trail at the top left (The world › Guadalajara › Lycée Français), places and their points as two chip rows. */
+.dm-trail{position:absolute; left:12px; top:12px; right:150px; display:flex; align-items:center; flex-wrap:wrap; gap:4px; z-index:2}
+.dm-crumb{all:unset; box-sizing:border-box; display:inline-flex; align-items:center; gap:6px; height:32px; padding:0 12px; border-radius:999px; cursor:pointer;
+  background:rgba(14,20,27,.78); border:1px solid rgba(255,255,255,.12); font:500 .8rem/1 var(--display); color:#e3e9ee; white-space:nowrap;
+  animation:dm-crumb .4s var(--spring); transition:background-color .25s, color .25s, transform .25s var(--spring), box-shadow .3s}
+span.dm-crumb{cursor:default}
+.dm-crumb.here{background:#f4f0e8; color:#0b1015; border-color:#f4f0e8}
+.dm-crumb.world.back{background:#ffc46e; color:#140d03; border-color:#ffc46e; box-shadow:0 0 0 0 rgba(255,196,110,.55); animation:dm-crumb .4s var(--spring), dm-beckon 2.4s 1s ease-out 2}
+.dm-crumb:active{transform:scale(.93)}
+.dm-crumb:focus-visible{outline:2px solid #ffc46e; outline-offset:2px}
+@media (hover:hover) and (pointer:fine){ button.dm-crumb:not(.here):hover{transform:translateY(-1px) scale(1.04)} }
+.dm-sep{font-style:normal; color:#8292a0; font-size:.9rem; animation:dm-crumb .4s var(--spring)}
+@keyframes dm-crumb{from{opacity:0; transform:translateX(-8px) scale(.9)}}
+@keyframes dm-beckon{0%{box-shadow:0 0 0 0 rgba(255,196,110,.6)} 100%{box-shadow:0 0 0 12px rgba(255,196,110,0)}}
+.dm-hud{top:52px}
+.dm-bottom{align-items:flex-end}
+.dm-rows{flex:1; min-width:0; display:flex; flex-direction:column; gap:6px}
+.dm-zones .dm-chip em{font-style:normal; font:500 .62rem/1 var(--mono); opacity:.55; margin-left:2px}
+.dm-sub .dm-chip{background:rgba(255,196,110,.12); border-color:rgba(255,196,110,.28); color:#f1e3c9; animation:dm-chip-in .35s var(--ease-out) both; animation-delay:calc(var(--j) * 45ms)}
+.dm-sub .dm-chip.on{background:#ffc46e; color:#140d03; border-color:#ffc46e}
+@keyframes dm-chip-in{from{opacity:0; transform:translateY(8px) scale(.94)}}
+.dm-stage.two .dm-card{bottom:100px}
+:root.phone .dm-stage.two .dm-card{bottom:96px}
+:root.phone .dm-trail{right:118px; gap:3px}
+:root.phone .dm-crumb{height:30px; padding:0 10px; font-size:.74rem}
+:root.phone .dm-hud{top:48px}
+@media (prefers-reduced-motion:reduce){ .dm-crumb, .dm-sep, .dm-sub .dm-chip{animation:none} }
+.dm-trail{flex-wrap:nowrap; overflow-x:auto; scrollbar-width:none; padding:2px; margin:-2px}
+.dm-trail::-webkit-scrollbar{display:none}
+.dm-crumb{flex:none}
+:root.phone .dm-trail{right:104px; -webkit-mask-image:linear-gradient(90deg,#000 85%,transparent); mask-image:linear-gradient(90deg,#000 85%,transparent)}
+:root.phone .dm-where{display:none}
+:root.phone .dm-tap{bottom:auto; top:44%}
+
+/* 3D globe and the cursor line (map round 2) */
+.dm-globe, .dm-over{pointer-events:none}
+.dm-stage.globe{cursor:grab}
+.dm-stage.globe:active{cursor:grabbing}
+.dm-stage .dm-hud{transition:opacity .4s}
+.dm-stage.globe .dm-hud{opacity:0}
+.dm-3d.on{background:#ffc46e; color:#1a1206}
+.dm-pin.near{pointer-events:auto}
+.dm-pin.near span{opacity:1; transform:none; color:#fff; text-shadow:0 0 10px rgba(255,196,110,.9), 0 1px 2px #000}
+:root.phone .dm-3d span{display:none}
+.dm-trail{right:290px; pointer-events:none}
+.dm-trail > *{pointer-events:auto}
+.dm-top{z-index:3}
+:root.phone .dm-trail{right:150px}
+.dm-3d{gap:5px}

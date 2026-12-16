@@ -49,7 +49,8 @@ const RANK = { motorway: 5, trunk: 4.6, primary: 4, secondary: 3.3, tertiary: 2.
 function job(spec) {
   const fr = spec.frame, s = spec.px / (fr.x1 - fr.x0);
   const W = spec.px, H = Math.round((fr.y1 - fr.y0) * s);
-  const P = (lon, lat) => [(X(lon) - fr.x0) * s, (Y(lat) - fr.y0) * s];
+  // The globe's skin is a plain longitude/latitude picture of the whole Earth; everything else is in the map's Mercator frame.
+  const P = spec.eq ? (lon, lat) => [((lon + 180) / 360) * W, ((90 - lat) / 180) * H] : (lon, lat) => [(X(lon) - fr.x0) * s, (Y(lat) - fr.y0) * s];
   const inBox = (lon, lat, pad = 0.2) => lon > spec.lw - pad && lon < spec.le + pad && lat > spec.ls - pad && lat < spec.ln + pad;
   const out = { W, H, pxPerKm: perKm(spec.latMid) * s, level: spec.level, polys: [], urban: [], places: [], roads: [], lines: [] };
   const flat = (ring) => { const a = []; for (const [lon, lat] of ring) { const [x, y] = P(lon, lat); a.push(+x.toFixed(1), +y.toFixed(1)); } return a; };
@@ -178,6 +179,7 @@ const page = await browser.newPage();
 await page.setContent("<html><body></body></html>");
 const order = ["world", "continent", "area", "region", "metro", "detail"];
 const specs = [
+  { id: "globe", level: "world", px: 4096, ne: true, eq: true, frame: { x0: 0, y0: 0, x1: 2, y1: 1 }, lw: -180, ls: -90, le: 180, ln: 90, latMid: 30 },
   ...BIG.map((b) => {
     const [lw, ls, le, ln] = b.box;
     return { id: b.id, level: b.level, px: b.px, ne: true, frame: boxFrame(lw, ls, le, ln), lw, ls: ls ?? -60, le, ln: ln ?? 80, latMid: ((ls ?? 0) + (ln ?? 60)) / 2 };
@@ -196,6 +198,7 @@ for (const spec of specs) {
   const buf = Buffer.from(url.split(",")[1], "base64");
   fs.writeFileSync(path.join(outDir, spec.id + ".webp"), buf);
   const fr = spec.frame;
+  if (spec.eq) { console.log(spec.id, data.W + "x" + data.H, (buf.length / 1024).toFixed(0) + " KB (globe, not a map layer)"); continue; }
   put({ id: spec.id, level: spec.level, z: order.indexOf(spec.level), x0: +fr.x0.toFixed(4), y0: +fr.y0.toFixed(4), x1: +fr.x1.toFixed(4), y1: +fr.y1.toFixed(4), px: data.W, h: data.H });
   console.log(spec.id, data.W + "x" + data.H, (buf.length / 1024).toFixed(0) + " KB");
 }

@@ -190,6 +190,7 @@ export const site = {
           { name: "Oak Bay Marina", lat: 48.4246, lon: -123.3022, line: "Senior Sailing Team. SMUS won: Vancouver Island Sailing League, High School Champions", photo: "/images/away/sailing-regatta-trophy.jpg" },
           { name: "Tofino", line: "Surf trip, 1 week, Outdoor Council", lat: 49.15, lon: -125.91 },
           { name: "Mount Elma", lat: 49.73, lon: -125.3, line: "Snow hike, 1 week, Outdoor Council" },
+          { name: "Whistler", lat: 50.1163, lon: -122.9574, line: "Skiing with school and friends, about 10 weekends: my longest ski season" },
         ] },
       { id: "ss", name: "San Sebastián", country: "Spain", lat: 43.3183, lon: -1.9812, tz: "Europe/Madrid", line: "University and the race team", side: "right",
         nodes: [

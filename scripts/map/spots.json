@@ -11,6 +11,7 @@
     { "id": "vic-city", "lon": -123.33, "lat": 48.44, "r": 3.6, "level": "detail" },
     { "id": "vic-tofino", "boost": 2.2, "lon": -125.905, "lat": 49.145, "r": 4, "level": "detail" },
     { "id": "vic-elma", "boost": 2.2, "lon": -125.29, "lat": 49.73, "r": 7, "level": "detail" },
+    { "id": "vic-whistler", "boost": 2.2, "lon": -122.955, "lat": 50.115, "r": 5, "level": "detail" },
 
     { "id": "ss-region", "lon": -2.2, "lat": 43.1, "r": 110, "level": "region" },
     { "id": "ss-metro", "lon": -1.98, "lat": 43.3, "r": 11, "level": "metro" },

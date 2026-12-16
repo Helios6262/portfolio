@@ -5,6 +5,7 @@ import { collections, getCollection } from "@/content/projects";
 import { ProjectGrid } from "@/components/ProjectGrid";
 import { Rich } from "@/components/Rich";
 import { NextUp } from "@/components/NextUp";
+import { doors } from "@/lib/sections";
 
 export function generateStaticParams() {
   return collections.map((c) => ({ collection: c.slug }));
@@ -21,7 +22,7 @@ export default async function CollectionPage({ params }: { params: Promise<{ col
   return (
     <main className="row page">
       <div className="wrap">
-        <Link className="back" href="/#projects">← Back to portfolio</Link>
+        <Link className="back" href="/projects/">← All projects</Link>
         <div className="col-head">
           <h1 className="page-title">{collection.title}</h1>
           <p><Rich text={collection.intro} /></p>
@@ -33,7 +34,7 @@ export default async function CollectionPage({ params }: { params: Promise<{ col
         {(() => {
           const i = collections.indexOf(collection);
           const n = collections[i + 1];
-          return <NextUp next={n ? { href: `/projects/${n.slug}/`, label: n.title } : { href: "/away/", label: "Away from the desk" }} />;
+          return <NextUp back={{ href: "/projects/", label: "All projects", kicker: "Projects" }} next={n ? { href: `/projects/${n.slug}/`, label: n.title } : doors("projects").next} />;
         })()}
       </div>
     </main>

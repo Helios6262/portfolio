@@ -11,11 +11,12 @@ import { usePathname } from "next/navigation";
 import { useEffect } from "react";
 
 const TARGETS = [
-  ".row h2", ".col-head", ".tile", ".pcard", ".card", ".about-card", ".rows", ".side > :last-child", ".shelf .shelf-info", ".away",
+  ".row h2", ".col-head", ".tile", ".card", ".about-card", ".rows", ".side > :last-child", ".shelf .shelf-info", ".away",
   ".sheet-head", ".view-grid > *", ".metrics", ".media figure", ".contact", ".part", ".own",
+  ".square", ".ogroup", ".svc-body", ".svc-media",
 ].join(",");
 const PICTURES = "main img";
-const NUMBERS = ".metric .val, .rk-num";
+const NUMBERS = ".metric .val, .rk-num, .svc-nums dt";
 
 const ease = (x: number) => 1 - Math.pow(1 - x, 3);
 

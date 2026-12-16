@@ -26,6 +26,15 @@ export const site = {
     { project: "discharge-board", kicker: "With Miguel Oroz · TeR26", title: "Discharge board", distance: 1.2, moving: false, ms: 8000 },
   ] as { project: string; kicker: string; title: string; distance?: number; moving?: boolean; ms: number }[],
 
+  // The site's sections, in menu order. Each one is a page (app/<id>/page.tsx) and a numbered block on the front page.
+  // say: the large line under the page title; **words** are emphasised. Leave it empty to show no line.
+  // The Projects line is written by its page, from the number of projects.
+  sections: [
+    { id: "projects", n: "01", title: "Projects", href: "/projects/", say: "" },
+    { id: "experience", n: "02", title: "Experience", href: "/experience/", say: "**Head of High Voltage** at Tecnun eRacing, with internships at ABB, Estévez and SITE Plásticos." },
+    { id: "about", n: "03", title: "About", href: "/about/", say: "I want to grow from engineering into **management and people leadership**." },
+  ] as { id: "projects" | "experience" | "about"; n: string; title: string; href: string; say: string }[],
+
   hero: {
     image: null as string | null,
     imageHint: "Your portrait",
@@ -39,9 +48,19 @@ export const site = {
     imageHint: "Tall photo: you in the workshop",
     paragraphs: [
       "I'm a final-year industrial engineering student at TECNUN – Universidad de Navarra in San Sebastián, graduating in May 2027. I'm a Spanish citizen, based in Guadalajara (Mexico) and in San Sebastián during the academic year.",
-      "At Tecnun eRacing I went, across three cars, from building boards and harnesses to defending a powertrain before judges and **owning a new accumulator** from cell selection to manufacturing. I want to grow from engineering into management and people leadership.",
+      "At Tecnun eRacing I went, across three cars, from building boards and harnesses to defending a powertrain before judges and **owning a new accumulator** from cell selection to manufacturing.",
     ],
-    languages: "Spanish (native) · English (bilingual) · French (full professional, 10 years of French-curriculum schooling)",
+    // Three quick facts for the About block on the front page (the same facts as the text above and Education).
+    facts: [
+      { k: "Degree", v: "Industrial Technologies Engineering, TECNUN · May 2027" },
+      { k: "Based in", v: "Guadalajara (Mexico) and San Sebastián" },
+    ],
+    // One entry per language. note is optional and shows small under the level.
+    languages: [
+      { name: "Spanish", level: "Native" },
+      { name: "English", level: "Bilingual" },
+      { name: "French", level: "Full professional", note: "10 years of French-curriculum schooling" },
+    ] as { name: string; level: string; note?: string }[],
   },
 
   experience: {
@@ -51,6 +70,7 @@ export const site = {
     ],
     entries: [
       {
+        id: "head-of-high-voltage", group: "Tecnun eRacing",
         title: "Head of High Voltage",
         org: "Tecnun eRacing · Formula Student electric, car 114",
         dates: "September 2025 to present",
@@ -65,6 +85,7 @@ export const site = {
         ],
       },
       {
+        id: "tractive-system", group: "Tecnun eRacing",
         title: "Tractive System & Low Voltage member",
         org: "Tecnun eRacing",
         dates: "September 2024 to August 2025",
@@ -76,6 +97,7 @@ export const site = {
         ],
       },
       {
+        id: "abb", group: "Internships",
         title: "Manufacturing & Quality Control Intern",
         org: "ABB STOTZ-KONTAKT, Heidelberg (Germany)",
         dates: "August 2024",
@@ -86,22 +108,48 @@ export const site = {
         ],
       },
       {
+        id: "estevez", group: "Internships",
         title: "Production Staff Intern",
         org: "Estévez, Guadalajara (Mexico) · family-owned appliance and electrical-products manufacturer",
         dates: "February to November 2020",
         text: "I supported assembly on the factory floor while direct labour was cut by COVID-19 measures, and learned inventory management across its SKUs and product families.",
       },
       {
+        id: "site-plasticos", group: "Internships",
         title: "Quality Control & Production Intern",
         org: "SITE Plásticos S.A. de C.V. (Grupo IRM), Guadalajara (Mexico)",
         dates: "June to July 2019",
         text: "I shadowed the production and quality-control managers across blow moulding, injection moulding, thermoforming and extrusion lines, documented the root causes of defects, and compiled production data in Excel for an industry report.",
       },
       {
-        title: "Volunteer and Event Co-organiser",
-        org: "ATECE Gipuzkoa · Acquired Brain Injury Association",
+        id: "investment-club", group: "Clubs",
+        title: "Member",
+        org: "Tecnun Investment Club",
+        dates: "6 months",
+        text: "",
+      },
+    ],
+  },
+
+  // Service: volunteering, shown on the About page. One card per cause.
+  // say = the large line; text = a short second line; numbers = up to three figures;
+  // media = the pictures beside it (a clip with sound: true plays with controls).
+  service: {
+    title: "Service",
+    items: [
+      {
+        id: "atece",
+        name: "ATECE Gipuzkoa",
+        org: "Acquired Brain Injury Association",
+        role: "Volunteer and Event Co-organiser",
         dates: "January to April 2024",
-        text: "With a 22-person volunteer team, I co-organised the association's first charity sandcastle competition (Concurso de Castillos de Arena) at La Concha beach: 100 beach plots filled and €2,670 raised. I also accompanied residents on community walks and activities.",
+        say: "With a 22-person volunteer team, I co-organised the association's **first charity sandcastle competition** at La Concha beach.",
+        text: "Concurso de Castillos de Arena, 20 April 2024. I also accompanied residents on community walks and activities.",
+        numbers: [
+          { value: "100", label: "beach plots filled" },
+          { value: "€2,670", label: "raised" },
+          { value: "22", label: "volunteers" },
+        ],
         // Event photos (20 April 2024). Chosen so that no child's face is recognisable.
         media: [
           { src: "/videos/atece/co-leads.mp4", poster: "/videos/atece/co-leads.jpg", alt: "The three co-leads at the prize-giving table", sound: true },
@@ -111,13 +159,7 @@ export const site = {
           { src: "/images/atece/plot-from-above.jpg", alt: "A stepped pyramid built in plot 22" },
           { src: "/images/atece/sand-sculpture.jpg", alt: "A sand sculpture of a reclining figure" },
           { src: "/images/atece/solidarity-tickets.jpg", alt: "The event's numbered solidarity tickets" },
-        ],
-      },
-      {
-        title: "Member",
-        org: "Tecnun Investment Club",
-        dates: "6 months",
-        text: "",
+        ] as { src: string; poster?: string; alt: string; sound?: boolean }[],
       },
     ],
   },

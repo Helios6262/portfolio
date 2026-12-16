@@ -73,17 +73,35 @@ export function SmoothScroll() {
     };
     // Capture phase, so this runs before the router's own link handling.
     document.addEventListener("click", click, true);
+    return () => { cancelAnimationFrame(raf); document.removeEventListener("click", click, true); l.destroy(); lenis.current = null; };
+  }, []);
+
+  // Back and forward: the browser puts the page where it was, so nothing below should move it.
+  useEffect(() => {
     const pop = () => { back.current = true; };
     window.addEventListener("popstate", pop);
-    return () => { cancelAnimationFrame(raf); document.removeEventListener("click", click, true); window.removeEventListener("popstate", pop); l.destroy(); lenis.current = null; };
+    return () => window.removeEventListener("popstate", pop);
   }, []);
 
   // After a page change, start from wherever the new page put the scroll (top, or a #section).
   useEffect(() => {
     const l = lenis.current;
-    if (!l) return;
     const wasBack = back.current;
     back.current = false;
+    if (!l) {
+      // Phones and tablets: a link to a #section on another page (/experience/#abb). The router scrolls there
+      // before the page has settled at its final width (the viewport tag is rewritten on every page change,
+      // see app/layout.tsx), so it lands short. Line it up again once the layout is final.
+      const el = !wasBack && location.hash ? document.getElementById(decodeURIComponent(location.hash.slice(1))) : null;
+      if (!el || el.closest(".dr")) return;
+      let n = 0, raf = 0;
+      const align = () => {
+        el.scrollIntoView({ behavior: "instant" as ScrollBehavior, block: "start" });
+        if (++n < 3) raf = requestAnimationFrame(align);
+      };
+      raf = requestAnimationFrame(align);
+      return () => cancelAnimationFrame(raf);
+    }
     requestAnimationFrame(() => {
       l.resize();
       if (wasBack) { l.scrollTo(window.scrollY, { immediate: true, force: true }); return; }

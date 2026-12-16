@@ -18,7 +18,7 @@ export function Header() {
           <Link className="site-name" href="/">
             {site.name}
           </Link>
-          <Nav />
+          <Nav items={[{ id: "home", label: "Home", href: "/" }, ...site.sections.map((s) => ({ id: s.id, label: s.title, href: s.href }))]} />
         </div>
       </header>
     </>

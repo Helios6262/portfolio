@@ -30,6 +30,8 @@ export type Project = {
   result: string | null;
   metrics: Metric[];
   image: string | null;   // main picture
+  cutout?: string | null;    // the thing alone on a transparent background: it floats on the project's window on the Projects page
+  cardPhoto?: string | null; // an upright photo for that window; when missing, the window shows `image`
   gallery: string[];      // extra pictures
   model3d: string | null; // path to a .glb file: shows a drag-to-rotate viewer in the hero slot
   model3dDistance?: number; // camera distance multiplier for the viewer (default 1)
@@ -205,6 +207,7 @@ export const collections: Collection[] = [
           }
         ],
         "image": null,
+        "cutout": "/images/cards/composite-container.webp",
         "gallery": [],
         "model3d": "/models/press-25mm.glb",
         "model3dDistance": 1.35
@@ -392,6 +395,7 @@ export const collections: Collection[] = [
           }
         ],
         "image": "/images/ter26-cells-board/cells-board-angled.png",
+        "cutout": "/images/cards/ter26-cells-board.webp",
         "gallery": [
           "/images/ter26-cells-board/cells-board-signature.jpg",
           "/images/ter26-cells-board/cells-board-schematic.png"
@@ -441,6 +445,7 @@ export const collections: Collection[] = [
           }
         ],
         "image": "/images/discharge-board/discharge-board-angled.jpg",
+        "cutout": "/images/cards/discharge-board.webp",
         "gallery": [
           "/images/discharge-board/discharge-board-signature.jpg",
           "/images/discharge-board/discharge-board-schematic.png"
@@ -754,6 +759,7 @@ export const collections: Collection[] = [
         "result": "The simulations matched theory whenever five time constants fit in each half-period. On the bench it worked: changing the supply voltage, R1, R2 and C, and the pulse timing in code gave transients of any amplitude, time constant and pulse rate (ppm).",
         "metrics": [],
         "image": "/images/pacemaker/scope-transient-straight.jpg",
+        "cardPhoto": "/images/pacemaker/stm32-breadboard.jpg",
         "gallery": [
           "/images/pacemaker/breadboard-op-amp.jpg",
           "/images/pacemaker/whiteboard-switch-design.jpg",

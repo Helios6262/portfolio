@@ -1,0 +1,13 @@
+import { Rich } from "@/components/Rich";
+import { SectionIcon } from "@/components/SectionIcon";
+
+// The top of a section page: its symbol and number, a big title, and one large line under it.
+export function PageHead({ id, n, title, say }: { id: string; n: string; title: string; say?: string }) {
+  return (
+    <header className="phead">
+      <span className="phead-k"><SectionIcon id={id} size={16} /><span>{n}</span></span>
+      <h1>{title}</h1>
+      {say && <p className="phead-say"><Rich text={say} /></p>}
+    </header>
+  );
+}

@@ -445,6 +445,12 @@ export const collections: Collection[] = [
           "/images/discharge-board/discharge-board-signature.jpg",
           "/images/discharge-board/discharge-board-schematic.png"
         ],
+        "pageMedia": [
+          { "src": "/images/discharge-board/discharge-board-connector.jpg", "caption": "Connector end, TS and LV apart" },
+          { "src": "/images/discharge-board/discharge-board-signature.jpg", "caption": "My name on the silkscreen" },
+          { "src": "/images/discharge-board/discharge-board-top.jpg", "caption": "Top view" },
+          { "src": "/images/discharge-board/discharge-board-schematic.png", "caption": "KiCad schematic" }
+        ],
         "model3d": "/models/ter26-discharge-board.glb",
         "model3dBoard": null,
         "stepsTitle": "Three circuits on one board",

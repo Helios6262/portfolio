@@ -445,6 +445,12 @@ export const collections: Collection[] = [
           "/images/discharge-board/discharge-board-signature.jpg",
           "/images/discharge-board/discharge-board-schematic.png"
         ],
+        "pageMedia": [
+          { "src": "/images/discharge-board/discharge-board-connector.jpg" },
+          { "src": "/images/discharge-board/discharge-board-signature.jpg" },
+          { "src": "/images/discharge-board/discharge-board-top.jpg" },
+          { "src": "/images/discharge-board/discharge-board-schematic.png" }
+        ],
         "model3d": "/models/ter26-discharge-board.glb",
         "model3dBoard": null,
         "stepsTitle": "Three circuits on one board",

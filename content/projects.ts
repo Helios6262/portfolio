@@ -417,8 +417,8 @@ export const collections: Collection[] = [
         ],
         "summary": "A hard-wired safety board, no software: it drains the high voltage the moment the car shuts down, flags when it is still dangerous and makes it safe to measure. It didn't make it into the car, so we adapted it to the hand cart, where it still works today.",
         "goal": "Make the high-voltage system safe the moment the shutdown circuit opens: below 60 V within the 5 s the rules allow, a signal while it is still above 60 V, and measuring points nobody can get hurt on.",
-        "brief": "Designed it with Miguel Ozuba, then the team's electrical Technical Director and one of my mentors. Three hard-wired circuits on one white aluminium board, each sized against the Formula Student rules for the worst case.",
-        "did": "Designed it with Miguel Ozuba, then the team's electrical Technical Director and one of my mentors. Three hard-wired circuits on one white aluminium board: the discharge circuit, a voltage indicator and the measuring points. Each one was sized against the Formula Student rules for the worst case.",
+        "brief": "Designed it with Miguel Ozuba, then the team's electrical Technical Director and one of my mentors. Three hard-wired circuits on one aluminium board, each sized against the Formula Student rules for the worst case.",
+        "did": "Designed it with Miguel Ozuba, then the team's electrical Technical Director and one of my mentors. Three hard-wired circuits on one aluminium board: the discharge circuit, a voltage indicator and the measuring points. Each one was sized against the Formula Student rules for the worst case.",
         "result": "It didn't work for the car: the voltage indicator, which the car needs, fell short (step 2). Instead of shelving it, we adapted it to the hand cart. The hand cart has no TSAL red state, so it only needs the discharge circuit and the measuring points, and those work perfectly. It has been in there ever since: problem solving, and a little luck, turned it into a board we use every time we charge.",
         "metrics": [],
         "image": "/images/discharge-board/discharge-board-angled.jpg",
@@ -428,8 +428,7 @@ export const collections: Collection[] = [
           "outline": "/models/ter25-discharge-board-outline.json",
           "top": "/models/ter25-discharge-board-top.jpg",
           "bottom": "/models/ter25-discharge-board-bottom.jpg",
-          "thickness": 0.0016,
-          "edge": "#b9bdc1"
+          "thickness": 0.0016
         },
         "stepsTitle": "Three circuits on one board",
         "chapters": [
@@ -457,8 +456,8 @@ export const collections: Collection[] = [
           {
             "title": "Kept cold, then a second life",
             "label": "Second life",
-            "short": "The PTCs heat up with every discharge but must stay cold to always be ready for the next one, so the board was printed in white on an aluminium core that pulls the heat away. A marked 5 mm gap keeps high and low voltage apart. When it couldn't go in the car, it got a second life in the hand cart, where it still works.",
-            "text": "The PTCs heat up with every discharge, and they must stay cold to always be ready for the next one, so the board was printed in white on an aluminium core that pulls the heat away. High and low voltage are kept apart by a marked gap of at least 5 mm, crossed only by the two optocouplers. When it couldn't go in the car, we gave it a second life in the hand cart, and it's still there.",
+            "short": "The PTCs heat up with every discharge but must stay cold to always be ready for the next one, so the board was built on an aluminium core that pulls the heat away. A marked 5 mm gap keeps high and low voltage apart. When it couldn't go in the car, it got a second life in the hand cart, where it still works.",
+            "text": "The PTCs heat up with every discharge, and they must stay cold to always be ready for the next one, so the board was built on an aluminium core that pulls the heat away. High and low voltage are kept apart by a marked gap of at least 5 mm, crossed only by the two optocouplers. When it couldn't go in the car, we gave it a second life in the hand cart, and it's still there.",
             "image": "/images/discharge-board/step-4-board.jpg"
           }
         ],

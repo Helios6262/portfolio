@@ -221,7 +221,7 @@ export const site = {
     title: "Sponsors I secured",
     kicker: "Sponsor of Tecnun eRacing",
     items: [
-      { name: "Melasta", where: "Shenzhen, China", lat: 22.5431, lon: 114.0579, line: "Accumulator cells: 20 % discount plus 3 % of the order free, and a 20C / 3 s peak confirmed in writing" },
+      { name: "Melasta", where: "Shenzhen, China", lat: 22.5431, lon: 114.0579, line: "Accumulator cells: a 20 % sponsorship discount (US$2,014.50 off the US$10,072.50 order) plus 3 free spare cells (about US$200), and a 20C / 3 s peak confirmed in writing" },
       { name: "Eaton", where: "[Dublin, Ireland]", lat: 53.3498, lon: -6.2603, line: "Free EVKR25-90 fuse samples for the high-current path" },
       { name: "CIDETEC", where: "San Sebastián, Spain", lat: 43.2925, lon: -1.9867, line: "Laser welding of the busbars to the cell tabs, mock-up trial in November 2026" },
       { name: "Herga", where: "[Gipuzkoa, Spain]", lat: 43.2, lon: -2.2, line: "Cu-ETP copper busbars for the accumulator" },

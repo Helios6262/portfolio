@@ -41,7 +41,12 @@ export const site = {
       "I'm a final-year industrial engineering student at TECNUN – Universidad de Navarra in San Sebastián, graduating in May 2027. I'm a Spanish citizen, based in Guadalajara (Mexico) and in San Sebastián during the academic year.",
       "At Tecnun eRacing I went, across three cars, from building boards and harnesses to defending a powertrain before judges and **owning a new accumulator** from cell selection to manufacturing. I want to grow from engineering into management and people leadership.",
     ],
-    languages: "Spanish (native) · English (bilingual) · French (full professional, 10 years of French-curriculum schooling)",
+    // One entry per language. note is optional and shows small under the level.
+    languages: [
+      { name: "Spanish", level: "Native" },
+      { name: "English", level: "Bilingual" },
+      { name: "French", level: "Full professional", note: "10 years of French-curriculum schooling" },
+    ] as { name: string; level: string; note?: string }[],
   },
 
   experience: {

@@ -10,6 +10,7 @@ import { LoopVideo } from "@/components/LoopVideo";
 import { PlacesMap } from "@/components/PlacesMap";
 import { Showcase, type Slide } from "@/components/Showcase";
 import { SectionRail } from "@/components/SectionRail";
+import { Languages } from "@/components/Languages";
 
 // The first screen: a slideshow of what I have designed, live in 3D, in the order of site.showcase.
 const slides: Slide[] = site.showcase.flatMap((sc) => {
@@ -92,7 +93,7 @@ export default function Home() {
                   <Rich text={t} />
                 </p>
               ))}
-              <p className="label">{about.languages}</p>
+              <Languages items={about.languages} />
             </div>
             {about.image && (
               <div className="about-photo">

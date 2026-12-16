@@ -1250,3 +1250,18 @@ input, textarea{border-radius:12px}
 strong.hi{font-weight:600; color:var(--fg); text-decoration:underline; text-decoration-thickness:1px; text-underline-offset:.22em;
   text-decoration-color:color-mix(in srgb, var(--fg) 28%, transparent)}
 .panel-dark strong.hi, .dm strong.hi{color:inherit; text-decoration-color:color-mix(in srgb, currentColor 35%, transparent)}
+
+/* Languages: three short items instead of one long line. A row of three on a computer, three lines on a phone. */
+.langs{margin-top:14px; padding-top:22px; border-top:1px solid var(--line); display:flex; flex-direction:column; gap:14px}
+.langs ul{list-style:none; margin:0; padding:0; display:grid; grid-template-columns:repeat(3,minmax(0,1fr))}
+.langs li{display:flex; flex-direction:column; gap:2px; padding:2px 22px; border-left:1px solid var(--line); min-width:0}
+.langs li:first-child{padding-left:0; border-left:0}
+.langs b{font:400 1.45rem/1.2 var(--display)}
+.langs li > span{font-size:.95rem}
+.langs small{font-size:.8rem; line-height:1.4; color:var(--muted); margin-top:4px}
+:root.phone .langs ul{grid-template-columns:minmax(0,1fr)}
+:root.phone .langs li{display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:baseline; column-gap:12px; padding:12px 0; border-left:0; border-top:1px solid var(--line)}
+:root.phone .langs li:first-child{border-top:0; padding-top:0}
+:root.phone .langs li:last-child{padding-bottom:0}
+:root.phone .langs b{font-size:1.25rem}
+:root.phone .langs small{grid-column:1 / -1; margin-top:2px}

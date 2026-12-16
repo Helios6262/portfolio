@@ -30,7 +30,7 @@ export const site = {
     image: null as string | null,
     imageHint: "Your portrait",
     intro:
-      "I'm a final-year industrial engineering student at TECNUN and Head of High Voltage at Tecnun eRacing, where I lead the 9 people behind the electric powertrain of a Formula Student car. Welcome to my portfolio!",
+      "I'm a final-year industrial engineering student at TECNUN and **Head of High Voltage** at Tecnun eRacing, where I lead the **9 people behind the electric powertrain** of a Formula Student car. Welcome to my portfolio!",
   },
 
   about: {
@@ -39,7 +39,7 @@ export const site = {
     imageHint: "Tall photo: you in the workshop",
     paragraphs: [
       "I'm a final-year industrial engineering student at TECNUN – Universidad de Navarra in San Sebastián, graduating in May 2027. I'm a Spanish citizen, based in Guadalajara (Mexico) and in San Sebastián during the academic year.",
-      "At Tecnun eRacing I went, across three cars, from building boards and harnesses to defending a powertrain before judges and owning a new accumulator from cell selection to manufacturing. I want to grow from engineering into management and people leadership.",
+      "At Tecnun eRacing I went, across three cars, from building boards and harnesses to defending a powertrain before judges and **owning a new accumulator** from cell selection to manufacturing. I want to grow from engineering into management and people leadership.",
     ],
     languages: "Spanish (native) · English (bilingual) · French (full professional, 10 years of French-curriculum schooling)",
   },
@@ -54,13 +54,13 @@ export const site = {
         title: "Head of High Voltage",
         org: "Tecnun eRacing · Formula Student electric, car 114",
         dates: "September 2025 to present",
-        text: "I founded the High Voltage department by merging the Tractive System sub-team with the accumulator mechanics area, and I lead its 9 members within a team of about 70. We design, build and test the electric powertrain for international competitions.",
+        text: "I **founded the High Voltage department** by merging the Tractive System sub-team with the accumulator mechanics area, and I lead its 9 members within a team of about 70. We design, build and test the electric powertrain for international competitions.",
         points: [
-          "Directing the design, manufacture and testing of a 600 V-class, 128-cell, 80 kW powertrain: battery pack, wire harness, power distribution and power electronics, built with additive, composite and metal manufacturing.",
-          "Selected the 2027 battery cell from a catalogue of 63 models, using current profiles from three competition endurance logs.",
-          "Run a €70,000–75,000 department budget within a €300,000+ team budget, and secured about €25,000 of in-kind hardware and materials from partners including Tesla, Melasta, Eaton, ABB, 3M, CIDETEC, JBC and Herga.",
-          "Co-led with team management the TeR26 carry-over strategy (reused cells, inverters and battery container), which freed about €40,000 to pre-fund the 2027 inverters and cells.",
-          "Defended the tractive-system design in English before industry judges at Formula Student Germany and Czech Republic 2026.",
+          "Directing the design, manufacture and testing of a **600 V-class, 128-cell, 80 kW powertrain**: battery pack, wire harness, power distribution and power electronics, built with additive, composite and metal manufacturing.",
+          "Selected the 2027 battery cell from a catalogue of **63 models**, using current profiles from three competition endurance logs.",
+          "Run a €70,000–75,000 department budget within a €300,000+ team budget, and **secured about €25,000** of in-kind hardware and materials from partners including Tesla, Melasta, Eaton, ABB, 3M, CIDETEC, JBC and Herga.",
+          "Co-led with team management the TeR26 carry-over strategy (reused cells, inverters and battery container), which **freed about €40,000** to pre-fund the 2027 inverters and cells.",
+          "**Defended the tractive-system design** in English before industry judges at Formula Student Germany and Czech Republic 2026.",
           "Onboard new members with individual starter projects (GitHub, KiCad, Creo, Ansys, SuperSlicer), and run the department on weekly meetings, a shared task board and a tracker of 20+ suppliers and sponsors.",
         ],
       },
@@ -148,7 +148,7 @@ export const site = {
   results: {
     show: true,
     rows: [
-      { event: "FS Germany 2026", badge: "Endurance finished", entry: "80 places, 239 electric teams sat the entry quiz", place: "44th of 80", note: "Endurance finished (27th), Efficiency 23rd. I defended the powertrain at the Design 3 station." },
+      { event: "FS Germany 2026", badge: "Endurance finished", entry: "80 places, 239 electric teams sat the entry quiz", place: "44th of 80", note: "Endurance finished (27th), Efficiency 23rd. **I defended the powertrain** at the Design 3 station." },
       { event: "FS Czech Republic 2026", badge: "Best Spanish team", hot: true, entry: "73 electric teams got in, 112 more waitlisted", place: "29th of 52", note: "Best of four Spanish teams. Cost 17th, Design 35th; endurance not finished." },
       { event: "FS Germany 2025", badge: "Efficiency 14th", place: "40th of 84", note: "Endurance 27th, Efficiency 14th; second of four Spanish teams." },
       { event: "FS Spain 2025", badge: "3rd · Cost & Manufacturing", hot: true, place: "9th of 37", note: "Cost & Manufacturing 3rd. Team result." },

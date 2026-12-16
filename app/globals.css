@@ -1115,14 +1115,14 @@ span.dm-crumb{cursor:default}
 
 /* ===== One look for the whole front page (16 Dec): every section is a rounded bubble, every button a pill,
    gold (the map's light) is the one accent. ===== */
-:root{--r:22px; --gold:#f2b450; --gold-ink:#8f5800; --bubble-shadow:0 1px 0 rgba(19,34,46,.04), 0 18px 40px -28px rgba(19,34,46,.35)}
+:root{--r:22px; --gold:#3fcf8e; --gold-ink:#17794a; /* the one accent: a soft green light (named gold for history) */ --bubble-shadow:0 1px 0 rgba(19,34,46,.04), 0 18px 40px -28px rgba(19,34,46,.35)}
 .btn{border-radius:999px; transition:background-color .2s, color .2s, border-color .2s, transform .25s var(--spring), box-shadow .3s}
 .btn:hover{transform:translateY(-2px); box-shadow:0 10px 22px -12px rgba(19,34,46,.55), 0 0 0 3px color-mix(in srgb, var(--gold) 45%, transparent)}
 .btn:active{transform:scale(.96)}
 .btn.solid:hover{background:var(--fg); border-color:var(--fg); color:var(--bg)}
 .btn.go i{font-style:normal; color:var(--gold); margin-left:8px; transition:transform .25s var(--spring)}
 .btn.go:hover i{transform:translateX(4px)}
-.progress{background:linear-gradient(90deg, var(--gold), #ffd58c) !important}
+.progress{background:linear-gradient(90deg, var(--gold), #9be8c2) !important}
 .row.ln::before{background:var(--gold)}
 
 main.home .row{border-top:0}
@@ -1191,8 +1191,18 @@ input, textarea{border-radius:12px}
 /* Competition highlights: a badge per event, gold for the big ones */
 .rbadge{align-self:flex-start; padding:5px 10px; border-radius:999px; font:600 .72rem/1.15 var(--display); letter-spacing:.01em;
   background:color-mix(in srgb, var(--fg) 8%, transparent); color:var(--fg)}
-.rtile.hot{background:linear-gradient(160deg, #fff7e6 0%, var(--bg) 70%); box-shadow:0 0 0 1px color-mix(in srgb, var(--gold) 70%, transparent)}
-.rtile.hot .rbadge{background:var(--gold); color:#2a1900; box-shadow:0 6px 16px -8px rgba(143,88,0,.7); animation:rb-glow 2.8s ease-in-out 1s 2}
+.rtile.hot{background:linear-gradient(160deg, #e9f9f1 0%, var(--bg) 70%); box-shadow:0 0 0 1px color-mix(in srgb, var(--gold) 70%, transparent)}
+.rtile.hot .rbadge{background:color-mix(in srgb, var(--gold) 26%, #fff); color:#0d5a35; box-shadow:0 0 0 1px color-mix(in srgb, var(--gold) 55%, transparent), 0 0 14px -4px color-mix(in srgb, var(--gold) 60%, transparent)}
 @keyframes rb-glow{50%{box-shadow:0 0 0 5px color-mix(in srgb, var(--gold) 28%, transparent), 0 6px 16px -8px rgba(143,88,0,.7)}}
 @media (prefers-reduced-motion:reduce){ .rtile.hot .rbadge{animation:none} }
 .rentry{font:500 .74rem/1.35 var(--display); color:var(--gold-ink); padding-left:9px; border-left:2px solid var(--gold)}
+
+/* Quiet emphasis: **words** in the content. Slightly bolder, soft gold underline that draws in when seen. */
+strong.hi{font-weight:600; color:inherit; background:linear-gradient(transparent 64%, color-mix(in srgb, var(--gold) 38%, transparent) 64%, color-mix(in srgb, var(--gold) 38%, transparent) 92%, transparent 92%) no-repeat 0 0 / 100% 100%;
+  -webkit-box-decoration-break:clone; box-decoration-break:clone; padding:0 1px}
+@supports (animation-timeline: view()) {
+  strong.hi{background-size:0% 100%; animation:hi-draw linear both; animation-timeline:view(); animation-range:entry 10% cover 35%}
+  @keyframes hi-draw{to{background-size:100% 100%}}
+}
+@media (prefers-reduced-motion:reduce){ strong.hi{animation:none; background-size:100% 100%} }
+.panel-dark strong.hi, .dm strong.hi{color:inherit}

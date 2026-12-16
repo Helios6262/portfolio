@@ -818,7 +818,7 @@ export function DeepMap({ title, w, h, layers, hubs, sponsors }: { title: string
     clearTimeout(toGlobe.current);
     click.current = { x: e.clientX, y: e.clientY, t: performance.now() };
     const G = globeRef.current;
-    if (G.on && !(e.pointerType !== "mouse" && coarse && !fullRef.current)) {
+    if (G.on) {
       box.current!.setPointerCapture(e.pointerId);
       pts.current.set(e.pointerId, local(e));
       if (pts.current.size === 2) { const [a, c] = [...pts.current.values()]; pinch.current = { d: Math.hypot(a.x - c.x, a.y - c.y) }; }
@@ -826,8 +826,8 @@ export function DeepMap({ title, w, h, layers, hubs, sponsors }: { title: string
       G.idle = performance.now(); G.aim = null;
       return;
     }
-    // On a phone the map on the page is a preview, so the page keeps scrolling: a tap opens it full screen.
-    if (e.pointerType !== "mouse" && coarse && !fullRef.current) { tap.current = { x: e.clientX, y: e.clientY, t: performance.now() }; return; }
+    // On a phone the map on the page works too: a sideways drag pans it, two fingers pinch and pan, a tap picks a place.
+    // An up-and-down drag is left to the page (touch-action: pan-y), so scrolling past the map never gets stuck.
     ease0.current = null;
     box.current!.setPointerCapture(e.pointerId);
     fly.current = null; glide.current = null;
@@ -1128,7 +1128,6 @@ export function DeepMap({ title, w, h, layers, hubs, sponsors }: { title: string
           </div>
         </div>
         <div className={`dm-hint${hint ? " show" : ""}`} aria-hidden="true">Ctrl or ⌘ + scroll to zoom · or open full screen</div>
-        {coarse && !full && <span className="dm-tap" aria-hidden="true">Tap to explore</span>}
       </div>
       <div className="dm-foot">
         <span>Streets © OpenStreetMap contributors via Overture Maps · coasts and city lights Natural Earth</span>

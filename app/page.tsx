@@ -222,7 +222,7 @@ export default function Home() {
                       {"badge" in r && r.badge && <span className="rbadge">{"hot" in r && r.hot ? "★ " : ""}{r.badge}</span>}
                       <b>{pl}{of && <small> / {of}</small>}</b>
                       {"entry" in r && r.entry && <span className="rentry">{r.entry}</span>}
-                      <p>{r.note}</p>
+                      <p><Rich text={r.note} /></p>
                     </div>
                   );
                 })}

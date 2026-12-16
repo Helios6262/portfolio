@@ -21,9 +21,9 @@ export type OrbitWin = {
 // numbers serve computer and phone.
 const SLOTS = 5;      // windows on the ring at one time; a longer list passes through, changing at the back
 const RADIUS = 1.16;  // how far the side windows stand out
-const DEPTH = 2.3;    // how far away the back of the ring is
-const LIFT = 0.82;    // the back of the ring sits higher, as if seen from above, so every window shows
-const TURN = 38;      // degrees a window at the side turns outwards
+const DEPTH = 2.0;    // how far away the back of the ring is
+const LIFT = 0.5;     // the back of the ring sits higher, as if seen from above, so every window shows
+const TURN = 52;      // degrees a window at the side turns outwards
 const HOLD = 3600;    // ms a window stays in front
 const STEP = 1050;    // ms to turn one place
 const REST = 7000;    // ms the ring is left alone after someone turned it by hand
@@ -52,7 +52,7 @@ function styleOf(i: number, a: number, n: number) {
   };
 }
 
-// A group's projects as windows on a slowly turning ring: the one in front is named underneath.
+// A group's projects as windows on a slowly turning ring: the one in front is large and named underneath.
 // A window at the side comes forward when chosen; the one in front opens its project.
 // start: the window in front at first. delay: ms before the first turn, so several rings do not move as one.
 export function ProjectOrbit({ wins, label, start = 0, delay = 0 }: { wins: OrbitWin[]; label: string; start?: number; delay?: number }) {
@@ -214,8 +214,8 @@ export function ProjectOrbit({ wins, label, start = 0, delay = 0 }: { wins: Orbi
                     {!w.image && w.fig && <span className="ow-fig"><b>{w.fig}</b><small>{w.figLabel}</small></span>}
                   </span>
                   <span className="ow-title"><Rich text={w.title} /></span>
-                  <span className="ow-veil" aria-hidden="true" />
                 </span>
+                <span className="ow-veil" aria-hidden="true" />
               </span>
             </Link>
           );

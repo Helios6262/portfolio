@@ -33,10 +33,11 @@ export type Project = {
   gallery: string[];      // extra pictures
   model3d: string | null; // path to a .glb file: shows a drag-to-rotate viewer in the hero slot
   model3dDistance?: number; // camera distance multiplier for the viewer (default 1)
-  model3dBoard?: { outline: string; top: string; bottom: string; thickness: number } | null; // textured PCB for the viewer
+  model3dBoard?: { outline: string; top: string; bottom: string; thickness: number; edge?: string } | null; // textured PCB for the viewer
   brief?: string;         // optional shorter text for the page; when missing, the page shows `did`
   explainer?: string | null; // not shown at the moment
   chapters?: Chapter[];      // optional story in numbered steps, shown one at a time on the page
+  stepsTitle?: string;       // heading over the steps; default "How I built it, in N steps"
   chain?: Step[];            // "How it works": the system as a row of blocks, left to right
   // Optional deeper sections. Not on the page at the moment (kept for a later technical write-up).
   decisions?: Decision[];    // the choices that shaped the design
@@ -402,6 +403,66 @@ export const collections: Collection[] = [
           "bottom": "/models/ter26-cells-board-bottom.jpg",
           "thickness": 0.0016
         }
+      },
+      {
+        "slug": "discharge-board",
+        "title": "Discharge board",
+        "group": "TeR26",
+        "when": "2025–26 season",
+        "role": "Head of High Voltage, co-designed with Miguel Ozuba, then the team's electrical Technical Director",
+        "tags": [
+          "KiCad",
+                    "Aluminium-core PCB",
+          "FS rules"
+        ],
+        "summary": "A hard-wired safety board, no software: it drains the high voltage the moment the car shuts down, flags when it is still dangerous and makes it safe to measure. It didn't make it into the car, so we adapted it to the hand cart, where it still works today.",
+        "goal": "Make the high-voltage system safe the moment the shutdown circuit opens: below 60 V within the 5 s the rules allow, a signal while it is still above 60 V, and measuring points nobody can get hurt on.",
+        "brief": "Designed it with Miguel Ozuba, then the team's electrical Technical Director and one of my mentors. Three hard-wired circuits on one white aluminium board, each sized against the Formula Student rules for the worst case.",
+        "did": "Designed it with Miguel Ozuba, then the team's electrical Technical Director and one of my mentors. Three hard-wired circuits on one white aluminium board: the discharge circuit, a voltage indicator and the measuring points. Each one was sized against the Formula Student rules for the worst case.",
+        "result": "It didn't work for the car: the voltage indicator, which the car needs, fell short (step 2). Instead of shelving it, we adapted it to the hand cart. The hand cart has no TSAL red state, so it only needs the discharge circuit and the measuring points, and those work perfectly. It has been in there ever since: problem solving, and a little luck, turned it into a board we use every time we charge.",
+        "metrics": [],
+        "image": "/images/discharge-board/discharge-board-angled.jpg",
+        "gallery": [],
+        "model3d": "/models/ter25-discharge-board.glb",
+        "model3dBoard": {
+          "outline": "/models/ter25-discharge-board-outline.json",
+          "top": "/models/ter25-discharge-board-top.jpg",
+          "bottom": "/models/ter25-discharge-board-bottom.jpg",
+          "thickness": 0.0016,
+          "edge": "#b9bdc1"
+        },
+        "stepsTitle": "Three circuits on one board",
+        "chapters": [
+          {
+            "title": "Discharge: empty the capacitors",
+            "label": "Discharge",
+            "short": "While the shutdown circuit is on, an optocoupler holds an 800 V MOSFET off. When it opens, the high voltage turns it on and the capacitors drain through two PTCs. Worst case, the inverters' 840 µF at 403.2 V: below 60 V in 0.40 s (5 s allowed), confirmed in the team's LTspice simulation and on the bench with a 600 V source. Each PTC takes 34 J of its 35 J limit.",
+            "text": "While the shutdown circuit is on, an optocoupler holds an 800 V MOSFET off. The moment it opens, the high voltage itself pulls the gate up (clamped by a 10 V Zener) and the capacitors drain through two PTC thermistors in parallel. Sized for the most demanding case, the DC link of the inverters: 840 µF at 403.2 V, 68 J. By hand, 0.40 s to fall below 60 V; the PTCs are nonlinear, so the team confirmed it with an LTspice simulation at 85 °C and tested it on the bench with a 600 V source. The rules allow 5 s. Each PTC takes 34 J per discharge, within the 35 J the datasheet allows three times in a row at 85 °C, and their resistance rises if they overheat, so they can stand the full voltage permanently.",
+            "image": "/images/discharge-board/step-1-discharge.jpg"
+          },
+          {
+            "title": "Voltage indicator: tell the car it is still live",
+            "label": "Voltage indicator",
+            "short": "A hard-wired current source, same idea as the accumulator's voltage indicator: it should push a steady 2.8 mA through an optocoupler anywhere from 60 V to 403 V, telling the car it is still dangerous. Perfect on paper, but its 5.1 V Zener only got microamps, far too little to hold its voltage. That is why it couldn't go in the car.",
+            "text": "Same idea as the voltage indicator in the accumulator: a hard-wired current source. A 47 V Zener sets the threshold, and a transistor with a 5.1 V Zener on its base should push a steady 2.8 mA through an optocoupler from 60 V up to 403 V, giving the low-voltage side (TSAL and dash) a clean signal that the system is still above 60 V. On paper it was perfect. On the board, the 5.1 V Zener is fed through almost 1 MΩ, so it only gets microamps, far below the current it needs to hold its voltage, and the current source never regulated. That is why the board couldn't go in the car.",
+            "image": "/images/discharge-board/step-2-indicator.jpg"
+          },
+          {
+            "title": "Measuring points: safe to touch with a multimeter",
+            "label": "Measuring points",
+            "short": "Two multimeter points, each behind a 15 kΩ body protection resistor, as the rules require. At full voltage, even a wet body across one resistor carries under 30 mA (403.2 V / 15 kΩ = 27 mA), and the 10 W resistors survive a short. The simplest circuit on the board, and it worked first time.",
+            "text": "Two measuring points for a multimeter, each behind a 15 kΩ body protection resistor, as the rules require. Even with a wet body across one resistor at full voltage, the current stays below 30 mA (403.2 V / 15 kΩ = 27 mA), and the 10 W resistors survive a short between the points (about 2.7 W each). The simplest circuit on the board, and it worked first time.",
+            "image": "/images/discharge-board/step-3-measuring.jpg"
+          },
+          {
+            "title": "Kept cold, then a second life",
+            "label": "Second life",
+            "short": "The PTCs heat up with every discharge but must stay cold to always be ready for the next one, so the board was printed in white on an aluminium core that pulls the heat away. A marked 5 mm gap keeps high and low voltage apart. When it couldn't go in the car, it got a second life in the hand cart, where it still works.",
+            "text": "The PTCs heat up with every discharge, and they must stay cold to always be ready for the next one, so the board was printed in white on an aluminium core that pulls the heat away. High and low voltage are kept apart by a marked gap of at least 5 mm, crossed only by the two optocouplers. When it couldn't go in the car, we gave it a second life in the hand cart, and it's still there.",
+            "image": "/images/discharge-board/step-4-board.jpg"
+          }
+        ],
+        "learned": "One of those times when on paper the circuit is amazing, but the components cannot meet an assumption."
       },
       {
         "slug": "boards-cooling-control-and-harness",

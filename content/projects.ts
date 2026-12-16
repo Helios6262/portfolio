@@ -675,7 +675,7 @@ export const collections: Collection[] = [
     "intro": "Course projects from the industrial engineering degree at TECNUN.",
     "note": "[More university projects to add with you.]",
     "tile": {
-      "image": "/images/pacemaker/breadboard-op-amp.jpg",
+      "image": "/images/pacemaker/scope-transient-straight.jpg",
       "hint": "Photo: a course project"
     },
     "projects": [
@@ -759,7 +759,7 @@ export const collections: Collection[] = [
         "result": "The simulations matched theory whenever five time constants fit in each half-period. On the bench it worked: changing the supply voltage, R1, R2 and C, and the pulse timing in code gave transients of any amplitude, time constant and pulse rate (ppm).",
         "metrics": [],
         "image": "/images/pacemaker/scope-transient-straight.jpg",
-        "cardPhoto": "/images/pacemaker/stm32-breadboard.jpg",
+        "cardPhoto": "/images/pacemaker/scope-transient-straight.jpg",
         "gallery": [
           "/images/pacemaker/breadboard-op-amp.jpg",
           "/images/pacemaker/whiteboard-switch-design.jpg",

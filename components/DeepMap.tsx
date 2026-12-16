@@ -802,7 +802,6 @@ export function DeepMap({ title, w, h, layers, hubs, sponsors }: { title: string
     const r = box.current!.getBoundingClientRect();
     return { x: (e.clientX - r.left) * (sizeRef.current.bw / r.width), y: (e.clientY - r.top) * (sizeRef.current.bh / r.height) };
   };
-  const tap = useRef<{ x: number; y: number; t: number } | null>(null);
   const gdrag = useRef<{ x: number; y: number } | null>(null); // dragging the globe round
   const click = useRef<{ x: number; y: number; t: number } | null>(null);
   const toGlobe = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
@@ -877,9 +876,6 @@ export function DeepMap({ title, w, h, layers, hubs, sponsors }: { title: string
     }
   };
   const up = (e: React.PointerEvent) => {
-    const tp = tap.current;
-    tap.current = null;
-    if (tp && e.type === "pointerup" && Math.hypot(e.clientX - tp.x, e.clientY - tp.y) < 10 && performance.now() - tp.t < 500) { setFull(true); return; }
     const ck = click.current;
     click.current = null;
     const isClick = ck && e.type === "pointerup" && Math.hypot(e.clientX - ck.x, e.clientY - ck.y) < 6 && performance.now() - ck.t < 400;
@@ -1086,7 +1082,7 @@ export function DeepMap({ title, w, h, layers, hubs, sponsors }: { title: string
                 <span className="dm-line">{card.line}</span>
                 <span className="dm-ll">{fmtLat(card.lat)} · {fmtLon(card.lon)}</span>
               </div>
-              <button type="button" className="dm-x" onClick={() => setSel(null)} aria-label="Close">×</button>
+              <button type="button" className="dm-x" onClick={() => (sel && sel.node != null ? go({ hub: sel.hub, node: null }) : whole())} aria-label="Close">×</button>
             </>
           )}
         </div>

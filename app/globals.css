@@ -1137,8 +1137,6 @@ span.dm-crumb{cursor:default}
 .btn.solid:hover{background:var(--fg); border-color:var(--fg); color:var(--bg)}
 .btn.go i{font-style:normal; color:var(--gold); margin-left:8px; transition:transform .25s var(--spring)}
 .btn.go:hover i{transform:translateX(4px)}
-.progress{background:linear-gradient(90deg, var(--gold), #ffd58c) !important}
-.row.ln::before{background:var(--gold)}
 
 main.home .row{border-top:0}
 main.home .row > .wrap{padding-block:30px}

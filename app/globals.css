@@ -881,6 +881,11 @@ a.away-tile{text-decoration:none; color:inherit; cursor:pointer}
 .dm-full:hover{background:#fff; transform:translateY(-1px) scale(1.04)}
 .dm-full:active{transform:scale(.94)}
 .dm-full:focus-visible{outline:2px solid #ffc46e; outline-offset:2px}
+.dm-tap{position:absolute; left:50%; bottom:62px; translate:-50% 0; padding:10px 16px; border-radius:999px; pointer-events:none;
+  background:rgba(244,240,232,.95); color:#0b1015; font:500 .85rem/1 var(--display); box-shadow:0 10px 24px -10px #000;
+  animation:dm-tap 2.6s var(--ease-out) 1.5s infinite}
+@keyframes dm-tap{0%,70%,100%{transform:none} 80%{transform:scale(1.06)} 90%{transform:none}}
+.dm.touch:not(.full) .dm-stage{cursor:pointer}
 :root .dm.full .dm-top{right:16px; top:16px}
 :root .dm.full .dm-btn{width:44px; height:44px; font-size:1.25rem}
 :root .dm.full .dm-bottom{left:14px; right:14px; bottom:14px}
@@ -933,7 +938,7 @@ html.dm-locked, html.dm-locked body{overflow:hidden}
 :root.phone .dm-pin.hub span{font-size:.8rem}
 :root.phone .dm-foot{flex-direction:column; gap:6px; padding:0 4px}
 :root.phone .dm-how-text{padding:0 4px}
-@media (prefers-reduced-motion:reduce){ .dm-card.show, .dm-btn, .dm-full, .dm-how-text, .model3d-hint.tap, .m3d-btn{animation:none} }
+@media (prefers-reduced-motion:reduce){ .dm-card.show, .dm-btn, .dm-full, .dm-tap, .dm-how-text, .model3d-hint.tap, .m3d-btn{animation:none} }
 
 /* ---- More engaging front page (Dec 2026): cards that look like you can open them, no empty boxes ---- */
 .pcards{display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:28px; margin-top:44px}
@@ -1074,6 +1079,7 @@ span.dm-crumb{cursor:default}
 .dm-crumb{flex:none}
 :root.phone .dm-trail{right:104px; -webkit-mask-image:linear-gradient(90deg,#000 85%,transparent); mask-image:linear-gradient(90deg,#000 85%,transparent)}
 :root.phone .dm-where{display:none}
+:root.phone .dm-tap{bottom:auto; top:44%}
 
 /* 3D globe and the cursor line (map round 2) */
 .dm-globe, .dm-over{pointer-events:none}
@@ -1109,14 +1115,14 @@ span.dm-crumb{cursor:default}
 
 /* ===== One look for the whole front page (16 Dec): every section is a rounded bubble, every button a pill,
    gold (the map's light) is the one accent. ===== */
-:root{--r:22px; --gold:#3fcf8e; --gold-ink:#17794a; /* the one accent: a soft green light (named gold for history) */ --bubble-shadow:0 1px 0 rgba(19,34,46,.04), 0 18px 40px -28px rgba(19,34,46,.35)}
+:root{--r:22px; --gold:#f2b450; --gold-ink:#8f5800; --bubble-shadow:0 1px 0 rgba(19,34,46,.04), 0 18px 40px -28px rgba(19,34,46,.35)}
 .btn{border-radius:999px; transition:background-color .2s, color .2s, border-color .2s, transform .25s var(--spring), box-shadow .3s}
 .btn:hover{transform:translateY(-2px); box-shadow:0 10px 22px -12px rgba(19,34,46,.55), 0 0 0 3px color-mix(in srgb, var(--gold) 45%, transparent)}
 .btn:active{transform:scale(.96)}
 .btn.solid:hover{background:var(--fg); border-color:var(--fg); color:var(--bg)}
 .btn.go i{font-style:normal; color:var(--gold); margin-left:8px; transition:transform .25s var(--spring)}
 .btn.go:hover i{transform:translateX(4px)}
-.progress{background:linear-gradient(90deg, var(--gold), #9be8c2) !important}
+.progress{background:linear-gradient(90deg, var(--gold), #ffd58c) !important}
 .row.ln::before{background:var(--gold)}
 
 main.home .row{border-top:0}
@@ -1182,21 +1188,12 @@ input, textarea{border-radius:12px}
 :root.phone .rtiles{grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px}
 :root.phone .rtile:first-child{grid-column:1 / -1}
 :root.phone .rtile b{font-size:1.7rem}
-/* Competition highlights: a badge per event, gold for the big ones */
-.rbadge{align-self:flex-start; padding:5px 10px; border-radius:999px; font:600 .72rem/1.15 var(--display); letter-spacing:.01em;
-  background:color-mix(in srgb, var(--fg) 8%, transparent); color:var(--fg)}
-.rtile.hot{background:linear-gradient(160deg, #e9f9f1 0%, var(--bg) 70%); box-shadow:0 0 0 1px color-mix(in srgb, var(--gold) 70%, transparent)}
-.rtile.hot .rbadge{background:color-mix(in srgb, var(--gold) 26%, #fff); color:#0d5a35; box-shadow:0 0 0 1px color-mix(in srgb, var(--gold) 55%, transparent), 0 0 14px -4px color-mix(in srgb, var(--gold) 60%, transparent)}
-@keyframes rb-glow{50%{box-shadow:0 0 0 5px color-mix(in srgb, var(--gold) 28%, transparent), 0 6px 16px -8px rgba(143,88,0,.7)}}
-@media (prefers-reduced-motion:reduce){ .rtile.hot .rbadge{animation:none} }
-.rentry{font:500 .74rem/1.35 var(--display); color:var(--gold-ink); padding-left:9px; border-left:2px solid var(--gold)}
+/* Competition highlights: a quiet line per event, no pills. The standout ones get a small warm star. */
+.rbadge{align-self:flex-start; font:500 .8rem/1.3 var(--display); letter-spacing:.01em; color:var(--fg)}
+.rtile.hot .rbadge{color:var(--note)}
+.rentry{font:400 .76rem/1.4 var(--body); color:var(--muted); padding-left:9px; border-left:1px solid var(--line)}
 
-/* Quiet emphasis: **words** in the content. Slightly bolder, soft gold underline that draws in when seen. */
-strong.hi{font-weight:600; color:inherit; background:linear-gradient(transparent 64%, color-mix(in srgb, var(--gold) 38%, transparent) 64%, color-mix(in srgb, var(--gold) 38%, transparent) 92%, transparent 92%) no-repeat 0 0 / 100% 100%;
-  -webkit-box-decoration-break:clone; box-decoration-break:clone; padding:0 1px}
-@supports (animation-timeline: view()) {
-  strong.hi{background-size:0% 100%; animation:hi-draw linear both; animation-timeline:view(); animation-range:entry 10% cover 35%}
-  @keyframes hi-draw{to{background-size:100% 100%}}
-}
-@media (prefers-reduced-motion:reduce){ strong.hi{animation:none; background-size:100% 100%} }
-.panel-dark strong.hi, .dm strong.hi{color:inherit}
+/* Quiet emphasis: **words** in the content. A touch bolder, with a hairline underline in the page's own ink. */
+strong.hi{font-weight:600; color:var(--fg); text-decoration:underline; text-decoration-thickness:1px; text-underline-offset:.22em;
+  text-decoration-color:color-mix(in srgb, var(--fg) 28%, transparent)}
+.panel-dark strong.hi, .dm strong.hi{color:inherit; text-decoration-color:color-mix(in srgb, currentColor 35%, transparent)}

@@ -23,6 +23,7 @@ export const site = {
   showcase: [
     { project: "ter26-cells-board", kicker: "Designed by me · TeR26", title: "Cells board", distance: 0.62, moving: false, ms: 8000 },
     { project: "composite-container", kicker: "Designed by me · TeR27", title: "25 mm press tooling", distance: 0.8, moving: true, ms: 10000 },
+    { project: "discharge-board", kicker: "With Miguel Ozuba · TeR26", title: "Discharge board", distance: 1.2, moving: false, ms: 8000 },
   ] as { project: string; kicker: string; title: string; distance?: number; moving?: boolean; ms: number }[],
 
   hero: {

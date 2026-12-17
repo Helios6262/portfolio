@@ -11,20 +11,24 @@ export function SectionRail({ sections }: { sections: [string, string][] }) {
       raf = 0;
       const line = innerHeight * 0.4;
       let cur = 0;
+      let last = 0;
       sections.forEach(([id], i) => {
         if (id === "top") return;
         const el = document.getElementById(id);
-        if (el && el.getBoundingClientRect().top < line) cur = i;
+        if (!el || !el.getClientRects().length) return; // hidden: a group in another tab of the Projects page
+        last = i;
+        if (el.getBoundingClientRect().top < line) cur = i;
       });
       // the last block can be too short to reach the line: the bottom of the page counts as it
-      if (innerHeight + scrollY >= document.documentElement.scrollHeight - 4) cur = sections.length - 1;
+      if (innerHeight + scrollY >= document.documentElement.scrollHeight - 4) cur = last;
       setOn(cur);
     };
     const onScroll = () => { if (!raf) raf = requestAnimationFrame(read); };
     read();
     addEventListener("scroll", onScroll, { passive: true });
     addEventListener("resize", onScroll);
-    return () => { removeEventListener("scroll", onScroll); removeEventListener("resize", onScroll); cancelAnimationFrame(raf); };
+    addEventListener("stagechange", onScroll); // the Projects page showed another group (ProjectStage)
+    return () => { removeEventListener("scroll", onScroll); removeEventListener("resize", onScroll); removeEventListener("stagechange", onScroll); cancelAnimationFrame(raf); };
   }, [sections]);
   return (
     <nav className="rail" aria-label="Parts of this page">

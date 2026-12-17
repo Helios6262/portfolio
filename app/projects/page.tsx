@@ -5,12 +5,17 @@ import { PageHead } from "@/components/PageHead";
 import { NextUp } from "@/components/NextUp";
 import { SectionRail } from "@/components/SectionRail";
 import { ProjectOrbit, type OrbitWin } from "@/components/ProjectOrbit";
+import { ProjectStage } from "@/components/ProjectStage";
+import { LookSwitch } from "@/components/LookSwitch";
+import { LOOK_SCRIPT } from "@/lib/looks";
 import { doors, section } from "@/lib/sections";
 
 export const metadata: Metadata = { title: "Projects" };
 
 const words = ["no", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine"];
 const two = (i: number) => String(i + 1).padStart(2, "0");
+// The groups' names where room is short (the tabs of the showroom look on a phone).
+const SHORT: Record<string, string> = { engineering: "eRacing", leadership: "Leadership", university: "University", personal: "Personal" };
 
 // The four groups side by side, so the whole of the work is in view at once. Each group shows its projects
 // as windows on a slowly turning ring: the one in front is named under it, and every window opens its project.
@@ -24,7 +29,9 @@ export default function ProjectsPage() {
       <SectionRail sections={[["top", "Top"], ...collections.map((c) => [c.slug, c.title] as [string, string])]} />
       <div className="wrap">
         <PageHead id={s.id} n={s.n} title={s.title} say={say} />
-        <div className="ogroups">
+        {/* PREVIEW ONLY: the look to try, from ?look= or the last one tried, set before the first paint (see LookSwitch). */}
+        <script dangerouslySetInnerHTML={{ __html: LOOK_SCRIPT }} />
+        <ProjectStage tabs={collections.map((c, i) => ({ n: two(i), title: c.title, short: SHORT[c.slug] ?? c.title, count: c.projects.length }))}>
           {collections.map((c, i) => {
             const wins: OrbitWin[] = c.projects.map((p, k) => ({
               href: `/projects/${c.slug}/${p.slug}/`,
@@ -45,7 +52,7 @@ export default function ProjectsPage() {
             const start = shown.reduce((best, _, k) => (score(k) > score(best) ? k : best), 0);
             const count = `${c.projects.length} ${c.projects.length === 1 ? "project" : "projects"}`;
             return (
-              <section className="bubble ogroup" id={c.slug} key={c.slug}>
+              <section className={`bubble ogroup${i === 0 ? " on" : ""}`} id={c.slug} key={c.slug}>
                 <header className="ogroup-head">
                   <span className="ix-k"><span>{two(i)}</span></span>
                   <h2><Link href={`/projects/${c.slug}/`}>{c.title}</Link></h2>
@@ -57,8 +64,9 @@ export default function ProjectsPage() {
               </section>
             );
           })}
-        </div>
+        </ProjectStage>
         <NextUp {...doors("projects")} />
+        <LookSwitch />
       </div>
     </main>
   );

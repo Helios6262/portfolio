@@ -3,20 +3,7 @@
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Rich } from "@/components/Rich";
-
-// One project as a window on the ring.
-export type OrbitWin = {
-  href: string;
-  n: string;              // its number in the group: 01, 02 ...
-  title: string;
-  summary: string;
-  tag: string | null;     // car or kind (TeR27, System ...)
-  cut: string | null;     // the thing alone on a transparent background: it floats in front of the glass
-  photo: string | null;   // a photograph: it fills the window
-  fig: string | null;     // the project's first key number, and what it measures
-  figLabel: string | null;
-  model: boolean;         // has a 3D model on its page
-};
+import { WindowInner, kindOf, type Win } from "@/components/ProjectWindow";
 
 // The ring, measured in window widths (--cw in the stylesheet; --cr for its reach to the sides), so the same
 // numbers serve computer and phone.
@@ -26,18 +13,11 @@ const DEPTH = 2.0;    // how far away the back of the ring is
 const LIFT = 0.5;     // the back of the ring sits higher, as if seen from above, so every window shows
 const TURN = 52;      // degrees a window at the side turns outwards
 const HOLD = 3600;    // ms a window stays in front
-const STEP = 1050;    // ms to turn one place
+const STEP = 1400;    // ms to turn one place: the large windows of the stage turn slowly
+const PACE = STEP / 1050; // turns by hand slow down in the same measure
 const REST = 7000;    // ms the ring is left alone after someone turned it by hand
 
 const mod = (v: number, n: number) => ((v % n) + n) % n;
-// How long one place of turning takes: a look can slow its ring down in the stylesheet (--turn, in ms), and turns by
-// hand slow down in proportion.
-const turnOf = (el: HTMLElement | null) => (el && parseFloat(getComputedStyle(el).getPropertyValue("--turn"))) || STEP;
-
-// Every window has one shape: a small line on top, a screen, and the title. The screen shows, in this order of
-// preference, the project's render floating out of it, its photograph, its key number, or the window's number.
-type Kind = "obj" | "pic" | "fig" | "plain";
-const kindOf = (w: OrbitWin): Kind => (w.cut ? "obj" : w.photo ? "pic" : w.fig ? "fig" : "plain");
 
 // Where window i sits when the ring stands at position a (both counted in windows).
 function pose(i: number, a: number, n: number) {
@@ -63,18 +43,17 @@ function styleOf(i: number, a: number, n: number) {
 }
 
 // A group's projects as windows on a slowly turning ring: the one in front is large and named underneath.
-// Every window has the same shape (see kindOf); the one at rest in front carries data-lock, which the looks mark
-// in their own way (corners closing in on it, or the ring's fine frame drawn round its place).
+// Every window has the same shape (components/ProjectWindow.tsx). The one that comes to rest in front locks on
+// (data-lock): four corners close in on its screen and a band of light passes down the glass once.
 // A window at the side comes forward when chosen; the one in front opens its project.
-// start: the window in front at first. delay: ms before the first turn, so several rings do not move as one.
-export function ProjectOrbit({ wins, label, start = 0, delay = 0 }: { wins: OrbitWin[]; label: string; start?: number; delay?: number }) {
+// start: the window in front at first. delay: ms before the first turn.
+export function ProjectOrbit({ wins, label, start = 0, delay = 0 }: { wins: Win[]; label: string; start?: number; delay?: number }) {
   const n = wins.length;
   const [front, setFront] = useState(start);
   const frontRef = useRef(start);
   const pos = useRef(start);
   const root = useRef<HTMLDivElement>(null);
   const floor = useRef<HTMLSpanElement>(null);
-  const frame = useRef<SVGSVGElement>(null);
   const cards = useRef<(HTMLAnchorElement | null)[]>([]);
   const raf = useRef(0);
   const still = useRef(false);  // the visitor asked for less motion
@@ -91,7 +70,6 @@ export function ProjectOrbit({ wins, label, start = 0, delay = 0 }: { wins: Orbi
     const f = mod(Math.round(pos.current), n);
     const rest = on && pos.current === Math.round(pos.current);
     cards.current.forEach((el, i) => { if (el) el.toggleAttribute("data-lock", rest && i === f); });
-    frame.current?.toggleAttribute("data-on", rest);
   }, [n]);
 
   const paint = useCallback(() => {
@@ -140,7 +118,7 @@ export function ProjectOrbit({ wins, label, start = 0, delay = 0 }: { wins: Orbi
     const here = Math.round(pos.current);
     let d = mod(i - here, n);
     if (d > n / 2) d -= n;
-    if (d !== 0 || pos.current !== here) byHand(here + d, (520 + 140 * Math.min(2, Math.abs(d))) * turnOf(root.current) / STEP);
+    if (d !== 0 || pos.current !== here) byHand(here + d, (520 + 140 * Math.min(2, Math.abs(d))) * PACE);
   }, [n, byHand]);
 
   // Turn by itself, one place at a time, while it is on screen and nobody is holding it.
@@ -157,9 +135,8 @@ export function ProjectOrbit({ wins, label, start = 0, delay = 0 }: { wins: Orbi
     const tick = () => {
       const h = held.current;
       const free = h.seen && !h.hover && !h.focus && !h.drag && !document.hidden && !still.current;
-      const step = turnOf(el);
-      if (free && performance.now() >= rest.current) turnTo(Math.round(pos.current) + 1, step);
-      timer = window.setTimeout(tick, HOLD + step);
+      if (free && performance.now() >= rest.current) turnTo(Math.round(pos.current) + 1, STEP);
+      timer = window.setTimeout(tick, HOLD + STEP);
     };
     timer = window.setTimeout(tick, HOLD + delay);
     return () => { io.disconnect(); clearTimeout(timer); cancelAnimationFrame(raf.current); };
@@ -204,7 +181,7 @@ export function ProjectOrbit({ wins, label, start = 0, delay = 0 }: { wins: Orbi
     const went = pos.current - g.from;
     let target = Math.round(pos.current + throwBy);
     if (target === Math.round(g.from) && Math.abs(went) > 0.15) target += Math.sign(went);
-    byHand(target, (420 + 160 * Math.min(1, Math.abs(target - pos.current))) * turnOf(root.current) / STEP, true);
+    byHand(target, (420 + 160 * Math.min(1, Math.abs(target - pos.current))) * PACE, true);
   };
 
   const now = wins[front] ?? wins[0];
@@ -218,14 +195,7 @@ export function ProjectOrbit({ wins, label, start = 0, delay = 0 }: { wins: Orbi
       onBlur={() => { held.current.focus = false; }}
     >
       <div className="orbit-stage" onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={onUp}>
-        <span className="orbit-floor" ref={floor} aria-hidden="true"><i /><i /></span>
-        <span className="orbit-beam" aria-hidden="true" />
-        {/* a fine frame round the place of the window in front, drawn from the top down both sides each time a window
-            comes to rest there (looks that use it); one per ring, so nothing else repaints while it draws */}
-        <svg className="orbit-frame" ref={frame} viewBox="0 0 107 137" preserveAspectRatio="none" aria-hidden="true" focusable="false">
-          <path pathLength={1} d="M53.5 .5A53 4.9 0 0 1 106.5 5.4V126.9A53 9.6 0 0 1 53.5 136.5" />
-          <path pathLength={1} d="M53.5 .5A53 4.9 0 0 0 .5 5.4V126.9A53 9.6 0 0 0 53.5 136.5" />
-        </svg>
+        <span className="orbit-floor" ref={floor} aria-hidden="true" />
         {wins.map((w, i) => {
           const s = first[i];
           return (
@@ -240,21 +210,7 @@ export function ProjectOrbit({ wins, label, start = 0, delay = 0 }: { wins: Orbi
               }}
               onFocus={(e) => { if (e.currentTarget.matches(":focus-visible")) bring(i); }}
             >
-              <span className="ow-in">
-                <span className="ow-face">
-                  <span className="ow-top"><span>{w.n}{w.tag ? ` · ${w.tag}` : ""}</span>{w.model && <span>3D</span>}</span>
-                  <span className="ow-screen">
-                    {kinds[i] === "pic" && <img className="ow-pic" src={w.photo!} alt="" loading="lazy" draggable={false} />}
-                    {kinds[i] === "obj" && <span className="ow-light" aria-hidden="true" />}
-                    {kinds[i] === "fig" && <span className="ow-fig"><b>{w.fig}</b>{w.figLabel && <small>{w.figLabel}</small>}</span>}
-                    {kinds[i] === "plain" && <b className="ow-no" aria-hidden="true">{w.n}</b>}
-                  </span>
-                  <span className="ow-title"><Rich text={w.title} /></span>
-                </span>
-                <span className="ow-veil" aria-hidden="true" />
-                {kinds[i] === "obj" && <span className="ow-obj" aria-hidden="true"><img src={w.cut!} alt="" loading="lazy" draggable={false} /></span>}
-                <span className="ow-lock" aria-hidden="true"><i /><i /><i /><i /></span>
-              </span>
+              <WindowInner w={w} kind={kinds[i]} veil />
             </Link>
           );
         })}
@@ -266,8 +222,8 @@ export function ProjectOrbit({ wins, label, start = 0, delay = 0 }: { wins: Orbi
         </Link>
         {n > 1 && (
           <div className="orbit-arrows">
-            <button type="button" aria-label="Previous project" onClick={() => byHand(Math.round(pos.current) - 1, 620 * turnOf(root.current) / STEP)}>‹</button>
-            <button type="button" aria-label="Next project" onClick={() => byHand(Math.round(pos.current) + 1, 620 * turnOf(root.current) / STEP)}>›</button>
+            <button type="button" aria-label="Previous project" onClick={() => byHand(Math.round(pos.current) - 1, 620 * PACE)}>‹</button>
+            <button type="button" aria-label="Next project" onClick={() => byHand(Math.round(pos.current) + 1, 620 * PACE)}>›</button>
           </div>
         )}
       </div>

@@ -1,9 +1,8 @@
 "use client";
-// The four groups of projects. Side by side in most looks; in the showroom look one group at a time fills a large
-// stage, and the tabs above it choose the group (the tabs are hidden in the other looks).
+// The four groups of projects, one at a time on a large stage (the showroom); the tabs above it choose the group.
 import { useCallback, useEffect, useRef, useState } from "react";
 
-export type StageTab = { n: string; title: string; short: string; count: number };
+export type StageTab = { id: string; n: string; title: string; short: string; count: number };
 
 export function ProjectStage({ tabs, children }: { tabs: StageTab[]; children: React.ReactNode }) {
   const [on, setOn] = useState(0);
@@ -47,9 +46,19 @@ export function ProjectStage({ tabs, children }: { tabs: StageTab[]; children: R
 
   return (
     <>
-      <div className="otabs" role="tablist" aria-label="Project groups">
+      {/* the arrow keys move between the tabs, as in any row of tabs */}
+      <div className="otabs" role="tablist" aria-label="Project groups" onKeyDown={(e) => {
+        const d = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0;
+        if (!d) return;
+        e.preventDefault();
+        const i = (on + d + tabs.length) % tabs.length;
+        show(i);
+        (e.currentTarget.children[i] as HTMLElement | undefined)?.focus();
+      }}>
         {tabs.map((t, i) => (
-          <button key={t.n} type="button" role="tab" aria-selected={i === on} className={i === on ? "on" : ""} onClick={() => show(i)}>
+          <button key={t.id} id={`tab-${t.id}`} type="button" role="tab" aria-selected={i === on} aria-controls={t.id} tabIndex={i === on ? 0 : -1}
+            aria-label={`${t.title}: ${t.count} ${t.count === 1 ? "project" : "projects"}`}
+            className={i === on ? "on" : ""} onClick={() => show(i)}>
             <span className="otab-n">{t.n}</span>
             <b className="otab-t">{t.title}</b>
             <b className="otab-s">{t.short}</b>
@@ -58,16 +67,6 @@ export function ProjectStage({ tabs, children }: { tabs: StageTab[]; children: R
         ))}
       </div>
       <div className="ogroups" ref={box}>{children}</div>
-      {/* the ink of the fine frame round the window in front (ProjectOrbit): darker at the top, fading downwards */}
-      <svg className="ow-defs" width="0" height="0" aria-hidden="true" focusable="false">
-        <defs>
-          <linearGradient id="ow-frame-ink" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0" stopColor="#13222e" stopOpacity=".55" />
-            <stop offset=".55" stopColor="#13222e" stopOpacity=".32" />
-            <stop offset="1" stopColor="#13222e" stopOpacity=".14" />
-          </linearGradient>
-        </defs>
-      </svg>
     </>
   );
 }

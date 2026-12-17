@@ -6,6 +6,8 @@
 import { useEffect, useRef, useState } from "react";
 import { isScrolling } from "@/lib/scrolling";
 
+const NOTE_STAYS = 4600; // ms the quiet full-screen line stays before it fades out again
+
 // Optional textured board: KiCad's own GLB board surface tessellates with holes, so the board is rebuilt
 // from its outline and wrapped in top and bottom renders from KiCad; the GLB then only carries the parts.
 export type Board3D = { outline: string; top: string; bottom: string; thickness: number; edge?: string }; // edge: colour of the board's sides
@@ -13,11 +15,16 @@ export type Board3D = { outline: string; top: string; bottom: string; thickness:
 // distance: camera distance as a multiple of the default framing (above 1 shows the model smaller, for long flat parts).
 // active: false pauses drawing (a slideshow keeps hidden slides asleep). autoplay: a model with moving parts opens and
 // closes on its own, over and over, until someone presses Open / Close or picks it up.
-export function Model3D({ src, poster, alt, board, distance = 1, active = true, autoplay = false }: { src: string; poster?: string | null; alt: string; board?: Board3D | null; distance?: number; active?: boolean; autoplay?: boolean }) {
+// note: a quiet line for full screen. It fades in once, noteAfter ms after the visitor stepped in, stays a few seconds
+// and leaves; nothing else happens, and the model stays open for as long as they like. onFull: told when full screen
+// opens and closes (the front-page slideshow waits meanwhile).
+export function Model3D({ src, poster, alt, board, distance = 1, active = true, autoplay = false, note, noteAfter = 8000, onFull }: { src: string; poster?: string | null; alt: string; board?: Board3D | null; distance?: number; active?: boolean; autoplay?: boolean; note?: React.ReactNode; noteAfter?: number; onFull?: (full: boolean) => void }) {
   const activeRef = useRef(active);
   activeRef.current = active;
   const autoRef = useRef(autoplay);
   autoRef.current = autoplay;
+  const onFullRef = useRef(onFull);
+  onFullRef.current = onFull;
   const box = useRef<HTMLDivElement>(null);
   const [ready, setReady] = useState(false);
   // Open / Close animation, only when the GLB has parts carrying { dy, t0, t1 } in their extras.
@@ -292,12 +299,14 @@ export function Model3D({ src, poster, alt, board, distance = 1, active = true, 
       ro.observe(el);
       // Draw only while the viewer is on screen, so scrolling the rest of the page is never shared with it.
       let raf = 0, visible = true;
-      // On the page, a phone turns the model at 30 frames a second and pauses while you scroll; full screen runs at full rate.
+      // On the page, a phone draws the model 30 times a second, and it keeps turning while the page scrolls, 20 times a
+      // second then, so the scroll keeps most of each frame (the turn is slow, so the steps do not show). Full screen
+      // runs at full rate.
       let lastDraw = 0, holdUntil = 0, autoOpen = false;
       const loop = (now = performance.now()) => {
         raf = visible ? requestAnimationFrame(loop) : 0;
         if (!activeRef.current && !fullRef.current) { lastDraw = 0; return; }
-        if (!fullRef.current && (isScrolling() || (touchDev && now - lastDraw < 30))) return;
+        if (!fullRef.current && touchDev && now - lastDraw < (isScrolling() ? 45 : 30)) return;
         // Autoplay: open, hold, close, hold, again (only on the page, and only until someone takes over).
         if (moving.length && autoRef.current && !fullRef.current && !manual && !dir && intro >= 1) {
           if (!holdUntil) holdUntil = now + 1400;
@@ -339,6 +348,20 @@ export function Model3D({ src, poster, alt, board, distance = 1, active = true, 
     return () => { window.removeEventListener("keydown", key); document.documentElement.classList.remove("dm-locked"); };
   }, [full]);
 
+  // Tell whoever asked (only on a change, never on mount).
+  const wasFull = useRef(false);
+  useEffect(() => { if (wasFull.current !== full) { wasFull.current = full; onFullRef.current?.(full); } }, [full]);
+  // The quiet line: once per model, a while after full screen opened. Leaving full screen early keeps it for the next time.
+  const [noteOn, setNoteOn] = useState(false);
+  const noted = useRef(false);
+  const hasNote = !!note;
+  useEffect(() => {
+    if (!full || !hasNote || noted.current) return;
+    let leave: ReturnType<typeof setTimeout> | undefined;
+    const come = setTimeout(() => { noted.current = true; setNoteOn(true); leave = setTimeout(() => setNoteOn(false), NOTE_STAYS); }, noteAfter);
+    return () => { clearTimeout(come); clearTimeout(leave); setNoteOn(false); };
+  }, [full, hasNote, noteAfter]);
+
   const press = () => { const o = !open; setOpen(o); toggle.current(o); };
   // On a phone the page view is a preview: a tap anywhere on it opens full screen.
   const tapOpen = (e: React.MouseEvent) => { if (coarse && !full && !(e.target as HTMLElement).closest("button")) setFull(true); };
@@ -362,6 +385,7 @@ export function Model3D({ src, poster, alt, board, distance = 1, active = true, 
           </div>
         )}
         <span className={`model3d-hint label${ready && coarse && !full ? " tap" : ""}`}>{hint}</span>
+        {hasNote && full && <span className={`m3d-note${noteOn ? " lit" : ""}`} aria-hidden="true">{note}</span>}
       </div>
     </div>
   );

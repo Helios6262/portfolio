@@ -299,12 +299,14 @@ export function Model3D({ src, poster, alt, board, distance = 1, active = true, 
       ro.observe(el);
       // Draw only while the viewer is on screen, so scrolling the rest of the page is never shared with it.
       let raf = 0, visible = true;
-      // On the page, a phone turns the model at 30 frames a second and pauses while you scroll; full screen runs at full rate.
+      // On the page, a phone draws the model 30 times a second, and it keeps turning while the page scrolls, 20 times a
+      // second then, so the scroll keeps most of each frame (the turn is slow, so the steps do not show). Full screen
+      // runs at full rate.
       let lastDraw = 0, holdUntil = 0, autoOpen = false;
       const loop = (now = performance.now()) => {
         raf = visible ? requestAnimationFrame(loop) : 0;
         if (!activeRef.current && !fullRef.current) { lastDraw = 0; return; }
-        if (!fullRef.current && (isScrolling() || (touchDev && now - lastDraw < 30))) return;
+        if (!fullRef.current && touchDev && now - lastDraw < (isScrolling() ? 45 : 30)) return;
         // Autoplay: open, hold, close, hold, again (only on the page, and only until someone takes over).
         if (moving.length && autoRef.current && !fullRef.current && !manual && !dir && intro >= 1) {
           if (!holdUntil) holdUntil = now + 1400;

@@ -1,5 +1,5 @@
-// "Is the page being scrolled right now?" Canvases on the page (3D viewers, the map) skip drawing while it is,
-// so the phone spends every frame of a scroll on the scroll itself; they pick up again ~150 ms after it stops.
+// "Is the page being scrolled right now?" The map skips drawing while it is, so the phone spends those frames on
+// the scroll itself; it picks up again ~150 ms after it stops. The 3D viewers keep turning, at a lower rate (Model3D).
 let until = 0;
 let started = false;
 export function isScrolling() {

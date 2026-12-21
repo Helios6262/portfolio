@@ -14,9 +14,20 @@ import { SmoothScroll } from "@/components/SmoothScroll";
 // Visitor counts (Vercel Web Analytics): no cookies, nothing stored on the visitor's device, so no consent banner.
 import { Analytics } from "@vercel/analytics/next";
 
+// The card that shows when the address is pasted into WhatsApp, LinkedIn, an email or a message (public/og.jpg),
+// and the tab icon (app/icon.svg).
 export const metadata: Metadata = {
+  metadataBase: new URL("https://www.heliosestevez.com"),
   title: { default: `${site.shortName} · Portfolio`, template: `%s · ${site.shortName}` },
   description: site.description,
+  openGraph: {
+    type: "website",
+    siteName: site.name,
+    title: `${site.name} · Portfolio`,
+    description: site.description,
+    images: [{ url: "/og.jpg", width: 1200, height: 630, alt: `${site.name}: portfolio` }],
+  },
+  twitter: { card: "summary_large_image", images: ["/og.jpg"] },
 };
 
 // Layout rule: the page never reflows.

@@ -21,7 +21,7 @@ export const site = {
   // ms: how long the slide stays. moving: the model opens and closes on its own. distance: camera distance in the slot.
   // To add the accumulator or the battery packs: give their project a model3d (a .glb in public/models/) and add a line here.
   showcase: [
-    { project: "ter26-cells-board", kicker: "Designed by me · TeR26", title: "Cells board", distance: 0.62, moving: false, ms: 8000 },
+    { project: "ter26-cells-board", kicker: "Designed by me · TeR26", title: "Cells board", distance: 0.78, moving: false, ms: 8000 },
     { project: "composite-container", kicker: "Designed by me · TeR27", title: "25 mm press tooling", distance: 0.8, moving: true, ms: 10000 },
     { project: "discharge-board", kicker: "With Miguel Oroz · TeR26", title: "Discharge board", distance: 1.2, moving: false, ms: 8000 },
   ] as { project: string; kicker: string; title: string; distance?: number; moving?: boolean; ms: number }[],
@@ -36,8 +36,10 @@ export const site = {
   ] as { id: "projects" | "experience" | "about"; n: string; title: string; href: string; say: string }[],
 
   hero: {
+    // Your portrait, beside your name on the first screen. Upright (4:5), face and shoulders, plain background.
+    // Put the file in public/images/ and set it here, e.g. "/images/portrait.jpg". Until then the slot shows its hint.
     image: null as string | null,
-    imageHint: "Your portrait",
+    imageHint: "Your portrait · upright 4:5",
     intro:
       "I'm a final-year industrial engineering student at TECNUN and **Head of High Voltage** at Tecnun eRacing, where I lead the **9 people behind the electric powertrain** of a Formula Student car. Welcome to my portfolio!",
   },

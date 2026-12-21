@@ -10,7 +10,8 @@ import { SectionSquares } from "@/components/SectionSquares";
 import { ContactPanel } from "@/components/ContactPanel";
 import MovedAnchors from "@/components/MovedAnchors";
 
-// The first screen: a slideshow of what I have designed, live in 3D, in the order of site.showcase.
+// The first screen: my portrait beside my name, then a wide band with a slideshow of what I have designed, live in 3D,
+// in the order of site.showcase.
 const slides: Slide[] = site.showcase.flatMap((sc) => {
   for (const c of collections) for (const p of c.projects) if (p.slug === sc.project && p.model3d)
     return [{ href: `/projects/${c.slug}/${p.slug}/`, kicker: sc.kicker, title: sc.title, model: p.model3d, board: p.model3dBoard, poster: p.image, distance: sc.distance ?? p.model3dDistance, moving: sc.moving, ms: sc.ms }];
@@ -32,7 +33,7 @@ export default function Home() {
         <div className="wrap">
           <div className="hero-grid">
             <div className="hero-photo">
-              {slides.length > 0 ? <Showcase slides={slides} /> : <Photo src={hero.image} hint={hero.imageHint} alt={site.name} />}
+              <Photo src={hero.image} hint={hero.imageHint} alt={site.name} className="portrait" />
             </div>
             <div className="hero-text">
               <h1><span className="hl">Hi, I'm</span> <span className="hl">{site.shortName}</span></h1>
@@ -45,6 +46,11 @@ export default function Home() {
               </div>
             </div>
           </div>
+          {slides.length > 0 && (
+            <div className="hero-band">
+              <Showcase slides={slides} />
+            </div>
+          )}
         </div>
       </section>
 

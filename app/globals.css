@@ -87,6 +87,10 @@ p{margin:0; max-width:65ch}
 .hero-grid{display:grid; grid-template-columns:minmax(0,5fr) minmax(0,7fr)}
 .hero-photo{border-right:1px solid var(--line); padding:40px 40px 40px 0}
 .hero-photo .ph-box{aspect-ratio:4/5}
+/* The 3D slideshow runs as a wide band under the portrait and the intro. */
+.hero-band{padding:0 0 8px}
+.hero-band .show-track{aspect-ratio:auto; height:360px}
+.hero-photo .portrait{border-radius:22px}
 .hero-text{display:flex; flex-direction:column; justify-content:center; gap:26px; padding:56px 0 56px 56px}
 .hero-text p{font-family:var(--display); font-size:1.3rem; line-height:1.4; max-width:34ch}
 .actions{display:flex; gap:12px; flex-wrap:wrap; align-items:center}
@@ -200,7 +204,10 @@ body{min-width:1024px; zoom:var(--fit,1)}
 :root.phone .metrics, :root.phone .details, :root.phone .xp, :root.phone form,
 :root.phone .view-grid, :root.phone .facts-grid{grid-template-columns:minmax(0,1fr)}
 :root.phone .hero-photo{border-right:0; border-bottom:1px solid var(--line); padding:20px 0}
-:root.phone .hero-photo .ph-box{aspect-ratio:5/4}
+:root.phone .hero-photo .ph-box{aspect-ratio:4/5}
+:root.phone .hero-photo .portrait{width:72%; margin-inline:auto}
+:root.phone .hero-band{padding-bottom:36px}
+:root.phone .hero-band .show-track{height:300px}
 :root.phone .hero-text{padding:28px 0 36px; gap:22px}
 :root.phone .hero-text p{font-size:1.1rem}
 :root.phone .fact{border-left:0; border-top:1px solid var(--line); padding:16px 0}
